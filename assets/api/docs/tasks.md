@@ -1,8 +1,8 @@
-# Panopticon API — Tasks
+# Custosio API — Tasks
 
-> Part of the Panopticon JSON API. Back to [overview.md](./overview.md).
+> Part of the Custosio JSON API. Back to [overview.md](./overview.md).
 
-Tasks are background jobs executed by Panopticon's task runner. Each task has a `type`
+Tasks are background jobs executed by Custosio's task runner. Each task has a `type`
 (matched against the task registry), a cron expression, an enabled flag, and per-type
 `params`. Tasks may belong to a site (`site_id`) or be system-wide (`site_id` null).
 

@@ -1,0 +1,3 @@
+﻿id;phase;priority;title;depends_on;role;acceptance;test_ids;status;owner;reviewer;branch;commit;evidence;notes
+OPEN-01;;P0;Test the integration with licensed Akeeba Backup Professional and Admin Tools Professional;;;Both tested against licensed installations;BKP-01,BKP-03,EXT-01;DISCOVERED;;;;;;Required before 3.0.0. Exception P6-LICENSED covers 3.0.0-beta.1 only.
+OPEN-02;;P0;Re-check the accepted findings of the database and base images;;;Findings fixed or assessed again;SEC-09;DISCOVERED;;;;;;Required before 3.0.0. See the release notes.

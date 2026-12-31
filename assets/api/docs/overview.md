@@ -1,6 +1,6 @@
-# Panopticon API — Overview
+# Custosio API — Overview
 
-The Akeeba Panopticon JSON API exposes the same operations as the web UI for automation. It is
+The Custosio JSON API exposes the same operations as the web UI for automation. It is
 versioned under `/api/v1/…` and uses a stable response envelope with machine-readable error codes
 so clients can switch on `code` rather than parse human messages.
 
@@ -38,7 +38,7 @@ Both forms route to the same dispatcher; tests in the wild can use whichever the
 ## Authentication
 
 Every API request must carry an API token. Tokens are minted from the web UI: log in, open
-**System ▸ API tokens**, click **New**, copy the generated token (shown once — Panopticon stores
+**System ▸ API tokens**, click **New**, copy the generated token (shown once — Custosio stores
 only its seed). Three transports are supported; the first found wins.
 
 ### 1. `Authorization: Bearer …` header (recommended)
@@ -190,11 +190,14 @@ additive within a major API version.
 
 | Code                              | HTTP | Meaning                                                              |
 |-----------------------------------|------|----------------------------------------------------------------------|
+| `selfupdate.docker`               | 409  | Self-update is not available for installations running under Docker. |
 | `selfupdate.download_failed`      | 502  | The update channel/network call failed while fetching the package.   |
-| `selfupdate.info_failed`          | 500  | Unhandled error while retrieving update information.                 |
 | `selfupdate.install_failed`       | 500  | Extraction of the staged update package failed.                      |
 | `selfupdate.no_update_available`  | 409  | Self-update download was requested but no newer version is available. |
+| `selfupdate.not_configured`       | 409  | No update information URL and public key are configured.             |
 | `selfupdate.not_downloaded`       | 409  | Self-update install was requested before download succeeded.         |
+| `selfupdate.package_mismatch`     | 409  | The staged package does not match the release checksum.              |
+| `selfupdate.unverifiable_package` | 409  | The release or the package cannot be verified (signature, SHA-256).  |
 | `selfupdate.postinstall_failed`   | 500  | The post-install bookkeeping (schema/cleanup) failed.                |
 
 ## Pagination
@@ -208,8 +211,8 @@ compute next/previous pages.
 
 If you may manage a site (you are a Superuser, a member of a Manager group which covers the site, or the Self-serve
 owner of the site), site responses include its
-**complete** configuration Registry — download keys, basic-auth credentials, custom HTTP headers, and every other
-secret the UI lets you set against a site.
+configuration Registry, including download keys, basic-auth credentials, custom HTTP headers, and the other
+secrets the UI lets you set against a site. The connector API token is only included for Superusers.
 
 Everyone else who may read the site (a Viewer group which covers it) only gets non-secret information:
 versions, update settings, server, certificate, domain and backup status, and the list of extensions without download
@@ -242,8 +245,8 @@ Consequences:
 
 - Tokens may carry an `expires_at` timestamp set by the UI. Expired tokens fail authentication
   with `auth.invalid_token`. Clients receive no extra signal — rotate proactively.
-- There is no global rate limiter; per-IP login-failure counting still applies, so spamming
-  invalid tokens from one IP will trip the standard lockout machinery.
+- There is no global rate limiter. Invalid tokens are recorded in the audit log; they do not count towards the
+  login failure limit.
 - Every authentication attempt (success or failure) is written to `#__audit_log` with the
   action `apitoken.auth_success` / `apitoken.auth_failure` and the binary client IP.
 - Token CRUD operations from the UI emit `apitoken.create`, `apitoken.toggle`,

@@ -1,4 +1,4 @@
-Akeeba Panopticon German (de-DE) Translation Glossary
+Custosio German (de-DE) Translation Glossary
 ======================================================
 
 English Term | German Translation | Notes
@@ -55,6 +55,7 @@ Go back | Zurück |
 Remind Me Later | Später erinnern |
 Step | Schritt |
 Preview | Vorschau |
+Update feed | Update-Feed | Self-update source
 
 ## CMS / Sites
 Site | Website | Singular
@@ -90,7 +91,10 @@ Update found | Aktualisierung gefunden |
 Update will be installed | Aktualisierung wird installiert |
 Update installed | Aktualisierung installiert |
 Update failed | Aktualisierung fehlgeschlagen |
-Self-Update | Selbst-Aktualisierung | Panopticon self-update
+Self-Update | Selbst-Aktualisierung | Custosio self-update
+Update channel | Updatekanal | Which releases self-update offers; not the update feed
+Pre-release | Vorabversion | Alpha, beta or release candidate
+Stable release | Stabile Version |
 Available | Verfügbar |
 Scheduled | Geplant |
 Installed | Installiert |
@@ -203,7 +207,7 @@ Policy Type | Richtlinientyp |
 Time Zone | Zeitzone |
 Session Timeout | Sitzungszeitlimit |
 Debug System | System debuggen |
-Panopticon URL | Panopticon-URL |
+Custosio URL | Custosio-URL |
 Accurate PHP-CLI path | Genauer PHP-CLI-Pfad |
 API Endpoint URL | API-Endpunkt-URL |
 Metadata | Metadaten |
@@ -253,7 +257,8 @@ Last check | Letzte Prüfung |
 Date format | l, d. F Y | Note: period after day number, German convention
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

@@ -1,18 +1,18 @@
 # MCP Server
 
-Akeeba Panopticon includes an **optional** [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. It
+Custosio includes an **optional** [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server. It
 lets AI agents and chatbots — such as Claude Code, Claude Desktop, Codex, Cursor, VS Code, or JetBrains IDEs — drive
-Panopticon using the same operations as the [JSON API](API-Overview), so you can ask an assistant things like “which of
+Custosio using the same operations as the [JSON API](API-Overview), so you can ask an assistant things like “which of
 my sites have pending updates?” or “refresh site 12 and tell me if its backup is healthy”.
 
 > **Minimum version:** the MCP server is available in **Akeeba Panopticon 2.2.0 and later**.
 
-The MCP server is **disabled by default**. You must enable it, and every request must authenticate with a Panopticon
+The MCP server is **disabled by default**. You must enable it, and every request must authenticate with a Custosio
 API token. An AI agent can only ever see and do what the token's owner could do through the JSON API.
 
 ## Enabling the MCP server
 
-1. Log into Panopticon as a Super User.
+1. Log into Custosio as a Super User.
 2. Go to **System Configuration → Security → MCP Server**.
 3. Turn on **Enable the MCP server** and save.
 
@@ -41,13 +41,13 @@ each request is self-contained and authenticated by a static HTTP header, so the
 
 ## Authentication
 
-Every request must carry a Panopticon API token in a standard HTTP **Bearer Authorization** header:
+Every request must carry a Custosio API token in a standard HTTP **Bearer Authorization** header:
 
 ```
 Authorization: Bearer YOUR_API_TOKEN
 ```
 
-To mint a token, log into Panopticon, click your name (top-right) → **API Tokens**, and create one. The token inherits
+To mint a token, log into Custosio, click your name (top-right) → **API Tokens**, and create one. The token inherits
 your account's permissions. You can also restrict a token to specific **scopes** (e.g. read-only) — the MCP server
 honours those scopes exactly like the JSON API does. See [API Overview](API-Overview) for details on tokens and scopes.
 
@@ -64,7 +64,7 @@ honours those scopes exactly like the JSON API does. See [API Overview](API-Over
 ### Alternative: the `X-Panopticon-Token` header
 
 If the `Authorization` header does not reach PHP on your host, send the token in the `X-Panopticon-Token` header
-instead — Panopticon accepts it identically, and being a custom header it survives most `cgi-fcgi`/LSPHP setups:
+instead — Custosio accepts it identically, and being a custom header it survives most `cgi-fcgi`/LSPHP setups:
 
 ```
 X-Panopticon-Token: YOUR_API_TOKEN
@@ -133,7 +133,7 @@ lets a Super User deny specific tools to members of that group.
 | `get_task` | Get a single scheduled task | `tasks:read` | no |
 | `get_stats` | Global dashboard counters across all sites/tasks | `sites:read` | yes |
 | `get_sysconfig` | Read non-sensitive system configuration | `sysconfig:read` | yes |
-| `get_selfupdate_info` | Whether a Panopticon update is available | `selfupdate:read` | yes |
+| `get_selfupdate_info` | Whether a Custosio update is available | `selfupdate:read` | yes |
 | `refresh_site` | Refresh a site's information now | `sites:refresh` | no |
 | `schedule_cms_update` | Schedule a CMS core update for a site | `sites:cms-update` | no |
 | `cancel_cms_update` | Cancel a scheduled CMS update | `sites:cms-update` | no |
@@ -162,10 +162,10 @@ claude mcp add --transport http panopticon https://panopticon.example.com/mcp \
 
 ### Claude Desktop
 
-Open **Settings → Connectors → Add custom connector**, give it a name (e.g. *Panopticon*), and set the URL to your
+Open **Settings → Connectors → Add custom connector**, give it a name (e.g. *Custosio*), and set the URL to your
 endpoint. If your build of Claude Desktop lets you add request headers, add `Authorization: Bearer YOUR_API_TOKEN`.
 Otherwise, append the token as a query parameter instead (`…/index.php/mcp?_panopticon_token=YOUR_API_TOKEN`), which
-Panopticon also accepts. **URL-encode the token** when passing it this way: API tokens are Base64 and contain characters
+Custosio also accepts. **URL-encode the token** when passing it this way: API tokens are Base64 and contain characters
 such as `+` that a URL otherwise mangles (an unencoded `+` decodes to a space and corrupts the token).
 
 ### Codex CLI
@@ -285,7 +285,7 @@ with a `url` key and a `headers` object.)
 ### A note on ChatGPT
 
 The consumer **ChatGPT** app does **not** support adding a custom Streamable HTTP MCP server like this one. If you want
-to use Panopticon with OpenAI's tooling, install **Codex Desktop** (or the Codex CLI) on your computer and configure it
+to use Custosio with OpenAI's tooling, install **Codex Desktop** (or the Codex CLI) on your computer and configure it
 as shown above.
 
 ## Troubleshooting

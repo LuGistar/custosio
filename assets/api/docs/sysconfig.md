@@ -1,13 +1,18 @@
-# Panopticon API — Sysconfig
+# Custosio API — Sysconfig
 
-> Part of the Panopticon JSON API. Back to [overview.md](./overview.md).
+> Part of the Custosio JSON API. Back to [overview.md](./overview.md).
 
-The Sysconfig endpoints expose Panopticon's own application configuration
+The Sysconfig endpoints expose Custosio's own application configuration
 (`config.php` / `.env` keys). They are the API counterpart of the
 **System ▸ System Configuration** screen.
 
 All Sysconfig endpoints require an authenticated **super-user**. Non-super tokens
 receive `403 auth.forbidden`.
+
+## Update channel
+
+`update_channel` accepts `""` (follow the installed version), `"off"`, `"stable"` or `"beta"`; see
+[selfupdate.md](./selfupdate.md). Other values are rejected with `422 sysconfig.invalid_value`.
 
 ## Sensitive keys
 

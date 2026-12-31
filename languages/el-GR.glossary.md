@@ -1,4 +1,4 @@
-Akeeba Panopticon Greek Translation Glossary
+Custosio Greek Translation Glossary
 ============================================
 Generated from el-GR.po
 
@@ -55,6 +55,7 @@ Go back | Επιστροφή |
 Remind Me Later | Υπενθύμιση Αργότερα |
 Step | Βήμα |
 Preview | Προεπισκόπηση |
+Update feed | ροή ενημερώσεων | Self-update source
 
 ## CMS / Sites
 Site | Ιστότοπος | Singular
@@ -91,7 +92,10 @@ Update found | Βρέθηκε ενημέρωση |
 Update will be installed | Η ενημέρωση θα εγκατασταθεί |
 Update installed | Η ενημέρωση εγκαταστάθηκε |
 Update failed | Η ενημέρωση απέτυχε |
-Self-Update | Αυτο-Ενημέρωση | Panopticon self-update
+Self-Update | Αυτο-Ενημέρωση | Custosio self-update
+Update channel | Κανάλι ενημερώσεων | Which releases self-update offers; not the update feed
+Pre-release | Προκαταρκτική έκδοση | Alpha, beta or release candidate
+Stable release | Σταθερή έκδοση |
 Available | Διαθέσιμη | Feminine, for ενημέρωση
 Scheduled | Προγραμματισμένο |
 Installed | Εγκαταστάθηκε |
@@ -202,7 +206,7 @@ Policy Type | Τύπος Πολιτικής |
 Time Zone | Ζώνη Ώρας |
 Session Timeout | Χρονικό Όριο Συνεδρίας |
 Debug System | Εντοπισμός Σφαλμάτων Συστήματος |
-Panopticon URL | URL του Panopticon |
+Custosio URL | URL του Custosio |
 Accurate PHP-CLI path | Ακριβής διαδρομή PHP-CLI |
 API Endpoint URL | URL Τελικού Σημείου API |
 Metadata | Μεταδεδομένα |
@@ -251,7 +255,8 @@ Last Used | Τελευταία Χρήση | Last time an API token was used
 Last check | Τελευταίος έλεγχος |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

@@ -1,0 +1,21 @@
+Custosio
+========
+
+Custosio is an independent open-source fork of Akeeba Panopticon.
+
+It is based on Akeeba Panopticon 2.6.0 (commit bfd551bef87a92b8f0279018542d47eca073942c),
+Copyright (c) 2023-2026 Nicholas K. Dionysopoulos / Akeeba Ltd, published under the GNU Affero General Public
+License, version 3 or later. The original project has been discontinued by its authors.
+
+Custosio has been modified since December 2026. The changes are listed in the CHANGELOG file and in the Git history of
+the source repository.
+
+Custosio is not affiliated with, endorsed by or supported by Akeeba Ltd. "Akeeba", "Akeeba Backup", "Admin Tools" and
+"Akeeba Panopticon" are names of their respective owners and are used here only to describe origin and compatibility.
+Joomla! and WordPress are trademarks of their respective owners; Custosio is not affiliated with them.
+
+This program is distributed without any warranty; see LICENSE.txt. Third-party components keep their own licences; see
+THIRD-PARTY-LICENSES.
+
+Source code: https://github.com/LuGistar/custosio
+The source code of a released version is at the tag of that version, v<version>.

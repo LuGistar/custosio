@@ -1,4 +1,4 @@
-# Panopticon API — Sites
+# Custosio API — Sites
 
 Read endpoints for monitored sites. Write endpoints (`PUT /v1/site`, `POST /v1/site/:id`,
 refresh, fix-update) are documented in this file as they ship in Phase 2.
@@ -98,9 +98,10 @@ removed from the response — see [overview.md § Secrets and the `config` field
 }
 ```
 
-> **Important.** If you may manage the site, the `config` object is returned **verbatim**. Every secret
-> stored against the site (download keys, basic-auth credentials, custom headers, …) is in the
-> response. See [overview.md § Secrets and the `config` field](./overview.md#secrets-and-the-config-field).
+> **Important.** If you may manage the site, the `config` object holds the secrets stored against the
+> site (download keys, basic-auth credentials, custom headers, …). Only the connector API token
+> (`config.apiKey`, and the copy kept with the Akeeba Backup connection options) is left out, unless you
+> are a Superuser. See [overview.md § Secrets and the `config` field](./overview.md#secrets-and-the-config-field).
 
 ### Errors
 
@@ -121,8 +122,8 @@ flat shape: top-level fields (`name`, `url`, `enabled`, `notes`, `groups`) plus 
 `config.core_update.time.hour`). Send only the keys you want changed; everything else is
 preserved.
 
-The `config` object is **not** redacted in the output of these endpoints — see
-[overview.md § Secrets and the `config` field](./overview.md#secrets-and-the-config-field).
+Apart from the connector API token, which only Superusers get, the `config` object is **not** redacted in the
+output of these endpoints — see [overview.md § Secrets and the `config` field](./overview.md#secrets-and-the-config-field).
 
 ---
 
@@ -195,6 +196,9 @@ keys are merged into the existing `Registry` (per-key set, not full replace).
 
 #### Request body
 
+An omitted or empty `config.apiKey` keeps the stored token; `null` removes it. Unless you are a Superuser, a new `url` or CMS type
+must be sent together with `config.apiKey`; otherwise the request is answered with `422`.
+
 ```json
 {
   "name":    "renamed.example.com",
@@ -250,7 +254,9 @@ Empty.
 | 401    | `auth.invalid_token`  | Missing or invalid token.                                     |
 | 403    | `auth.forbidden`      | Caller may not view the site.                                  |
 | 404    | `site.not_found`      | No site exists with that id.                                  |
-| 500    | (none)                | The refresh callback raised an exception.                     |
+| 409    | `site.disabled`       | The site is disabled; disabled sites are not refreshed.       |
+| 500    | (none)                | Unexpected error in Custosio (details are only logged).     |
+| 502    | `site.refresh_failed` | The site did not return usable data (unreachable, rejected token, invalid response). |
 
 Audit: writes `site.refresh`.
 
@@ -280,7 +286,8 @@ Empty.
 | 403    | `auth.forbidden`      | Caller may not manage the site.                               |
 | 404    | `site.not_found`      | No site exists with that id.                                  |
 | 422    | `site.wrong_cms`      | The site is not a Joomla site.                                |
-| 500    | (none)                | The connector call raised an exception.                       |
+| 500    | (none)                | Unexpected error in Custosio (details are only logged).     |
+| 502    | `site.request_failed` | The request to the connector on the site failed.              |
 
 Audit: writes `site.fix_joomla_core_update`.
 
@@ -453,7 +460,9 @@ extensions** action). May take several seconds.
 | 401    | `auth.invalid_token` | Missing or invalid token.                           |
 | 403    | `auth.forbidden`     | Caller may not view the site.                      |
 | 404    | `site.not_found`     | No site exists with that id.                        |
-| 500    | (none)               | The refresh callback raised an exception.           |
+| 409    | `site.disabled`       | The site is disabled; disabled sites are not refreshed.       |
+| 500    | (none)                | Unexpected error in Custosio (details are only logged).     |
+| 502    | `site.refresh_failed` | The site did not return usable data (unreachable, rejected token, invalid response). |
 
 ACL: view access to the site (Viewers may reload a site's information). Audit: `site.extensions.refresh`.
 

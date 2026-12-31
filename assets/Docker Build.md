@@ -1,5 +1,8 @@
 # Docker Build & manual GHCR Release Instructions
 
+> **Original project document.** The image names and publishing steps below belong to Akeeba Panopticon, not to this
+> fork. Do not push to them. This fork publishes no image yet.
+
 > [!IMPORTANT]
 > Docker images are built and published to GitHub Container Repository (GHCR) automatically when we tag a new release. This is taken care of by the `.github/workflows/docker.yml` file.
 > 
@@ -78,9 +81,123 @@ composer install --no-dev --optimize-autoloader
 
 ---
 
+## Credentials and public files
+
+* The images ship no default passwords. The Compose files require `MYSQL_PASSWORD`; pass the settings file to Compose
+  itself (`docker compose --env-file .env.docker ...`, also for `down` and `logs`), because `env_file:` is not used for
+  variable substitution.
+* A **new** installation needs `ADMIN_USERNAME`, `ADMIN_EMAIL` and an `ADMIN_PASSWORD` of 12+ characters which passes
+  the same strength check as the web interface. Otherwise the container exits with an error. `user:create` and
+  `user:add` apply the same check.
+* Once any Super User exists, the `ADMIN_*` variables are ignored (empty `ADMIN_PASSWORD` afterwards). Changing
+  `ADMIN_USERNAME` no longer creates another account on restart; use `php cli/panopticon.php user:create` for that.
+* The container also exits, to be restarted by Docker, if the database cannot be reached at startup.
+* `PANOPTICON_USING_ENV` defaults to `0`: settings are kept in `config/config.php`. `PANOPTICON_CRON_JOBS` defaults to 1.
+* The container no longer writes its variables to `/etc/environment`. Your own entries in the `panopticon` crontab
+  which need `PANOPTICON_*`, `TZ` or (in environment mode) `MYSQL_*` variables must start with
+  `. /etc/panopticon-cron.env;`.
+
+### E-mail needs an SMTP server
+
+The images contain no mail server, so the mailers `mail` (the default) and `sendmail` cannot send anything in a
+container. Unless SMTP is already configured, set it up under System Configuration, Email, and send a test message.
+Until then no e-mail is delivered, including password resets and notifications.
+
+### The configuration file is created once
+
+`config/config.php` is written on the first start only; restarts and upgrades keep it (settings, installation secret,
+API tokens). Consequently, changing `MYSQL_PASSWORD`, `MYSQL_USER`, `MYSQL_DATABASE`, `PANOPTICON_DB_HOST` or
+`PANOPTICON_DB_PREFIX` afterwards has **no effect** on an installation which uses the file (earlier images rewrote it on
+every start). Change the file instead, with `config:set` and the keys `dbpass`, `dbuser`, `dbname`, `dbhost`, `prefix`.
+
+While the container runs:
+
+```bash
+docker exec panopticon_php su panopticon -c 'php /var/www/html/cli/panopticon.php config:set dbpass "new password"'
+```
+
+If it does not start because the values are already wrong, run the command once without the entrypoint (FrankenPHP:
+the path is `/app/public/cli/panopticon.php`):
+
+```bash
+docker compose --env-file .env.docker run --rm --entrypoint bash php -c \
+  'useradd panopticon 2>/dev/null; su panopticon -c "php /var/www/html/cli/panopticon.php config:set dbpass \"new password\""'
+```
+* **Upgrading** an installation which relied on the former built-in database password: set `MYSQL_PASSWORD` to that
+  same value first (changing the variable does not change the password stored in the database), then rotate it in
+  MySQL and in your settings. Change the administrator password if it is still a default one.
+* The web server only publishes the front controller, `media/`, web assets (CSS, JavaScript, images, fonts) in
+  `user_code/`, `robots.txt`, `LICENSE.txt` and `.well-known/`.
+
+---
+
+## Upgrading the containers
+
+The program is part of the image. To upgrade, run `up -d --build` (or pull the new image, then `up -d`); no volume of
+the old program files is involved. To also get current Debian packages, run `build --no-cache` before `up -d` (see
+[Base images](#base-images)). These directories are named volumes in the Compose files and survive the upgrade:
+
+| Directory (below `/var/www/html`, FrankenPHP: `/app/public`) | Contents |
+|---|---|
+| `config/` | settings, installation secret |
+| `user_code/` | your plugins, templates and settings |
+| `log/` | log files |
+| `cache/db_backups/` | database backups taken by Custosio |
+| `cache/extension_install/` | uploaded extension packages waiting to be installed |
+
+Everything else is replaced, including `tmp/` (all users have to log in again) and files which you added by hand
+elsewhere, such as under `media/` or `templates/`. If you maintain your own Compose file, add the last three volumes.
+
+The entrypoint refuses to start (`The program files ... do not belong to this image`) if a volume or bind mount on the
+program directory keeps other program files. Remove that mount and recreate the container.
+
+### Database migration and privileges
+
+Every start of the container updates the database schema (`database:update`). The container **does not start** if that
+fails, or if tables or columns are still missing afterwards. With `restart: always`, as in the shipped Compose files,
+this shows as a restart loop. The cause is in the container log: `docker logs panopticon_php`.
+
+The database user created by the shipped Compose files has all privileges on the Custosio database. If you restrict
+them (e.g. with your own database server), upgrades need `CREATE`, `ALTER`, `INDEX` and `REFERENCES` in addition to
+`SELECT`, `INSERT`, `UPDATE` and `DELETE`. The scheduled tasks also need `LOCK TABLES`. `DROP` is not needed for schema
+updates. After granting a missing privilege, restart the container.
+
+### Once: upgrading from an image without these volumes
+
+Earlier images kept `log/` and `cache/` inside the container (Apache) or in an anonymous volume of the whole program
+directory (FrankenPHP). Copy them **before** the upgrade, and copy them back afterwards (a directory which does not
+exist yet makes `docker cp` report an error; skip it). Apache paths shown, use `/app/public` for FrankenPHP:
+
+```bash
+mkdir -p rescue/cache
+docker cp panopticon_php:/var/www/html/log/. rescue/log
+docker cp panopticon_php:/var/www/html/cache/db_backups/. rescue/cache/db_backups
+docker cp panopticon_php:/var/www/html/cache/extension_install/. rescue/cache/extension_install
+
+docker compose --env-file .env.docker up -d --build   # add -f docker-compose-frankenphp.yml for FrankenPHP
+
+docker cp rescue/log/. panopticon_php:/var/www/html/log
+docker cp rescue/cache/db_backups/. panopticon_php:/var/www/html/cache/db_backups
+docker cp rescue/cache/extension_install/. panopticon_php:/var/www/html/cache/extension_install
+docker restart panopticon_php                      # restores the file ownership
+```
+
+FrankenPHP only: if you upgraded without copying, the old anonymous volume still exists until you prune it. Find it with
+`docker volume ls -qf dangling=true` and copy from it, e.g.
+`docker run --rm -v <volume>:/old:ro -v "$PWD/rescue:/rescue" alpine cp -a /old/log /old/cache /rescue/`. With the Apache
+image the files are gone with the old container.
+
+`config/` and `user_code/` are already named volumes and need no action.
+
+**Environment mode without `PANOPTICON_SECRET`:** the installation secret is then only stored in `tmp/secret.php`, which
+does not survive recreating the container (API tokens stop working). Read it from the old container before the upgrade
+(`docker exec panopticon_php cat /var/www/html/tmp/secret.php`) and set it as `PANOPTICON_SECRET`.
+
+---
+
 ## Creating the Image
 
-The `Dockerfile` at the repo root produces an Apache + PHP image. The PHP version used is set up at the top of the `Dockerfile`, in the `PHP_VERSION` argument.
+The `Dockerfile` at the repo root produces an Apache + PHP image. The base image, and with it the PHP version, is set at the top of the `Dockerfile`, in the `PHP_IMAGE` argument.
 
 ### Single-arch build (local, fast)
 
@@ -112,15 +229,42 @@ docker buildx build \
 
 `--provenance false` avoids a Docker manifest quirk that breaks `docker pull` for some clients when using Buildx without pushing.
 
-### Build-time PHP version override
+### Base images
 
-Only use this for development purposes, e.g. testing Panopticon with a newer PHP version without having to set up a local dev server.
+Both Dockerfiles pin their base image by digest, so rebuilding does **not** pick up a newer PHP release by itself. When
+PHP or FrankenPHP publish security fixes, or the base image is rebuilt, update the digest (`docker pull <image:tag>`,
+then `docker image inspect -f '{{index .RepoDigests 0}}' <image:tag>`) in `Dockerfile` (`PHP_IMAGE`) respectively
+`frankenphp.Dockerfile` (`FROM`), including the version in the comment above it, then rebuild and test.
 
-The `Dockerfile` exposes a `PHP_VERSION` build argument. You can override it at build time:
+Debian package updates are installed while the image is built, but only if the build does not reuse its layer cache:
 
 ```bash
-docker build --build-arg PHP_VERSION=8.5 --tag ghcr.io/getpanopticon/panopticon:8.5 .
+docker compose --env-file .env.docker build --no-cache   # or: docker build --no-cache ...
+docker compose --env-file .env.docker up -d
 ```
+
+`--pull` changes nothing for a base image pinned by digest.
+
+For development only, e.g. to try another PHP version, override the Apache base image:
+
+```bash
+docker build --build-arg PHP_IMAGE=php:8.4-apache --tag custosio:php8.4 .
+```
+
+### What the images contain
+
+Compilers, make and the Debian development packages are removed from the images, including those the base image ships.
+The files of the base image nevertheless remain in its lower layers (and therefore in `docker save`), they are just not
+part of the container's file system. The PHP build files of the base image stay: the headers (`/usr/local/include/php`),
+the source archive (`/usr/src/php.tar.xz`), `phpize`, `php-config`, `pecl` and `docker-php-ext-install` (FrankenPHP
+also `install-php-extensions`). An image scanner evaluates the container's file system only. It does not see PHP itself
+or the PECL redis extension, which are built from source: check those against their own security announcements.
+
+### Version of the image
+
+Pass the version the image is to report, e.g. `--build-arg PANOPTICON_VERSION=3.0.0-beta.1` (with Compose: set
+`PANOPTICON_VERSION` in the environment or in `.env.docker`). Accepted are `X.Y.Z`, `X.Y.Z-alpha.N`, `-beta.N`, `-rc.N`
+and, for test images, `X.Y.Z-fork.N`; anything else fails the build. Without the argument the image reports `0.0.0-dev`.
 
 ---
 
@@ -128,7 +272,7 @@ docker build --build-arg PHP_VERSION=8.5 --tag ghcr.io/getpanopticon/panopticon:
 
 ### 1. Create the test directory structure
 
-When doing a local test you typically don't want your test data to mix with your regular Panopticon data. You can use the file `docker-compose.override.yml` (in the repo root) to bind `./docker-testing/` subdirectories as persistent data volumes instead of using named Docker volumes, making data easily inspectable and disposable.
+When doing a local test you typically don't want your test data to mix with your regular Custosio data. You can use the file `docker-compose.override.yml` (in the repo root) to bind `./docker-testing/` subdirectories as persistent data volumes instead of using named Docker volumes, making data easily inspectable and disposable.
 
 ```bash
 mkdir -p docker-testing/user_code docker-testing/config docker-testing/db
@@ -158,7 +302,7 @@ services:
 The entrypoint reads this file. Create it from the distributed example:
 
 ```bash
-cp .env.dist .env.docker
+cp .env.docker.dist .env.docker
 ```
 
 Then edit `.env.docker` with at minimum the following settings:
@@ -167,10 +311,11 @@ Then edit `.env.docker` with at minimum the following settings:
 # Database (must match what the mysql container uses)
 MYSQL_DATABASE=panopticon
 MYSQL_USER=panopticon
-MYSQL_PASSWORD=panopticon
+# REQUIRED: long and random, e.g. the output of `openssl rand -hex 24`
+MYSQL_PASSWORD=
 MYSQL_ROOT_PASSWORD=root
 
-# Panopticon bootstrap
+# Custosio bootstrap
 PANOPTICON_DB_HOST=mysql
 PANOPTICON_DB_PREFIX=pnptc_
 PANOPTICON_USING_ENV=0
@@ -180,7 +325,8 @@ PANOPTICON_CRON_JOBS=2
 
 # Admin account auto-created on first run
 ADMIN_USERNAME=admin
-ADMIN_PASSWORD=adminpassword
+# REQUIRED for a new installation: 12+ characters, hard to guess
+ADMIN_PASSWORD=
 ADMIN_NAME=Administrator
 ADMIN_EMAIL=admin@example.com
 ```
@@ -189,7 +335,7 @@ ADMIN_EMAIL=admin@example.com
 
 ```bash
 # docker-compose.override.yml is automatically merged by docker compose
-docker compose up --build
+docker compose --env-file .env.docker up --build
 ```
 
 Watch the logs until you see `Starting Apache` — the entrypoint has finished setup.
@@ -207,23 +353,23 @@ docker exec panopticon_php php cli/panopticon.php list
 docker exec panopticon_php crontab -u panopticon -l
 ```
 
-### 5. Test the pre-built image (without rebuilding)
+### 5. Test an existing image (without rebuilding)
 
-Edit `docker-compose.yml`: comment out the `build:` block and uncomment the `image:` line:
+The Compose files build the image from the sources; the fork publishes no images. To run one you built or loaded
+earlier, give the `php` service its name in a `docker-compose.override.yml`:
 
 ```yaml
-php:
-  image: ghcr.io/getpanopticon/panopticon:latest
-  # build: ...
+services:
+  php:
+    image: my-panopticon:3.0.0-beta.1
+    build: !reset null
 ```
 
 Then:
 
 ```bash
-docker compose up
+docker compose --env-file .env.docker up
 ```
-
-This confirms the image works end-to-end without any local source code.
 
 ### 6. Tear down
 

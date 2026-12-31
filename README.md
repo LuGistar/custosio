@@ -1,6 +1,22 @@
-# Akeeba Panopticon
+# Custosio
 
-Self-hosted site monitoring and management
+*Your websites. Under control.*
+
+Self-hosted monitoring and management for Joomla sites. A Joomla site is connected with the Custosio Connect package.
+
+> **Custosio is an independent fork of Akeeba Panopticon.** It is based on Akeeba Panopticon 2.6.0, has been changed
+> since December 2026, and is not affiliated with Akeeba Ltd. See [NOTICE](NOTICE). Some technical names, such as
+> `panopticon` in paths, commands and API routes, are kept so that existing installations can upgrade.
+>
+> The original project's WordPress support is still part of the program; this fork has not tested it. The same applies to the
+> optional integration with Akeeba Backup Professional.
+>
+> Report security problems privately, see the [security policy](.github/SECURITY.md). Outgoing connections and the
+> absence of telemetry are described in [PRIVACY.md](PRIVACY.md).
+
+## Final announcement of the original project
+
+The text below is the unchanged final announcement of Akeeba Panopticon.
 
 **THIS PROJECT HAS BEEN DISCONTINUED**
 

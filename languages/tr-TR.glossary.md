@@ -1,4 +1,4 @@
-Akeeba Panopticon Turkish Translation Glossary
+Custosio Turkish Translation Glossary
 ===============================================
 Generated from tr-TR.po
 
@@ -55,6 +55,7 @@ Go back | Geri git |
 Remind Me Later | Daha Sonra Hatırlat |
 Step | Adım |
 Preview | Önizleme |
+Update feed | güncelleme akışı | Self-update source
 
 ## CMS / Sites
 Site | Site | Singular
@@ -90,7 +91,10 @@ Update found | Güncelleme bulundu |
 Update will be installed | Güncelleme yüklenecek |
 Update installed | Güncelleme yüklendi |
 Update failed | Güncelleme başarısız oldu |
-Self-Update | Otomatik Güncelleme | Panopticon self-update (superseded "Kendi Kendini Güncelleme")
+Self-Update | Otomatik Güncelleme | Custosio self-update (superseded "Kendi Kendini Güncelleme")
+Update channel | Güncelleme kanalı | Which releases self-update offers; not the update feed
+Pre-release | Ön sürüm | Alpha, beta or release candidate
+Stable release | Kararlı sürüm |
 Available | Mevcut | For güncelleme
 Scheduled | Zamanlandı |
 Installed | Yüklendi |
@@ -202,7 +206,7 @@ Policy Type | Politika Türü |
 Time Zone | Saat Dilimi |
 Session Timeout | Oturum Zaman Aşımı |
 Debug System | Hata Ayıklama Sistemi |
-Panopticon URL | Panopticon URL'si |
+Custosio URL | Custosio URL'si |
 Accurate PHP-CLI path | Doğru PHP-CLI yolu |
 API Endpoint URL | API Uç Nokta URL'si |
 Metadata | Meta Verisi | Superseded "Meta Veri"
@@ -251,7 +255,8 @@ Last Used | Son Kullanılan | Last time an API token was used (superseded "Son K
 Last check | Son denetim |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Pro | — | Product name; "Professional" is written "Pro"
 Akeeba Backup Core | — | Product name

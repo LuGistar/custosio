@@ -21,8 +21,8 @@ exact behaviour.
 
 | File                               | Upstream package / version        | Modifications |
 |------------------------------------|-----------------------------------|---------------|
-| `symfony-error-handler/FlattenException.php`  | `symfony/error-handler` v6.4.43 | Surface the real exception message as the status text (instead of the generic "Whoops…"). |
-| `symfony-error-handler/HtmlErrorRenderer.php` | `symfony/error-handler` v6.4.43 | (1) Give the non-debug "simple" error page the same rich template context as the debug page — our `templates/system/fatal.php` needs `$exception`. (2) Allow the active theme to override error templates/assets. |
+| `symfony-error-handler/FlattenException.php`  | `symfony/error-handler` v6.4.53 | Surface the real exception message as the status text (instead of the generic "Whoops…"). |
+| `symfony-error-handler/HtmlErrorRenderer.php` | `symfony/error-handler` v6.4.53 | (1) Give the non-debug "simple" error page the same rich template context as the debug page — our `templates/system/fatal.php` needs `$exception`. (2) Allow the active theme to override error templates/assets. |
 
 Each modification is wrapped in `AKEEBA PANOPTICON CUSTOMISATION` / `END AKEEBA PANOPTICON CUSTOMISATION` comment
 markers. Everything outside those markers is a verbatim copy of the upstream file.
@@ -37,7 +37,7 @@ pulls a new `symfony/error-handler`, that test **fails** if the upstream class c
 ### The easy way
 
 ```bash
-phing fix-error-handling
+bash build/fix-error-handling.sh
 ```
 
 This runs `build/fix-error-handling.sh`, which:

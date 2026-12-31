@@ -1,4 +1,4 @@
-Akeeba Panopticon Croatian Translation Glossary
+Custosio Croatian Translation Glossary
 ================================================
 Generated from hr-HR.po
 
@@ -59,6 +59,7 @@ Period | Razdoblje |
 Daily | Dnevno |
 Weekly | Tjedno |
 Monthly | Mjesečno |
+Update feed | izvor ažuriranja | Self-update source
 
 ## CMS / Sites
 Site | Web-mjesto | Singular
@@ -94,7 +95,10 @@ Update found | Pronađeno ažuriranje |
 Update will be installed | Ažuriranje će biti instalirano |
 Update installed | Ažuriranje instalirano |
 Update failed | Ažuriranje nije uspjelo |
-Self-Update | Automatsko ažuriranje | Panopticon self-update
+Self-Update | Automatsko ažuriranje | Custosio self-update
+Update channel | Kanal ažuriranja | Which releases self-update offers; not the update feed
+Pre-release | Predizdanje | Alpha, beta or release candidate
+Stable release | Stabilno izdanje |
 Available | Dostupno |
 Scheduled | Zakazano |
 Installed | Instalirano |
@@ -224,7 +228,7 @@ Policy Type | Vrsta dokumenta |
 Time Zone | Vremenska zona |
 Session Timeout | Vremensko ograničenje sesije |
 Debug System | Sustav za otklanjanje pogrešaka |
-Panopticon URL | URL Panopticona |
+Custosio URL | URL Custosioa |
 Accurate PHP-CLI path | Točna putanja PHP-CLI |
 API Endpoint URL | URL API krajnje točke |
 Metadata | Metapodaci |
@@ -294,7 +298,8 @@ Read tasks | Čitanje zadataka |
 Write tasks | Pisanje zadataka |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

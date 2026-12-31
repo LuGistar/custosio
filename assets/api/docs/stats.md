@@ -1,4 +1,4 @@
-# Panopticon API — Stats & Site Status
+# Custosio API — Stats & Site Status
 
 Lightweight read endpoints for dashboard integrations such as Home Assistant sensors, Raspberry Pi
 LED/e-ink status boards, and similar monitoring clients.
@@ -9,7 +9,7 @@ All requests must carry a valid API token; see [overview.md](./overview.md) for 
 
 ## `GET /api/v1/stats`
 
-Return aggregated dashboard counters for the entire Panopticon instance. All values come from
+Return aggregated dashboard counters for the entire Custosio instance. All values come from
 aggregate SQL queries — no PHP loop over individual sites is executed.
 
 ### Authentication & ACL
@@ -55,7 +55,7 @@ meaningfully scoped to a subset of sites.
 | `with_ext_updates`   | Enabled sites where `extensions.hasUpdates = 1`. |
 | `backup_ok`          | Enabled sites with Akeeba Backup Pro connected and latest backup meta in `ok`/`complete`/`remote`. |
 | `backup_problem`     | Enabled sites with Akeeba Backup Pro connected but no backup or a bad/missing latest backup. |
-| `core_checksums_ok`  | Enabled sites where core-file checksums have been run and all passed (`lastStatus = true`). |
+| `core_checksums_ok`  | Enabled sites where core-file checksums have been run and all passed (`lastStatus = true`). Always 0 while no [checksum source](../../../docs/fork/23_CHECKSUMS.md) is configured. |
 | `core_checksums_fail`| Enabled sites where core-file checksums ran but found modified files (`lastStatus = false`). |
 | `file_scanner_ok`    | Enabled sites with an Admin Tools file-scanner task whose most recent completed run exited OK. |
 | `file_scanner_fail`  | Enabled sites with an Admin Tools file-scanner task whose most recent completed run failed. |
@@ -258,9 +258,10 @@ The `max_age` threshold comes from `config.backup.max_age` (default 168 hours / 
 
 | Status    | Condition |
 |-----------|-----------|
-| `ok`      | Last check ran and all checksums matched. |
+| `ok`      | Last check ran and all checksums matched, and no newer attempt failed. |
 | `warning` | Last check found modified core files. |
-| `unknown` | Not a Joomla site (WordPress not applicable), or the check has never run. |
+| `error`   | The latest check attempt failed, and no modified files are on record. |
+| `unknown` | Not a Joomla or WordPress site, the check has never run (`reason: never_run`), or no checksum source is configured and no modified files are on record (`reason: not_configured`). |
 
 ### Errors
 
@@ -282,7 +283,7 @@ Add the following blocks to your `configuration.yaml` (adjust `BASE_URL` and `TO
 # configuration.yaml
 
 rest:
-  # ── Global Panopticon counters ─────────────────────────────────────────────
+  # ── Global Custosio counters ─────────────────────────────────────────────
   - resource: "https://panopticon.example.com/api/v1/stats"
     method: GET
     headers:
@@ -382,7 +383,7 @@ binary_sensor:
   - platform: template
     sensors:
       panopticon_any_backup_problem:
-        friendly_name: "Panopticon — Any Backup Problem"
+        friendly_name: "Custosio — Any Backup Problem"
         value_template: "{{ states('sensor.panopticon_backup_problem') | int(0) > 0 }}"
         device_class: problem
         icon_template: >-
@@ -393,7 +394,7 @@ binary_sensor:
           {% endif %}
 
       panopticon_any_scanner_fail:
-        friendly_name: "Panopticon — File Scanner Failure"
+        friendly_name: "Custosio — File Scanner Failure"
         value_template: "{{ states('sensor.panopticon_scanner_fail') | int(0) > 0 }}"
         device_class: problem
 
@@ -408,7 +409,7 @@ binary_sensor:
 
 ```yaml
 automation:
-  - alias: "Panopticon — Backup problem alert"
+  - alias: "Custosio — Backup problem alert"
     trigger:
       - platform: numeric_state
         entity_id: sensor.panopticon_backup_problem
@@ -417,17 +418,17 @@ automation:
     action:
       - service: notify.mobile_app_my_phone
         data:
-          title: "🔴 Panopticon Backup Alert"
+          title: "🔴 Custosio Backup Alert"
           message: >-
             {{ states('sensor.panopticon_backup_problem') }} site(s) have a backup problem.
-            Check Panopticon for details.
+            Check Custosio for details.
 ```
 
 ### Tips
 
 - **Token scope:** Create a dedicated API token with the `sites:read` scope. The `GET /api/v1/stats`
   endpoint additionally requires the token's user to be a Superuser.
-- **Polling interval:** `scan_interval: 300` (5 minutes) is a good starting point. Panopticon
+- **Polling interval:** `scan_interval: 300` (5 minutes) is a good starting point. Custosio
   refreshes site data on its own schedule; polling more frequently than every 2 minutes is unlikely
   to reveal new information.
 - **Multiple sites:** Duplicate the `GET /api/v1/site/:id/status` resource block for each site you

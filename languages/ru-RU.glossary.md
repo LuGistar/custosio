@@ -1,4 +1,4 @@
-Akeeba Panopticon Russian Translation Glossary
+Custosio Russian Translation Glossary
 ===============================================
 Generated from ru-RU.po
 
@@ -55,6 +55,7 @@ Go back | Назад |
 Remind Me Later | Напомнить позже |
 Step | Шаг |
 Preview | Предпросмотр |
+Update feed | канал обновлений | Self-update source
 
 ## CMS / Sites
 Site | Сайт | Singular
@@ -90,7 +91,10 @@ Update found | Найдено обновление |
 Update will be installed | Обновление будет установлено |
 Update installed | Обновление установлено |
 Update failed | Обновление не выполнено |
-Self-Update | Самообновление | Panopticon self-update
+Self-Update | Самообновление | Custosio self-update
+Update channel | Канал выпусков | Which releases self-update offers; not the update feed
+Pre-release | Предварительный выпуск | Alpha, beta or release candidate
+Stable release | Стабильный выпуск |
 Available | Доступно | For обновление
 Scheduled | Запланировано |
 Installed | Установлено |
@@ -201,7 +205,7 @@ Policy Type | Тип политики |
 Time Zone | Часовой пояс |
 Session Timeout | Тайм-аут сессии |
 Debug System | Отладка системы |
-Panopticon URL | URL Panopticon |
+Custosio URL | URL Custosio |
 Accurate PHP-CLI path | Точный путь к PHP-CLI |
 API Endpoint URL | URL конечной точки API |
 Metadata | Метаданные |
@@ -250,7 +254,8 @@ Last Used | Последнее использование | Last time an API tok
 Last check | Последняя проверка |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

@@ -1,4 +1,4 @@
-Akeeba Panopticon Czech Translation Glossary
+Custosio Czech Translation Glossary
 =============================================
 Generated from cs-CZ.po
 
@@ -55,6 +55,7 @@ Go back | Zpět |
 Remind Me Later | Připomenout později |
 Step | Krok |
 Preview | Náhled |
+Update feed | zdroj aktualizací | Self-update source
 
 ## CMS / Sites
 Site | Web | Singular
@@ -90,7 +91,10 @@ Update found | Nalezena aktualizace |
 Update will be installed | Aktualizace bude nainstalována |
 Update installed | Aktualizace nainstalována |
 Update failed | Aktualizace selhala |
-Self-Update | Samoaktualizace | Panopticon self-update
+Self-Update | Samoaktualizace | Custosio self-update
+Update channel | Kanál aktualizací | Which releases self-update offers; not the update feed
+Pre-release | Předběžná verze | Alpha, beta or release candidate
+Stable release | Stabilní verze |
 Available | Dostupná | Feminine, for aktualizace
 Scheduled | Naplánováno |
 Installed | Nainstalováno |
@@ -203,7 +207,7 @@ Policy Type | Typ zásad |
 Time Zone | Časové pásmo |
 Session Timeout | Časový limit relace |
 Debug System | Ladicí systém |
-Panopticon URL | URL Panopticon |
+Custosio URL | URL Custosio |
 Accurate PHP-CLI path | Přesná cesta PHP-CLI |
 API Endpoint URL | URL koncového bodu API |
 Metadata | Metadata |
@@ -252,7 +256,8 @@ Last Used | Naposledy použito | Last time an API token was used
 Last check | Poslední kontrola |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

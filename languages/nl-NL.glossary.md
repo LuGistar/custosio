@@ -1,4 +1,4 @@
-Akeeba Panopticon Dutch (nl-NL) Translation Glossary
+Custosio Dutch (nl-NL) Translation Glossary
 =====================================================
 Generated from nl-NL.po
 
@@ -55,6 +55,7 @@ Go back | Terug |
 Remind Me Later | Herinner mij later |
 Step | Stap |
 Preview | Bekijken |
+Update feed | updatefeed | Self-update source
 
 ## CMS / Sites
 Site | Site | Singular
@@ -90,7 +91,10 @@ Update found | Update gevonden |
 Update will be installed | Update wordt geïnstalleerd |
 Update installed | Update geïnstalleerd |
 Update failed | Update mislukt |
-Self-Update | Zelf-update | Panopticon self-update
+Self-Update | Zelf-update | Custosio self-update
+Update channel | Updatekanaal | Which releases self-update offers; not the update feed
+Pre-release | Voorlopige versie | Alpha, beta or release candidate
+Stable release | Stabiele versie |
 Available | Beschikbaar |
 Scheduled | Gepland |
 Installed | Geïnstalleerd |
@@ -210,7 +214,7 @@ Policy Type | Type beleid |
 Time Zone | Tijdzone |
 Session Timeout | Sessietime-out |
 Debug System | Systeemdebuggen |
-Panopticon URL | URL van Panopticon |
+Custosio URL | URL van Custosio |
 Accurate PHP-CLI path | Nauwkeurig PHP-CLI-pad |
 API Endpoint URL | URL API-eindpunt |
 Metadata | Metagegevens |
@@ -264,7 +268,8 @@ Last Used | Laatst gebruikt | Last time an API token was used
 Last check | Laatste controle |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

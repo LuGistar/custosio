@@ -1,4 +1,4 @@
-Akeeba Panopticon French Translation Glossary
+Custosio French Translation Glossary
 =============================================
 Generated from fr-FR.po
 
@@ -57,6 +57,7 @@ Step | Étape |
 Preview | Aperçu |
 Modified by | Modifié par |
 Modified on | Modifié le |
+Update feed | flux de mises à jour | Self-update source
 
 ## CMS / Sites
 Site | Site | Singular
@@ -92,7 +93,10 @@ Update found | Mise à jour trouvée |
 Update will be installed | La mise à jour va être installée |
 Update installed | Mise à jour installée |
 Update failed | Échec de la mise à jour |
-Self-Update | Auto-mise à jour | Panopticon self-update
+Self-Update | Auto-mise à jour | Custosio self-update
+Update channel | Canal de mise à jour | Which releases self-update offers; not the update feed
+Pre-release | Préversion | Alpha, beta or release candidate
+Stable release | Version stable |
 Available | Disponible | Feminine, for mise à jour
 Scheduled | Planifié |
 Installed | Installé |
@@ -215,7 +219,7 @@ Policy Type | Type de politique |
 Time Zone | Fuseau horaire |
 Session Timeout | Délai d'expiration de session |
 Debug System | Débogage du système |
-Panopticon URL | URL de Panopticon |
+Custosio URL | URL de Custosio |
 Accurate PHP-CLI path | Chemin PHP-CLI précis |
 API Endpoint URL | URL du point de terminaison API |
 Metadata | Métadonnées |
@@ -277,7 +281,8 @@ Remove | Supprimer | Button label for removing a passkey
 Daylight Savings Time changeover | changement d'heure d'été | DST context in scheduling help text
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name

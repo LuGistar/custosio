@@ -1,0 +1,64 @@
+Third-party components
+======================
+
+This program is licensed under the GNU Affero General Public License, version 3 or later (see `LICENSE.txt`). The
+components listed here belong to their authors and keep their own licences and copyright notices.
+
+The texts under `licenses/npm/` are copied from the installed npm packages (the versions of `package-lock.json`) when
+the program is built. The texts under `licenses/vendored/` are verbatim copies of the official files named below.
+
+Composer packages
+-----------------
+
+Every package installed with Composer is listed with its version and licence in `vendor/composer/installed.json` and
+`composer.lock`, and keeps its licence file in its own folder under `vendor/`. Packages which do not ship such a file:
+
+- `vendor/akeeba/awf` GPL-3.0-or-later, (c)2014-2026 Nicholas K. Dionysopoulos / Akeeba Ltd: `licenses/vendored/GPL-3.0.txt`
+- `vendor/mcrumley/php-complexify`, WTFPL, by Michael Crumley (composer.json of the package). Text: `licenses/vendored/WTFPL-2.0.txt`
+
+Libraries under media/
+----------------------
+
+- `tinymce` 8.11.0 (media/tinymce), Copyright (c) Ephox Corporation DBA Tiny Technologies, Inc. Used under the GNU
+  General Public License, version 2 or later (`license_key: gpl`): `licenses/npm/tinymce-license.md`,
+  `licenses/vendored/GPL-2.0.txt`. Libraries bundled with it, as listed in `licenses/npm/tinymce-notices.txt`:
+  DOMPurify 3.4.17 (MPL-2.0 or Apache-2.0) `licenses/vendored/dompurify-3.4.17-LICENSE`, Prism 1.30.0 (MIT)
+  `licenses/vendored/prismjs-1.30.0-LICENSE`, prism-themes 1.9.0 (MIT) `licenses/vendored/prism-themes-1.9.0-LICENSE`
+- media/tinymce/themes/silver/theme*.js contain the regenerator-runtime and Babel helpers (`regenerator-runtime -- Copyright
+  (c) 2014-present, Facebook, Inc.`, MIT, Babel: Copyright (c) 2014-present Sebastian McKenzie and other contributors):
+  `licenses/vendored/babel-helpers-LICENSE`
+- `choices.js` 11.2.4 (media/choices, stylesheets), MIT: `licenses/npm/choices-LICENSE`
+- `fuse.js` 7.5.0 (Choices.js bundles Fuse.js 7.0.0), Apache-2.0: `licenses/npm/fusejs-LICENSE`
+- `petite-vue` 0.4.1 (media/petite-vue), MIT: `licenses/npm/petite-vue-LICENSE`
+- `altcha` 3.7.0 (media/altcha), MIT: `licenses/npm/altcha-LICENSE.txt`. Its build contains the Svelte runtime (MIT),
+  text of Svelte 5.57.0: `licenses/vendored/svelte-5.57.0-LICENSE.md`
+- `ace-builds` 1.45.2 (media/ace), BSD-3-Clause: `licenses/npm/ace-LICENSE`. Its bundled `ace/lib/net` contains the
+  RequireJS text plugin code, `@license RequireJS text 0.25.0 Copyright (c) 2010-2011, The Dojo Foundation All Rights
+  Reserved. Available via the MIT or new BSD license.`: `licenses/vendored/requirejs-text-LICENSE` (both texts)
+- `bootstrap` 5.3.9 (media/js/bootstrap.bundle.*, and 5.3.8 compiled into media/css), MIT:
+  `licenses/npm/bootstrap-LICENSE`
+- `@popperjs/core` 2.11.8 (part of the Bootstrap bundle), MIT: `licenses/npm/popperjs-LICENSE.md`
+- `@fortawesome/fontawesome-free` 7.3.1 (media/css/fontawesome*, media/webfonts; media/images/globe-solid.svg is from
+  6.5.1). Icons CC BY 4.0, fonts SIL OFL 1.1, code MIT: `licenses/npm/fontawesome-LICENSE.txt`
+- Bootswatch, "Minty" theme (compiled into media/css/minty.min.css), Copyright Thomas Park, MIT, text of Bootswatch
+  5.3.8: `licenses/vendored/bootswatch-5.3.8-LICENSE`
+- media/js/showon.js, Copyright (C) 2018 Open Source Matters, Inc., GPL-2.0-or-later:
+  `licenses/vendored/GPL-2.0.txt`
+- media/js/system.js and system.min.js contain `array_merge`, `array_diff` and `sprintf` of Locutus (formerly php.js),
+  MIT, Copyright (c) 2007-2024 Kevin van Zonneveld and Contributors: `licenses/vendored/locutus-LICENSE`
+- media/mfa/images/flags.png and flags@2x.png, identical to the files of intl-tel-input 16.0.0 to 18.0.0, MIT, text of
+  17.0.21: `licenses/vendored/intl-tel-input-17.0.21-LICENSE`
+
+Official sources of `licenses/vendored/`
+----------------------------------------
+
+- GPL-2.0, GPL-3.0: gnu.org/licenses/old-licenses/gpl-2.0.txt, gnu.org/licenses/gpl-3.0.txt
+- WTFPL-2.0: wtfpl.net/txt/copying/
+- Locutus: the LICENSE file of github.com/locutusjs/locutus at commit 6ead781c3535b3dcc5197762bd49ef3c9711147f
+- babel-helpers: the LICENSE file of github.com/babel/babel at packages/babel-helpers/LICENSE (branch main), the file the
+  TinyMCE header names as source of regenerator-runtime
+- requirejs-text: the LICENSE file of github.com/requirejs/text at commit 25df75ecc99447646956f09d527462108f76e113
+  (2012-05-27, "Moving the text plugin to its own repo"), the version whose copyright years (2010-2011) match the header
+  of the 0.25.0 code. Later upstream versions of that file are MIT-only.
+- DOMPurify, Prism, prism-themes, Bootswatch, Svelte, intl-tel-input: the licence file of the npm package of the
+  version in the file name, from registry.npmjs.org

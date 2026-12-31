@@ -1,4 +1,4 @@
-Akeeba Panopticon Swedish Translation Glossary
+Custosio Swedish Translation Glossary
 =============================================
 Generated from sv-SE.po
 
@@ -56,6 +56,7 @@ Remind Me Later | Påminn mig senare |
 Step | Steg |
 Preview | Förhandsgranska |
 Process | Bearbeta |
+Update feed | uppdateringsflöde | Self-update source
 
 ## CMS / Sites
 Site | Webbplats | Singular
@@ -95,7 +96,10 @@ Update found | Uppdatering hittad |
 Update will be installed | Uppdatering kommer att installeras |
 Update installed | Uppdatering installerad |
 Update failed | Uppdatering misslyckades |
-Self-Update | Självuppdatering | Panopticon self-update
+Self-Update | Självuppdatering | Custosio self-update
+Update channel | Uppdateringskanal | Which releases self-update offers; not the update feed
+Pre-release | Förhandsversion | Alpha, beta or release candidate
+Stable release | Stabil version |
 Available | Tillgänglig | For update
 Scheduled | Schemalagd |
 Installed | Installerad |
@@ -222,7 +226,7 @@ Policy Type | Policytyp |
 Time Zone | Tidszon |
 Session Timeout | Sessionstidsgräns |
 Debug System | Felsök system |
-Panopticon URL | Panopticon URL |
+Custosio URL | Custosio URL |
 Accurate PHP-CLI path | Exakt PHP-CLI-sökväg |
 API Endpoint URL | URL för API-slutpunkt |
 Metadata | Metadata |
@@ -278,7 +282,8 @@ Last Used | Senast använd |
 Last check | Senaste kontroll |
 
 ## Non-translated Terms (keep in English)
-Akeeba Panopticon | — | Product name
+Custosio | — | Product name
+Custosio Connect | — | Product name (Joomla connector)
 Akeeba Backup | — | Product name
 Akeeba Backup Professional | — | Product name
 Akeeba Backup Core | — | Product name
