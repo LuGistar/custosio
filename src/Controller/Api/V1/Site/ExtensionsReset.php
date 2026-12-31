@@ -78,7 +78,8 @@ class ExtensionsReset extends AbstractApiHandler
 		}
 		catch (\Throwable $e)
 		{
-			$this->sendJsonError(500, 'Failed to reset extensions update: ' . $e->getMessage());
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+			$this->sendJsonError(500, 'Failed to reset extensions update.');
 		}
 
 		AuditLog::record(

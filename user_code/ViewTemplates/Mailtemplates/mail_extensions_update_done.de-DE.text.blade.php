@@ -32,17 +32,17 @@ $moreThanOne = count($updateStatus) > 1;
 ?>
 @if ($hasFailed && !$hasSuccess)
 @if($moreThanOne)
-Die Erweitwerungs-Updates für {{{ $site->name }}} sind fehlgeschlagen.
+Die Erweitwerungs-Updates für {{ $site->name }} sind fehlgeschlagen.
 @else
-Das Erweiterungs-Update für {{{ $site->name }}} ist fehlgeschlagen.
+Das Erweiterungs-Update für {{ $site->name }} ist fehlgeschlagen.
 @endif
 @elseif ($hasFailed)
-Einige Erweiterungs-Updates für {{{ $site->name }}} sind fehlgeschlagen.
+Einige Erweiterungs-Updates für {{ $site->name }} sind fehlgeschlagen.
 @else
 @if($moreThanOne)
-Die Erweiterungs-Updates für {{{ $site->name }}} wurden erfolgreich durchgeführt.
+Die Erweiterungs-Updates für {{ $site->name }} wurden erfolgreich durchgeführt.
 @else
-Das Erweiterungs-Update für {{{ $site->name }}} wurde erfolgreich durchgeführt.
+Das Erweiterungs-Update für {{ $site->name }} wurde erfolgreich durchgeführt.
 @endif
 @endif
 
@@ -69,7 +69,7 @@ Die folgenden Erweiterungen wurden erfolgreich aktualisiert:
     }, $info['messages']);
 ?>
 
-@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{{ strip_tags($info['name']) }}}”.
+@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{ strip_tags($info['name']) }}”.
 
 @if (!empty($info['messages']))
   Update-Hinweise:
@@ -98,7 +98,7 @@ $messages = array_map(function($item) {
     return sprintf('[%s] %s', strtoupper($type), strip_tags($message));
 }, $info['messages']);
 ?>
-@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{{ strip_tags($info['name']) }}}”.
+@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{ strip_tags($info['name']) }}”.
 
 @if ($info['status'] === 'exception')
   Ein Anwendungs- oder Netzwerkfehler ist aufgetreten.

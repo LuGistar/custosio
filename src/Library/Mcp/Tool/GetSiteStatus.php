@@ -156,7 +156,9 @@ class GetSiteStatus extends AbstractTool
 
 		if ($versionInfo?->unknown ?? false)
 		{
-			return $this->area(HealthStatus::Unknown, array_merge($detail, ['reason' => 'unknown_version']));
+			return $this->area(HealthStatus::Unknown, array_merge(
+				$detail, ['reason' => $phpVersion->isEnabled() ? 'unknown_version' : 'lookup_disabled']
+			));
 		}
 
 		if ($phpVersion->isEOL($php))

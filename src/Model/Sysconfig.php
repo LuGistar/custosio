@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityThreshold;
+use Akeeba\Panopticon\Library\Security\SiteConfigInput;
 use Awf\Mvc\Model;
 use Awf\User\User;
 use Complexify\Complexify;
@@ -82,6 +83,9 @@ class Sysconfig extends Model
 			'max_execution'         => filter_var($value, FILTER_VALIDATE_INT) && $value >= 5 && $value <= 3600,
 			'execution_bias'        => filter_var($value, FILTER_VALIDATE_INT) && $value >= 15 && $value <= 100,
 
+			// Self-update
+			'update_channel'        => in_array($value, ['', 'off', 'stable', 'beta'], true),
+
 			// Site Operations
 			'siteinfo_freq'         => filter_var($value, FILTER_VALIDATE_INT) && $value >= 15 && $value <= 1440,
 
@@ -124,6 +128,11 @@ class Sysconfig extends Model
 			'superuser_site_emails' => filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) !== null,
 			'smtpuser'              => true,
 			'smtppass'              => true,
+
+			// Login security
+			'password_hibp', 'mfa_counts_as_login_failure', 'immediate_email', 'whois_lookups', 'eol_lookups'
+			                        => filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) !== null,
+			'mfa_max_tries'         => filter_var($value, FILTER_VALIDATE_INT) !== false && $value >= 1 && $value <= 1000,
 
 			// User Registration
 			'user_registration'     => in_array($value, ['disabled', 'admin', 'self']),
@@ -311,6 +320,9 @@ class Sysconfig extends Model
 //			ARRAY_FILTER_USE_KEY
 //		);
 
+		// New keys are limited to characters an extension can have; keys already stored stay editable.
+		$data = $this->filterExtensionKeys($data, $siteId);
+
 		if (empty($data))
 		{
 			return;
@@ -342,6 +354,19 @@ class Sysconfig extends Model
 		$this->container->cacheFactory->pool('extensions')->delete($cacheKey);
 	}
 
+	private function filterExtensionKeys(array $data, ?int $siteId): array
+	{
+		// A site's form also shows what is stored globally
+		$stored = $this->getExtensionUpdatePreferences($siteId) + $this->getExtensionSecurityPreferences($siteId)
+			+ $this->getExtensionUpdatePreferences() + $this->getExtensionSecurityPreferences();
+
+		return array_filter(
+			$data,
+			fn($key) => isset($stored[$key]) || SiteConfigInput::isValidExtensionKey((string) $key),
+			ARRAY_FILTER_USE_KEY
+		);
+	}
+
 	/**
 	 * Save the new extension security (auto-update threshold) preferences to the database.
 	 *
@@ -359,6 +384,7 @@ class Sysconfig extends Model
 			$data,
 			fn($v) => is_string($v) && in_array($v, $allowed, true)
 		);
+		$data = $this->filterExtensionKeys($data, $siteId);
 
 		if (empty($data))
 		{
@@ -529,12 +555,14 @@ class Sysconfig extends Model
 		static $knownKeys = [
 			// System
 			'session_timeout', 'timezone', 'debug', 'error_reporting', 'finished_setup',
-			'behind_load_balancer', 'stats_collection', 'phpwarnings', 'session_encrypt',
+			'behind_load_balancer', 'phpwarnings', 'session_encrypt',
 			'session_use_default_path', 'accurate_php_cli',
 			// Display
 			'darkmode', 'fontsize', 'sticky_chrome',
 			// Automation
 			'webcron_key', 'cron_stuck_threshold', 'max_execution', 'execution_bias',
+			// Self-update
+			'update_channel',
 			// Site operations
 			'siteinfo_freq',
 			// Caching
@@ -548,17 +576,17 @@ class Sysconfig extends Model
 			// Email
 			'mail_online', 'mailer', 'mailfrom', 'fromname', 'smtphost', 'smtpport',
 			'smtpsecure', 'smtpauth', 'smtpuser', 'smtppass', 'mail_inline_images', 'mail_multi_recipient',
-			'superuser_site_emails',
+			'superuser_site_emails', 'immediate_email',
 			'log_attachment_groups',
 			// Proxy
 			'proxy_enabled',
 			// Login / MFA / Passkey
 			'login_failure_enable', 'login_lockout_extend',
-			'mfa_superuser', 'mfa_admin', 'mfa_force_groups',
+			'mfa_superuser', 'mfa_admin', 'mfa_force_groups', 'mfa_counts_as_login_failure', 'mfa_max_tries',
 			'passkey_login', 'passkey_login_no_mfa', 'passkey_login_force_superuser',
 			'passkey_login_force_admin', 'passkey_login_force_groups',
 			// Avatars / HIBP
-			'avatars', 'password_hibp',
+			'avatars', 'password_hibp', 'whois_lookups', 'eol_lookups',
 			// Password reset
 			'pwreset', 'pwreset_mfa', 'pwreset_passkeys', 'pwreset_superuser',
 			'pwreset_admin', 'pwreset_groups',

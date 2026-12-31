@@ -25,7 +25,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
 	name: 'selfupdate:notify',
-	description: 'Notify Super Users about Panopticon Updates',
+	description: 'Notify Super Users about Custosio Updates',
 	hidden: false,
 )]
 #[ConfigAssertion(true)]

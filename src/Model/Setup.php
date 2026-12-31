@@ -9,6 +9,8 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\Password\PasswordStrength;
+use Akeeba\Panopticon\Library\User\SessionGuard;
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Library\Permissions\LegacyPermissionsMigration;
 use Akeeba\Panopticon\Library\Task\Status;
@@ -22,6 +24,8 @@ use Delight\Random\Random;
 use Exception;
 use PDO;
 use RuntimeException;
+use Akeeba\Panopticon\Library\Database\SchemaIncompleteException;
+use Akeeba\Panopticon\Library\Database\SchemaVerifier;
 use stdClass;
 
 /**
@@ -36,7 +40,6 @@ class Setup extends Model
 		'databasebackup'             => '@daily',
 		'ssltlsexpiration'           => '@daily',
 		'domainexpiration'           => '0 0 * * 1',
-		'usagestats'                 => '0 */12 * * *',
 		'selfupdatefinder'           => '0 */6 * * *',
 		'refreshsiteinfo'            => '*/15 * * * *',
 		'refreshinstalledextensions' => '*/15 * * * *',
@@ -215,6 +218,14 @@ class Setup extends Model
 				'recommended' => true,
 			];
 
+			// Only self-update needs it; the rest of the application works without it.
+			$phpOptions[] = [
+				'label'       => $this->getLanguage()->text('PANOPTICON_SETUP_LBL_REC_SODIUM'),
+				'current'     => extension_loaded('sodium'),
+				'recommended' => true,
+				'notice'      => extension_loaded('sodium') ? null : $this->getLanguage()->text('PANOPTICON_SELFUPDATE_ERR_NO_SODIUM'),
+			];
+
 		}
 
 		return $phpOptions;
@@ -324,6 +335,15 @@ class Setup extends Model
 		$dbInstaller->setXmlDirectory($this->container->basePath . '/src/schema');
 		$dbInstaller->updateSchema();
 
+		// The installer ignores the errors of some actions: check that the changes are really there.
+		$verifier = new SchemaVerifier($this->container);
+		$verifier->setXmlDirectory($this->container->basePath . '/src/schema');
+
+		if ($pending = $verifier->getPendingChanges())
+		{
+			throw new SchemaIncompleteException($pending);
+		}
+
 		self::runPostSchemaMigrations($this->container);
 	}
 
@@ -341,6 +361,28 @@ class Setup extends Model
 	public static function runPostSchemaMigrations(Container $container): void
 	{
 		(new LegacyPermissionsMigration($container))->migrate();
+		self::removeUsageStatisticsData($container);
+	}
+
+	/**
+	 * Remove the scheduled task and the stored values of the former usage statistics collection.
+	 */
+	private static function removeUsageStatisticsData(Container $container): void
+	{
+		$db    = $container->db;
+		$query = $db->getQuery(true)
+			->delete($db->quoteName('#__tasks'))
+			->where($db->quoteName('type') . ' = ' . $db->quote('usagestats'));
+		$db->setQuery($query)->execute();
+
+		$query = $db->getQuery(true)
+			->delete($db->quoteName('#__akeeba_common'))
+			->where(
+				$db->quoteName('key') . ' IN(' . implode(
+					',', array_map($db->quote(...), ['stats_siteid', 'stats_siteurl', 'stats_lastrun'])
+				) . ')'
+			);
+		$db->setQuery($query)->execute();
 	}
 
 	public function getSetupParameters(): array
@@ -424,6 +466,13 @@ class Setup extends Model
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SETUP_ERR_USER_EMPTYNAME'), 500);
 		}
 
+		$problem = PasswordStrength::getProblem($params['user.password']);
+
+		if ($problem !== null)
+		{
+			throw new RuntimeException($this->getLanguage()->text(PasswordStrength::getLanguageKey($problem)), 500);
+		}
+
 		$manager = $this->container->userManager;
 		$user    = $manager->getUserByUsername($params['user.username']);
 
@@ -447,6 +496,7 @@ class Setup extends Model
 
 		$manager->saveUser($user);
 		$manager->loginUser($params['user.username'], $params['user.password']);
+		(new SessionGuard($this->container))->stamp($manager->getUser());
 	}
 
 	/**

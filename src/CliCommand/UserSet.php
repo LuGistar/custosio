@@ -13,8 +13,9 @@ use Akeeba\Panopticon\Application\UserAuthenticationPassword;
 use Akeeba\Panopticon\Application\UserPrivileges;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Library\User\AccountLock;
 use Akeeba\Panopticon\Model\Users;
-use Complexify\Complexify;
+use Akeeba\Panopticon\Library\Password\PasswordStrength;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -68,6 +69,59 @@ class UserSet extends AbstractCommand
 			return Command::FAILURE;
 		}
 
+		$hash = null;
+
+		// Should I change the password?
+		if (!empty($password))
+		{
+			$problem = PasswordStrength::getProblem($password);
+
+			if ($problem !== null)
+			{
+				$this->ioStyle->error(
+					[
+						sprintf('Could not set the password of user %d.', $id),
+						PasswordStrength::getCliMessage($problem),
+					]
+				);
+
+				return Command::FAILURE;
+			}
+
+			try
+			{
+				$hash = $container->userManager->getUser($id)->preparePassword($password);
+			}
+			catch (\Exception $e)
+			{
+				$this->ioStyle->error(
+					[
+						sprintf('Could not set the password of user %d.', $id),
+						$e->getMessage(),
+					]
+				);
+
+				return Command::FAILURE;
+			}
+		}
+
+		// Load and save without another account change in between.
+		try
+		{
+			return (new AccountLock($container))->run(
+				fn(): int => $this->change($container, $model, $id, $username, $hash, $email, $name)
+			);
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->ioStyle->error([sprintf('Could not save user %d.', $id), $e->getMessage()]);
+
+			return Command::FAILURE;
+		}
+	}
+
+	private function change($container, $model, $id, $username, $hash, $email, $name): int
+	{
 		// Get the user manager
 		$manager   = $container->userManager;
 		$manager->registerPrivilegePlugin('panopticon', UserPrivileges::class);
@@ -89,24 +143,9 @@ class UserSet extends AbstractCommand
 			$user->setUsername($username);
 		}
 
-		// Should I change the password?
-		if (!empty($password))
+		if ($hash !== null)
 		{
-			try
-			{
-				$user->setPassword($password);
-			}
-			catch (\Exception $e)
-			{
-				$this->ioStyle->error(
-					[
-						sprintf('Could not set the password of user %s.', $user->getUsername()),
-						$e->getMessage(),
-					]
-				);
-
-				return Command::FAILURE;
-			}
+			$user->setPreparedPassword($hash);
 		}
 
 		// Should I change the email?
@@ -141,6 +180,11 @@ class UserSet extends AbstractCommand
 			sprintf('Successfully saved user %s.', $user->getUsername())
 		);
 
+		if ($hash !== null && $model->hasEnabledApiTokens($id))
+		{
+			$this->ioStyle->note('The API tokens of this account remain valid. Disable or delete them if necessary.');
+		}
+
 		return Command::SUCCESS;
 	}
 
@@ -152,15 +196,5 @@ class UserSet extends AbstractCommand
 			->addOption('password', null, InputOption::VALUE_REQUIRED, 'Password')
 			->addOption('email', null, InputOption::VALUE_REQUIRED, 'Email address')
 			->addOption('name', null, InputOption::VALUE_OPTIONAL, 'Full name');
-	}
-
-	private function getComplexify(): Complexify
-	{
-		return new Complexify(
-			[
-				'minimumChars' => 12,
-				'encoding'     => 'UTF-8',
-			]
-		);
 	}
 }

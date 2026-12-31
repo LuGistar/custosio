@@ -230,7 +230,8 @@ class SSLTLSExpiration extends AbstractCallback
 		{
 			$query->where(
 				'DATE_SUB(CAST(JSON_UNQUOTE(' . $query->jsonExtract('config', '$.ssl.validTo') . ') AS DATETIME), INTERVAL '
-				. 'CAST(IFNULL(JSON_UNQUOTE(' . $query->jsonExtract('config', '$.config.ssl.warning') . '), 7) AS FLOAT) DAY)'
+				. 'CAST(IFNULL(NULLIF(NULLIF(JSON_UNQUOTE(' . $query->jsonExtract('config', '$.config.ssl.warning')
+				. '), \'null\'), \'\'), 7) AS FLOAT) DAY)'
 				. ' <= NOW()'
 			);
 		}

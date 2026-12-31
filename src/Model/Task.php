@@ -14,6 +14,7 @@ use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\CallbackInterface;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Library\Task\SymfonyStyleAwareInterface;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Container\Container;
 use Awf\Date\Date;
 use Awf\Mvc\DataModel;
@@ -54,6 +55,11 @@ defined('AKEEBA') || die;
  */
 class Task extends DataModel
 {
+	use SafeUserStateTrait;
+
+	/** Task types which no longer exist and must not be run. */
+	private const REMOVED_TYPES = ['usagestats'];
+
 	private const DB_LOCK_NAME = 'PanopticonNextTask';
 
 	private const DB_LOCK_TIMEOUT = 5;
@@ -154,7 +160,8 @@ class Task extends DataModel
 			'site_id'         => $this->site_id === null ? null : (int) $this->site_id,
 			'type'            => $this->type,
 			'params'          => $this->getParams()->toArray(),
-			'storage'         => $this->getStorage()->toArray(),
+			// The frozen state of a database backup holds rows of the backed up tables
+			'storage'         => array_diff_key($this->getStorage()->toArray(), ['frozenState' => null]),
 			'cron_expression' => (string) $this->cron_expression,
 			'enabled'         => (bool) $this->enabled,
 			'last_exit_code'  => $this->last_exit_code === null ? null : (int) $this->last_exit_code,
@@ -546,6 +553,9 @@ class Task extends DataModel
 			return false;
 		}
 
+		// The storage is internal state which may hold secrets, so it is not logged
+		$logContext = array_diff_key($pendingTask->getData(), ['storage' => null]);
+
 		// Log the task (System Task)
 		if ($pendingTask->site_id == 0)
 		{
@@ -555,7 +565,7 @@ class Task extends DataModel
 					$pendingTask->id,
 					TaskUtils::getTaskDescription($pendingTask->type)
 				),
-				$pendingTask->getData()
+				$logContext
 			);
 		}
 		// Log the task (Site Task)
@@ -569,7 +579,7 @@ class Task extends DataModel
 					$pendingTask->site_id,
 					TaskUtils::getSiteName($pendingTask->site_id)
 				),
-				$pendingTask->getData()
+				$logContext
 			);
 		}
 
@@ -604,7 +614,7 @@ class Task extends DataModel
 		}
 		catch (Exception)
 		{
-			$logger->error('Failed to update task execution information', $pendingTask->getData());
+			$logger->error('Failed to update task execution information', $logContext);
 
 			// Failure to save the task means that the task execution has ultimately failed.
 			try
@@ -771,7 +781,8 @@ class Task extends DataModel
 			$pendingTask->storage        = json_encode(
 				[
 					'error' => $e->getMessage(),
-					'trace' => $e->getFile() . '::' . $e->getLine() . "\n" . $e->getTraceAsString(),
+					'trace' => $e->getFile() . '::' . $e->getLine() . "\n"
+					           . \Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::trace($e->getTraceAsString()),
 				]
 			);
 			$pendingTask->times_failed++;
@@ -1020,6 +1031,8 @@ class Task extends DataModel
 			->select('*')
 			->from($db->quoteName($this->tableName))
 			->where($db->quoteName('enabled') . ' = 1')
+			// Rows of removed task types may still exist until the upgrade has removed them
+			->where($db->quoteName('type') . ' NOT IN(' . implode(',', array_map($db->quote(...), self::REMOVED_TYPES)) . ')')
 			->andWhere(
 				[
 					$db->quoteName('last_exit_code') . ' = ' . Status::WILL_RESUME->value,

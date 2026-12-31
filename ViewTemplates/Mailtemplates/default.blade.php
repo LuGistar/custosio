@@ -72,7 +72,7 @@ $langInfo = $this->getContainer()->helper->setup->getLanguagesAsFlagInfo(
                     {{ $this->getContainer()->html->grid->id(++$i, $mailtemplate->id) }}
                 </td>
                 <td class="small text-muted" data-label="@lang('PANOPTICON_MAILTEMPLATES_TABLE_HEAD_TYPE')">
-                    @lang('PANOPTICON_MAILTEMPLATES_OPT_TYPE_' . $mailtemplate->type)
+                    {{{ $this->getLanguage()->text('PANOPTICON_MAILTEMPLATES_OPT_TYPE_' . $mailtemplate->type) }}}
                 </td>
                 <td class="fw-medium" data-label="@lang('PANOPTICON_MAILTEMPLATES_TABLE_HEAD_SUBJECT')">
                     <a href="@route(sprintf('index.php?view=mailtemplate&task=edit&id=%d', $mailtemplate->id))">
@@ -88,7 +88,7 @@ $langInfo = $this->getContainer()->helper->setup->getLanguagesAsFlagInfo(
                             </span>
                         </div>
                     @else
-                        {{ $mailtemplate->language }}
+                        {{{ $mailtemplate->language }}}
                     @endif
                 </td>
                 <td data-label="@lang('PANOPTICON_LBL_TABLE_HEAD_NUM')">

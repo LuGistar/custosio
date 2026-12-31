@@ -210,7 +210,7 @@ JS;
                            data-site-id="{{{ $site->getId() }}}"
                            onchange="akeeba.ExtensionInstall.onCheckboxChange()">
                     <label for="cb{{{ $site->getId() }}}" class="visually-hidden">
-                        @sprintf('PANOPTICON_EXTENSIONINSTALL_LBL_SELECT_SITE', $site->name)
+                        @sprintf('PANOPTICON_EXTENSIONINSTALL_LBL_SELECT_SITE', $this->escape($site->name))
                     </label>
                 </td>
                 <td data-label="@lang('PANOPTICON_EXTENSIONINSTALL_LBL_SITE_NAME')">

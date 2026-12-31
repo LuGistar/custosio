@@ -39,7 +39,11 @@ $token = $this->container->session->getCsrfToken()->getValue();
             <div id="collapseTos" class="accordion-collapse collapse" aria-labelledby="headingTos"
                  data-bs-parent="#policyAccordion">
                 <div class="accordion-body" style="max-height: 400px; overflow-y: auto;">
-                    {{ $this->tosContent }}
+                    @if (trim($this->tosContent) === '')
+                        <p class="text-body-secondary mb-0">@lang('PANOPTICON_POLICIES_LBL_NO_CONTENT')</p>
+                    @else
+                        {{ \Akeeba\Panopticon\Library\Html\Purifier::purify($this->tosContent) }}
+                    @endif
                 </div>
                 <div class="accordion-footer p-2 text-end border-top">
                     <a href="@route('index.php?view=policies&task=tos')" target="_blank" class="btn btn-sm btn-outline-secondary">
@@ -62,7 +66,11 @@ $token = $this->container->session->getCsrfToken()->getValue();
             <div id="collapsePrivacy" class="accordion-collapse collapse" aria-labelledby="headingPrivacy"
                  data-bs-parent="#policyAccordion">
                 <div class="accordion-body" style="max-height: 400px; overflow-y: auto;">
-                    {{ $this->privacyContent }}
+                    @if (trim($this->privacyContent) === '')
+                        <p class="text-body-secondary mb-0">@lang('PANOPTICON_POLICIES_LBL_NO_CONTENT')</p>
+                    @else
+                        {{ \Akeeba\Panopticon\Library\Html\Purifier::purify($this->privacyContent) }}
+                    @endif
                 </div>
                 <div class="accordion-footer p-2 text-end border-top">
                     <a href="@route('index.php?view=policies&task=privacy')" target="_blank" class="btn btn-sm btn-outline-secondary">
@@ -82,7 +90,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
             </p>
             <div class="d-flex flex-row gap-3 justify-content-center">
                 <form action="@route('index.php?view=userconsent&task=agree')" method="post" class="d-inline">
-                    <input type="hidden" name="{{ $token }}" value="1">
+                    <input type="hidden" name="{{{ $token }}}" value="1">
                     <button type="submit" class="btn btn-primary btn-lg">
                         <span class="fa fa-check me-1" aria-hidden="true"></span>
                         @lang('PANOPTICON_USERCONSENT_BTN_AGREE')
@@ -136,8 +144,8 @@ $token = $this->container->session->getCsrfToken()->getValue();
                 </div>
             @else
                 <form action="@route('index.php?view=userconsent&task=deleteaccount')" method="post"
-                      onsubmit="return confirm('{{{ $this->getLanguage()->text('PANOPTICON_USERCONSENT_LBL_DELETE_CONFIRM') }}}')">
-                    <input type="hidden" name="{{ $token }}" value="1">
+                      onsubmit="return confirm({{{ json_encode($this->getLanguage()->text('PANOPTICON_USERCONSENT_LBL_DELETE_CONFIRM')) }}})">
+                    <input type="hidden" name="{{{ $token }}}" value="1">
 
                     <div class="mb-3">
                         <label for="confirm_username" class="form-label">

@@ -90,7 +90,7 @@ $extend      = (bool) $appConfig->get('login_lockout_extend', 0);
 				<?= $lang->text('PANOPTICON_SYSERROR_FORBIDDEN_HEAD') ?>
 			</h1>
 			<p>
-				<?= $lang->sprintf('PANOPTICON_SYSERROR_FORBIDDEN_INFO', \Awf\Utils\Ip::getUserIP()) ?>
+				<?= $lang->sprintf('PANOPTICON_SYSERROR_FORBIDDEN_INFO', htmlspecialchars((string) \Awf\Utils\Ip::getUserIP(), ENT_QUOTES, 'UTF-8')) ?>
 			</p>
 			<?php if ($extend): ?>
 			<p>

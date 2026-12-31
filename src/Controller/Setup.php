@@ -16,6 +16,7 @@ use Awf\Mvc\Controller;
 use Awf\Uri\Uri;
 use Awf\Utils\Template;
 use Exception;
+use Akeeba\Panopticon\Library\Database\SchemaIncompleteException;
 use Throwable;
 
 class Setup extends Controller
@@ -126,6 +127,14 @@ class Setup extends Controller
 			$model->installDatabase();
 
 			$this->setRedirect($this->container->router->route('index.php?view=setup&task=setup'));
+		}
+		catch (SchemaIncompleteException $e)
+		{
+			$this->setRedirect(
+				$this->container->router->route('index.php?view=setup&task=database'),
+				$this->getLanguage()->sprintf('PANOPTICON_ERR_SCHEMA_INCOMPLETE', implode(', ', $e->getPending())),
+				'error'
+			);
 		}
 		catch (Exception $e)
 		{

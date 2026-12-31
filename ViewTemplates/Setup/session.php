@@ -16,7 +16,7 @@ $sessionPath = $this->getContainer()->session->getSavePath();
 	<?= $this->getLanguage()->text('PANOPTICON_SETUP_SESSION_LBL_WARNING_HEADER') ?>
 </h3>
 <p>
-	<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_SESSION_LBL_WARNING_BODY', $sessionPath) ?>
+	<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_SESSION_LBL_WARNING_BODY', $this->escape($sessionPath)) ?>
 </p>
 
 <form action="<?= $this->container->router->route('index.php?view=setup&task=savesession') ?>" method="post">

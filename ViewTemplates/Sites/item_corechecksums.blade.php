@@ -36,7 +36,21 @@ $lastFailure   = $this->coreChecksumsLastFailure;
         </button>
     </h3>
     <div class="card-body collapse show" id="cardCoreChecksumsBody">
-        @if ($state === \Akeeba\Panopticon\Library\Enumerations\IntegrityState::Failed)
+        @if (!$this->coreChecksumsSourceConfigured)
+            <div class="alert alert-warning">
+                <span class="fa fa-circle-question" aria-hidden="true"></span>
+                @lang('PANOPTICON_CORECHECKSUMS_LBL_NOT_CONFIGURED')
+            </div>
+        @endif
+
+        @if ($state === \Akeeba\Panopticon\Library\Enumerations\IntegrityState::NotConfigured)
+            {{-- No new checks are made; show when the last one was, without its result --}}
+            @if ($lastCheck !== null)
+                <div class="mb-3 text-muted">
+                    @sprintf('PANOPTICON_CORECHECKSUMS_LBL_LAST_CHECK', $this->getContainer()->html->basic->date('@' . $lastCheck))
+                </div>
+            @endif
+        @elseif ($state === \Akeeba\Panopticon\Library\Enumerations\IntegrityState::Failed)
             {{-- The latest check attempt failed, and there is no problem report --}}
             <div class="alert alert-danger">
                 <span class="fa fa-times-circle" aria-hidden="true"></span>
@@ -61,7 +75,7 @@ $lastFailure   = $this->coreChecksumsLastFailure;
             {{-- Modified files found --}}
             <div class="alert alert-warning">
                 <span class="fa fa-exclamation-triangle" aria-hidden="true"></span>
-                @sprintf('PANOPTICON_SITE_LBL_CORECHECKSUMS_MODIFIED', $modifiedCount, $this->getContainer()->html->basic->date('@' . $lastCheck))
+                @sprintf('PANOPTICON_SITE_LBL_CORECHECKSUMS_MODIFIED', $this->escape($modifiedCount), $this->getContainer()->html->basic->date('@' . $lastCheck))
             </div>
             @if ($latestFailed)
                 <div class="alert alert-danger small py-1">
@@ -82,7 +96,7 @@ $lastFailure   = $this->coreChecksumsLastFailure;
         @endif
 
         <div class="d-flex flex-row gap-2">
-            @if ($this->canRun)
+            @if ($this->canRun && $this->coreChecksumsSourceConfigured)
                 <a href="@route(sprintf(
                                 'index.php?view=sites&task=coreChecksumsEnqueue&id=%d&%s=1',
                                 $this->item->getId(),

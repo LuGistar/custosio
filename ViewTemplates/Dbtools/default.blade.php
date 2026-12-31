@@ -78,7 +78,7 @@ $totalSize  = 0;
         </td>
         <td>
             <div class="d-flex flex-column flex-lg-row gap-2 align-items-center">
-                <a href="@route(sprintf('index.php?view=dbtools&task=download&file=%s&%s=1&format=raw', urlencode($item->filename), $token))"
+                <a href="{{{ $this->container->router->route(sprintf('index.php?view=dbtools&task=download&file=%s&%s=1&format=raw', urlencode($item->filename), $token)) }}}"
                    class="btn btn-primary btn-sm"
                    data-bs-tooltip="tooltip" data-bs-placement="bottom"
                    data-bs-title="@lang('PANOPTICON_DBTOOLS_LBL_DOWNLOAD')"
@@ -90,7 +90,7 @@ $totalSize  = 0;
                     </span>
                 </a>
 
-                <a href="@route(sprintf('index.php?view=dbtools&task=delete&file=%s&%s=1', urlencode($item->filename), $token))"
+                <a href="{{{ $this->container->router->route(sprintf('index.php?view=dbtools&task=delete&file=%s&%s=1', urlencode($item->filename), $token)) }}}"
                    class="btn btn-danger btn-sm"
                    data-bs-tooltip="tooltip" data-bs-placement="bottom"
                    data-bs-title="@lang('PANOPTICON_DBTOOLS_LBL_DELETE')"
@@ -108,7 +108,7 @@ $totalSize  = 0;
     <tfoot class="table-group-divider">
     <tr>
         <td colspan="2" class="fw-medium text-info">
-            @plural('PANOPTICON_DBTOOLS_LBL_FILES_N', $totalFiles)
+            @plural('PANOPTICON_DBTOOLS_LBL_FILES_N', $this->escape($totalFiles))
         </td>
         <td class="fw-medium text-info">
             {{ $this->formatFilesize($totalSize) }}

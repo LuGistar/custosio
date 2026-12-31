@@ -28,12 +28,13 @@ final class CoreChecksumsState
 	 *
 	 * @param   Registry  $config   The site configuration
 	 * @param   CMSType   $cmsType  The CMS type of the site
+	 * @param   bool      $sourceConfigured  Is a checksum source configured? Without one nothing reads as up to date.
 	 *
 	 * @return  array{state: IntegrityState, lastCheck: ?int, modifiedCount: int, lastFailure: ?int,
 	 *          latestAttemptFailed: bool, failureReason: ?string}|null  Null if not applicable to this CMS.
 	 * @since   2.5.0
 	 */
-	public static function fromConfig(Registry $config, CMSType $cmsType): ?array
+	public static function fromConfig(Registry $config, CMSType $cmsType, bool $sourceConfigured): ?array
 	{
 		if (!in_array($cmsType, [CMSType::JOOMLA, CMSType::WORDPRESS], true))
 		{
@@ -51,13 +52,17 @@ final class CoreChecksumsState
 
 		$latestAttemptFailed = $lastFailure !== null && ($lastCheck === null || $lastFailure > $lastCheck);
 
-		if ($lastCheck === null && $lastFailure === null)
-		{
-			$state = IntegrityState::NeverRun;
-		}
-		elseif ($lastCheck !== null && $lastStatus === false)
+		if ($lastCheck !== null && $lastStatus === false)
 		{
 			$state = IntegrityState::Problems;
+		}
+		elseif (!$sourceConfigured)
+		{
+			$state = IntegrityState::NotConfigured;
+		}
+		elseif ($lastCheck === null && $lastFailure === null)
+		{
+			$state = IntegrityState::NeverRun;
 		}
 		elseif ($latestAttemptFailed)
 		{

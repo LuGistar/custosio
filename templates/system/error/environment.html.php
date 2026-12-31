@@ -75,7 +75,7 @@ function errorHandlerPrettyPrintArray (array $arr): void {
 		<td><?= htmlentities(isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '') ?></td>
 	</tr>
 	<tr>
-		<td>Panopticon version and date</td>
+		<td>Custosio version and date</td>
 		<td>
 			<?= defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : 'Unknown' ?>
 			&bull;

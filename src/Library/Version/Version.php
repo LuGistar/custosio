@@ -333,7 +333,8 @@ class Version
 			if (strstr($lower, (string) $tagType))
 			{
 				$type = $tagType;
-				$part = str_replace($tagType, '', $lower);
+				// Both spellings, "beta2" and "beta.2"
+				$part = ltrim(str_replace($tagType, '', $lower), '.');
 			}
 		}
 

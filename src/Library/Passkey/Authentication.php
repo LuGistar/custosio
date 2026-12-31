@@ -104,7 +104,8 @@ final class Authentication implements AuthenticationInterface
 			$user->getUsername(),
 			$repository->getHandleFromUserId($user->getId()),
 			$user->getName(),
-			$user->getAvatar(64)
+			// The default avatar URL contains a hash of the e-mail address.
+			Factory::getContainer()->appConfig->get('avatars', false) ? $user->getAvatar(64) : null
 		);
 	}
 
@@ -199,7 +200,7 @@ final class Authentication implements AuthenticationInterface
 	final public function getPubKeyCreationOptions(User $user, bool $resident = false
 	): PublicKeyCredentialCreationOptions
 	{
-		$siteName = Factory::getContainer()->appConfig->get('fromname', 'Panopticon');
+		$siteName = Factory::getContainer()->appConfig->get('fromname', 'Custosio');
 
 		// Relaying Party – Our site
 		$rpEntity = new PublicKeyCredentialRpEntity(

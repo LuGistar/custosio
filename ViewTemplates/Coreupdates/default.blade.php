@@ -192,7 +192,7 @@ JS;
             <tr>
                 <td>
                     <label for="cb{{{ ++$i }}}" class="visually-hidden">
-                        @sprintf('PANOPTICON_COREUPDATES_LBL_SELECT_SITE', $item->name)
+                        @sprintf('PANOPTICON_COREUPDATES_LBL_SELECT_SITE', $this->escape($item->name))
                     </label>
                     <input type="checkbox" id="cb{{{ $i }}}" name="eid[]"
                            value="{{{ (int)$item->getId() }}}"

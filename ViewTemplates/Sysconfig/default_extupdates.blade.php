@@ -187,8 +187,8 @@ $config = $this->container->appConfig;
                     @endif
                 </td>
                 <td data-label="@lang('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE')">
-                    <label for="extupdates_{{ $key }}" class="visually-hidden">
-                        @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', strip_tags($item->name))
+                    <label for="extupdates_{{{ $key }}}" class="visually-hidden">
+                        @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', $this->escape(strip_tags($item->name)))
                     </label>
                     <?php
                         $attribs = [
@@ -212,24 +212,24 @@ $config = $this->container->appConfig;
                             'minor' => 'PANOPTICON_SYSCONFIG_OPT_TASKS_COREUPDATE_INSTALL_MINOR',
                             'major' => 'PANOPTICON_SYSCONFIG_OPT_TASKS_COREUPDATE_INSTALL_MAJOR',
                         ],
-                        name: 'extupdates['.$key.']',
+                        name: 'extupdates['.$this->escape($key).']',
                         attribs: $attribs,
                         selected: $item->preference ?? '',
-                        idTag: 'extupdates_' . $key,
+                        idTag: 'extupdates_' . $this->escape($key),
                         translate: true
                     ) }}
                 </td>
                 <td data-label="@lang('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_SECURITY_PREFERENCE')">
                     @if ($item->cmsType === CMSType::JOOMLA->value)
-                    <label for="extupdates_security_{{ $key }}" class="visually-hidden">
-                        @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', strip_tags($item->name))
+                    <label for="extupdates_security_{{{ $key }}}" class="visually-hidden">
+                        @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', $this->escape(strip_tags($item->name)))
                     </label>
                     {{ $this->container->html->select->genericList(
                         data: ['' => 'PANOPTICON_SYSCONFIG_OPT_TASKS_COREUPDATE_INSTALL_GLOBAL'] + ExtensionSecurityThreshold::preferenceOptions(),
-                        name: 'extupdates_security['.$key.']',
+                        name: 'extupdates_security['.$this->escape($key).']',
                         attribs: ['class' => 'form-select'],
                         selected: $item->securityPreference ?? '',
-                        idTag: 'extupdates_security_' . $key,
+                        idTag: 'extupdates_security_' . $this->escape($key),
                         translate: true
                     ) }}
                     @else

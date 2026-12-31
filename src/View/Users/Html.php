@@ -53,6 +53,14 @@ class Html extends BaseHtmlView
 	public UserInterface $user;
 
 	/**
+	 * The requested user ID of a password reset, when no user is loaded
+	 *
+	 * @var   int
+	 * @since __DEPLOY_VERSION__
+	 */
+	public int $userId = 0;
+
+	/**
 	 * The password reset token
 	 *
 	 * @var   string
@@ -123,6 +131,24 @@ class Html extends BaseHtmlView
 	public function onBeforeBrowse(): bool
 	{
 		$this->addButtons(['add', 'edit', 'delete']);
+
+		foreach (
+			[
+				'unblock' => ['PANOPTICON_USERS_BTN_UNBLOCK', 'btn btn-outline-success', 'fa fa-user-check'],
+				'block'   => ['PANOPTICON_USERS_BTN_BLOCK', 'btn btn-outline-danger', 'fa fa-user-lock'],
+			] as $task => [$title, $class, $icon]
+		)
+		{
+			$this->addButtonFromDefinition(
+				[
+					'id'      => $task,
+					'title'   => $this->getLanguage()->text($title),
+					'class'   => $class,
+					'onClick' => 'akeeba.System.submitForm(\'' . $task . '\')',
+					'icon'    => $icon,
+				]
+			);
+		}
 
 		if (empty($this->getTitle()))
 		{

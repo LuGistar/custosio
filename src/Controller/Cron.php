@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Controller;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Helper\HttpResponseCodeTrait;
 use Akeeba\Panopticon\Model\Task;
 use Awf\Mvc\Controller;
@@ -40,15 +41,13 @@ class Cron extends Controller
 
 			// Mark our last execution time
 			$db = $this->container->db;
-			$db->lockTable('#__akeeba_common');
 			$query = $db->getQuery(true)
 				->replace($db->quoteName('#__akeeba_common'))
 				->values(implode(',', [
 					$db->quote('panopticon.task.last.execution'),
 					$db->quote($this->container->dateFactory()->toSql()),
 				]));
-			$db->setQuery($query)->execute();
-			$db->unlockTables();
+			TableLock::write($db, '#__akeeba_common', fn() => $db->setQuery($query)->execute());
 
 			/**
 			 * @var  Task $model The Task model.

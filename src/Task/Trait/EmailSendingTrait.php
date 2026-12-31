@@ -30,11 +30,15 @@ trait EmailSendingTrait
 	 * @param   Registry                   $data    The mail data to add to the mail queue item.
 	 * @param   int|null                   $siteId  The ID of the site this email refers to (NULL if system-level)
 	 * @param   \DateTime|int|string|null  $whence  When to send the email. Default: 'now'
+	 * @param   bool                       $allowImmediate  Set to false to always leave the email to the scheduled
+	 *                                                      `sendmail` task, whatever `immediate_email` says.
 	 *
 	 * @return  void
 	 * @since   1.0.5
 	 */
-	private function enqueueEmail(Registry $data, ?int $siteId, \DateTime|int|string|null $whence = 'now')
+	private function enqueueEmail(
+		Registry $data, ?int $siteId, \DateTime|int|string|null $whence = 'now', bool $allowImmediate = true
+	)
 	{
 		$container = Factory::getContainer();
 
@@ -61,7 +65,7 @@ trait EmailSendingTrait
 		$container->eventDispatcher->trigger('onNotificationSend', [$data, $siteId, $userIds]);
 
 		// Do I need to send emails right away?
-		if (!$container->appConfig->get('immediate_email', 1))
+		if (!$allowImmediate || !$container->appConfig->get('immediate_email', 1))
 		{
 			return;
 		}

@@ -20,10 +20,15 @@ use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
  * @var  string            $statusCode exception error code
  */
 
+// Errors of PHP itself name classes and files of the server. They are logged, not shown.
+$message = method_exists($exception, 'getClass') && is_a($exception->getClass(), \Error::class, true)
+	? 'An internal error occurred. The server log has the details.'
+	: $exception->getMessage();
+
 $replacements = [
 	'{{statusCode}}'            => $statusCode,
-	'{{statusText}}'            => $statusText,
-	'{{statusCode_statusText}}' => $statusCode . ' - ' . $statusText,
+	'{{statusText}}'            => htmlentities($statusText),
+	'{{statusCode_statusText}}' => $statusCode . ' - ' . htmlentities($statusText),
 	'{{message}}'               => call_user_func(
 		function (string $message): string {
 			$parts = array_map(
@@ -42,12 +47,12 @@ $replacements = [
 
 			return implode('<br>', $parts);
 		},
-		$exception->getMessage()
+		$message
 	),
 	'{{code}}'                  => $exception->getCode(),
-	'{{file}}'                  => $exception->getFile(),
+	'{{file}}'                  => htmlentities($exception->getFile()),
 	'{{line}}'                  => $exception->getLine(),
-	'{{backtrace}}'             => $exception->getTraceAsString(),
+	'{{backtrace}}'             => htmlentities($exception->getTraceAsString()),
 ];
 
 // Fallback template

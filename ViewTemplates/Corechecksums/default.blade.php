@@ -36,8 +36,16 @@ $token   = $this->container->session->getCsrfToken()->getValue();
             </div>
         @endif
 
+        @if (!$this->sourceConfigured)
+            <div class="alert alert-warning">
+                <span class="fa fa-circle-question" aria-hidden="true"></span>
+                @lang('PANOPTICON_CORECHECKSUMS_LBL_NOT_CONFIGURED')
+            </div>
+        @endif
+
         @if (empty($this->modifiedFiles))
-            @if ($this->lastCheck === null)
+            @if (!$this->sourceConfigured)
+            @elseif ($this->lastCheck === null)
                 <div class="alert alert-info">
                     <span class="fa fa-info-circle" aria-hidden="true"></span>
                     @lang('PANOPTICON_SITE_LBL_CORECHECKSUMS_NEVER_RUN')
@@ -75,7 +83,7 @@ $token   = $this->container->session->getCsrfToken()->getValue();
         @endif
 
         <div class="mt-3">
-            @if ($this->canRun)
+            @if ($this->canRun && $this->sourceConfigured)
                 <a href="@route(sprintf(
                                 'index.php?view=sites&task=coreChecksumsEnqueue&id=%d&%s=1',
                                 $this->site->getId(),

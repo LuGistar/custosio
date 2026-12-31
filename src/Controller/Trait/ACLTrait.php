@@ -9,7 +9,7 @@ namespace Akeeba\Panopticon\Controller\Trait;
 
 use Akeeba\Panopticon\Exception\AccessDenied;
 use Awf\Inflector\Inflector;
-use Awf\Utils\ArrayHelper;
+use Awf\Mvc\DataController;
 
 defined('AKEEBA') || die;
 
@@ -262,6 +262,8 @@ trait ACLTrait
 			'default'      => ['super'],
 			'add'          => ['super'],
 			'remove'       => ['super'],
+			'block'        => ['super'],
+			'unblock'      => ['super'],
 			'copy'         => ['ø'],
 			'edit'         => ['*'],
 			'read'         => ['*'],
@@ -269,47 +271,79 @@ trait ACLTrait
 			'apply'        => ['*'],
 			'cancel'       => ['*'],
 		],
-		'usagestats'    => [
-			// The anonymous stats submission runs from every logged-in user's browser (injected into the
-			// `main` view for everyone), so it must be reachable by any logged-in user.
-			'ajax' => ['*'],
-			// Everything else (viewing the page, toggling collection, resetting the site id, sending now)
-			// changes the telemetry configuration and is superuser-only.
-			'*'    => ['super'],
-		],
 		'updatesummarytasks' => [
 			'*' => ['*']
 		],
 	];
 
+	/**
+	 * Make sure the current user may run what Controller::execute() is about to run for this task.
+	 *
+	 * The view is always this controller's, never something taken from the request. The task is checked both as it was
+	 * requested and as it will run, see getExecutedTasks(). All of them have to be allowed.
+	 *
+	 * @param   string  $task  The task given to execute()
+	 *
+	 * @throws  AccessDenied
+	 */
 	protected function aclCheck(string $task): void
 	{
 		$viewName = strtolower($this->getName());
 
-		$altView = Inflector::isSingular($viewName) ? Inflector::pluralize($viewName)
-			: Inflector::singularize($viewName);
-
-		if ($this->hasAccess($task, $viewName) || $this->hasAccess($task, $altView))
+		// The rules may use the other form of the name, e.g. `log` for the Logs controller.
+		if (!isset($this->aclChecks[$viewName]))
 		{
-			return;
+			$viewName = Inflector::isSingular($viewName) ? Inflector::pluralize($viewName)
+				: Inflector::singularize($viewName);
 		}
 
-		throw new AccessDenied();
+		foreach ($this->getExecutedTasks($task) as $executedTask)
+		{
+			if (!$this->hasAccess($executedTask, $viewName))
+			{
+				throw new AccessDenied();
+			}
+		}
 	}
 
-	protected function hasAccess(?string $task = null, ?string $view = null): bool
+	/**
+	 * The names under which a requested task has to be allowed.
+	 *
+	 * AWF does not always run the task by the name it was requested: the data controllers replace `default` with a task
+	 * which depends on the request, and a name the controller does not know runs its default page.
+	 *
+	 * @param   string  $task  The requested task
+	 *
+	 * @return  string[]
+	 */
+	private function getExecutedTasks(string $task): array
 	{
-		// Get and normalise the view and task
-		$view ??= $this->input->getCmd('view', 'main');
-		$task ??= $this->input->getCmd('task', 'default');
+		$task  = strtolower($task);
+		$tasks = [$task];
 
-		if (str_contains((string) $task, '.'))
+		if ($task === 'default' && $this instanceof DataController)
 		{
-			[$view, $task] = explode('.', (string) $task, 2);
+			$task    = strtolower($this->getCrudTask());
+			$tasks[] = $task;
 		}
 
-		$view = strtolower((string) $view);
-		$task = strtolower((string) $task);
+		if (!isset($this->taskMap[$task]))
+		{
+			$tasks[] = 'default';
+		}
+
+		return array_unique($tasks);
+	}
+
+	/**
+	 * Do the access rules allow the current user this task of this view?
+	 *
+	 * This only looks up the rules. Use aclCheck() to decide about a request.
+	 */
+	protected function hasAccess(string $task, string $view): bool
+	{
+		$view = strtolower($view);
+		$task = strtolower($task);
 
 		// Determine the configured privileges
 		$requiredPrivileges = $this->aclChecks[$view][$task]
@@ -360,12 +394,15 @@ trait ACLTrait
 			);
 		}
 
-		$id = $this->input->getInt('id', $this->input->get('cid', []));
-		$id = is_array($id) ? ArrayHelper::toInteger($id) : [(int) $id];
-		$id = (empty($id) ? 0 : array_pop($id)) ?: 0;
+		$id = $this->input->getInt('id', 0);
+
+		// The toolbar actions of the sites list name their sites in `cid` alone. Only the tasks which act on every entry
+		// of that list are decided by it.
+		$bySelection = in_array($task, ['remove', 'publish', 'unpublish'], true)
+		               && !empty(array_filter($this->input->get('cid', [], 'array')));
 
 		// Per-site privileges for the Site view
-		if (in_array(strtolower($view), ['sites', 'site']) && !empty($id))
+		if (in_array($view, ['sites', 'site']) && (!empty($id) || $bySelection))
 		{
 			return $this->hasAccessToSites($requiredPrivileges, $id);
 		}
@@ -415,7 +452,7 @@ trait ACLTrait
 	private function hasAccessToSites(array $requiredPrivileges, int $id): bool
 	{
 		$user    = $this->container->userManager->getUser();
-		$siteIds = [$id];
+		$siteIds = $id ? [$id] : [];
 
 		if ($urlId = $this->input->get->getInt('id', 0))
 		{

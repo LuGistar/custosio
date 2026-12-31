@@ -22,13 +22,14 @@ class Sysconfig extends Controller
 	use ACLTrait;
 
 	private const CHECKBOX_KEYS = [
-		'debug', 'behind_load_balancer', 'stats_collection', 'proxy_enabled', 'phpwarnings', 'log_rotate_compress',
+		'debug', 'behind_load_balancer', 'proxy_enabled', 'phpwarnings', 'log_rotate_compress',
 		'dbencryption', 'dbsslverifyservercert', 'dbbackup_auto', 'dbbackup_compress', 'mail_online',
 		'mail_inline_images', 'smtpauth',  'login_failure_enable', 'login_lockout_extend', 'avatars', 'password_hibp',
-		'session_encrypt', 'session_use_default_path', 'mfa_superuser', 'mfa_admin', 'passkey_login',
+		'session_encrypt', 'session_use_default_path', 'mfa_superuser', 'mfa_admin', 'mfa_counts_as_login_failure', 'passkey_login',
 		'passkey_login_no_mfa', 'passkey_login_force_superuser', 'passkey_login_force_admin',
 		'pwreset', 'pwreset_mfa', 'pwreset_passkeys', 'pwreset_superuser', 'pwreset_admin',
-		'accurate_php_cli', 'user_registration_block_usernames', 'mcp_enabled', 'sticky_chrome', 'superuser_site_emails'
+		'accurate_php_cli', 'user_registration_block_usernames', 'mcp_enabled', 'sticky_chrome', 'superuser_site_emails',
+		'immediate_email', 'whois_lookups', 'eol_lookups'
 	];
 
 	public function execute($task)
@@ -101,12 +102,32 @@ class Sysconfig extends Controller
 		);
 	}
 
+	/** Set by save() once the settings have been written. */
+	private bool $saved = false;
+
 	public function save(): void
 	{
 		$this->csrfProtection();
 
 		$urlRedirect = $this->input->get('urlredirect', null, 'raw');
 		$data        = $this->input->get('options', [], 'none');
+
+		if (!is_array($data))
+		{
+			$this->setRedirect($this->container->router->route('index.php?view=sysconfig'));
+
+			return;
+		}
+
+		// A list in place of a single value is not a new setting; the stored one stays.
+		$malformed = array_keys(
+			array_filter(
+				$data,
+				fn($value, $key): bool => is_array($value) && $key !== 'forbidden_ip_ranges',
+				ARRAY_FILTER_USE_BOTH
+			)
+		);
+		$data      = array_diff_key($data, array_flip($malformed));
 
 		// Handle checkbox keys
 		array_walk(
@@ -124,6 +145,8 @@ class Sysconfig extends Controller
 			$data[$k] ??= false;
 		}
 
+		$data = array_diff_key($data, array_flip($malformed));
+
 		// Apply the configuration to the appConfig object
 		$config = $this->container->appConfig;
 
@@ -132,6 +155,8 @@ class Sysconfig extends Controller
 		 * configuration page with a meaningful error, rather than letting it surface as an unhandled exception which
 		 * would discard every other edit they made on the page.
 		 */
+		$k = '';
+
 		try
 		{
 			foreach ($data as $k => $v)
@@ -143,7 +168,12 @@ class Sysconfig extends Controller
 		{
 			$this->setRedirect(
 				$this->container->router->route('index.php?view=sysconfig'),
-				$e->getMessage(),
+				$k === 'checksums_base_url'
+					? $this->getLanguage()->sprintf(
+						'PANOPTICON_SYSCONFIG_ERR_CHECKSUMS_BASE_URL',
+						$this->getLanguage()->text('PANOPTICON_SYSCONFIG_LBL_FIELD_CHECKSUMS_BASE_URL')
+					)
+					: $e->getMessage(),
 				'error'
 			);
 
@@ -184,12 +214,20 @@ class Sysconfig extends Controller
 			$this->container->router->route('index.php')
 		);
 
+		$this->saved = true;
+
 		$this->setRedirect($url, $this->getLanguage()->text('PANOPTICON_SYSCONFIG_MSG_SAVED'));
 	}
 
 	public function apply()
 	{
 		$this->save();
+
+		// Keep the error message of a failed save
+		if (!$this->saved)
+		{
+			return;
+		}
 
 		$url = $this->container->router->route('index.php?view=sysconfig');
 

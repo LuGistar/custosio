@@ -9,12 +9,7 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
-use Akeeba\Panopticon\Task\Trait\JsonSanitizerTrait;
 use Awf\Mvc\Model;
-use GuzzleHttp\Client;
-use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\RequestOptions;
-use JsonException;
 
 /**
  * About Page Model
@@ -23,69 +18,38 @@ use JsonException;
  */
 class About extends Model
 {
-	use JsonSanitizerTrait;
-
-	private const GITHUB_REPO = 'getpanopticon/panopticon';
-
 	/**
-	 * Get the top contributors information from GitHub.
-	 *
-	 * The information is cached for 24 hours.
-	 *
-	 * @return  array|null  NULL when we cannot retrieve that information (GitHub may have applied a request limit).
-	 * @throws  GuzzleException
-	 * @since   1.0.0
+	 * Contributors of Akeeba Panopticon, the project this fork is based on: authors and co-authors in its Git history up
+	 * to version 2.6.0 (commit bfd551be), without automated accounts. A fixed list, so that the About page asks nobody.
 	 */
-	public function getContributors(): ?array
-	{
-		$url = sprintf(
-			'https://api.github.com/repos/%s/contributors?q=contributions&order=desc', self::GITHUB_REPO
-		);
-
-		$options                                  = $this->container->httpFactory->getDefaultRequestOptions();
-		$options[RequestOptions::HEADERS]         = [
-			'User-Agent' => 'panopticon/' . AKEEBA_PANOPTICON_VERSION,
-		];
-		$options[RequestOptions::TIMEOUT]         = 5.0;
-		$options[RequestOptions::CONNECT_TIMEOUT] = 5.0;
-
-		/** @var Client $client */
-		$client = $this->container->httpFactory->makeClient(
-			clientOptions: $options, cacheTTL: 86400, singleton: false
-		);
-
-		$response = $client->get($url);
-
-		if ($response->getStatusCode() !== 200)
-		{
-			return null;
-		}
-
-		try
-		{
-			$users = @json_decode($this->sanitizeJson($response->getBody()->getContents()), flags: JSON_THROW_ON_ERROR);
-		}
-		catch (JsonException)
-		{
-			return null;
-		}
-
-		if (empty($users) || !is_array($users))
-		{
-			return null;
-		}
-
-		// Filter out bots and other non-human users
-		$users = array_filter($users, fn($x) => !is_object($x) || $x?->type === 'User');
-		$users = array_filter($users, fn($x) => !in_array($x?->node_id, ['MDQ6VXNlcjE2MDc2NTM=', 'MDQ6VXNlcjI2NTA2MzEz']));
-
-		if (empty($users))
-		{
-			return null;
-		}
-
-		return $users;
-	}
+	public const UPSTREAM_CONTRIBUTORS = [
+		'Nicholas K. Dionysopoulos',
+		'Brian Teeman',
+		'Gerd Seyfarth',
+		'Johan Peters',
+		'Alain Rihs',
+		'Fabio Zignale',
+		'Anders Johansson',
+		'Martin511',
+		'Richard Dvořák',
+		'Mehmet Taş',
+		'Philippe Frich',
+		'Alejandro',
+		'Carlos (carcam)',
+		'Davide Tampellini',
+		'Martina Scholz',
+		'barredespace',
+		'conseilgouz',
+		'n3t',
+		'Christian Heel',
+		'Eduardo Anaya Lopez',
+		'Lionel Nicolai',
+		'Luca Racchetti',
+		'Niclas P',
+		'Vio Cassel',
+		'Wim de Ruijter',
+		'komir',
+	];
 
 	/**
 	 * Get the information from the npm package-lock.json file.

@@ -29,8 +29,8 @@ class GetSelfUpdateInfo extends AbstractTool
 
 	public function getDescription(): string
 	{
-		return 'Report whether a Panopticon application update is available: the installed version, the latest '
-			. 'version, the release date and notes. Super User only.';
+		return 'Report whether a Custosio application update is available: the installed version, the latest '
+			. 'version, the update channel, the release date and notes. Super User only.';
 	}
 
 	public function getRequiredScope(): ?ApiScope
@@ -63,31 +63,20 @@ class GetSelfUpdateInfo extends AbstractTool
 		/** @var SelfupdateModel $model */
 		$model = $this->container->mvcFactory->makeTempModel('Selfupdate');
 
-		if ($force)
-		{
-			$model->bustCache();
-		}
-
-		try
-		{
-			$updateInfo    = $model->getUpdateInformation($force);
-			$latestVersion = $model->getLatestVersion(false);
-			$hasUpdate     = $model->hasUpdate(false);
-		}
-		catch (\Throwable $e)
-		{
-			throw new \RuntimeException('Failed to retrieve update information: ' . $e->getMessage());
-		}
+		$updateInfo    = $model->getUpdateInformation($force);
+		$latestVersion = $updateInfo->latest;
 
 		$installed = defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : 'dev';
 
 		return [
 			'installed_version' => $installed,
+			'configured'        => !$updateInfo->notConfigured,
+			'update_channel'    => $model->effectiveChannel(),
 			'latest_version'    => $latestVersion?->version,
-			'has_update'        => $hasUpdate,
-			'release_date'      => $latestVersion?->date,
-			'stuck'             => $updateInfo->stuck,
-			'error'             => $updateInfo->error,
+			'has_update'        => $updateInfo->hasUpdate,
+			'release_date'      => null,
+			'stuck'             => $updateInfo->error !== null,
+			'error'             => $updateInfo->error?->value,
 		];
 	}
 }

@@ -39,6 +39,9 @@
 !/media/tinymce/skins/ui/akeeba
 /media/webfonts/fa-*
 
+# Licence texts copied from node_modules (composer.json, extra.copy-static)
+/licenses/npm/
+
 ### User code dir
 /user_code/*
 !/user_code/.gitkeep
@@ -51,6 +54,8 @@
 
 ### Build & Release files
 /build/override.properties
+/build.properties
+/override.properties
 /release
 /1
 /docker-compose.override.yml
@@ -67,3 +72,4 @@
 /.plans
 /.qwen
 /.junie
+__pycache__/

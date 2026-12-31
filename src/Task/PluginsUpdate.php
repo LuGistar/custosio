@@ -9,6 +9,8 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\Task\RunOutcomeInterface;
+use Akeeba\Panopticon\Task\Trait\RunOutcomeTrait;
 use Akeeba\Panopticon\Helper\Html2Text;
 use Akeeba\Panopticon\Helper\LanguageListTrait;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
@@ -32,8 +34,9 @@ use GuzzleHttp\Exception\GuzzleException;
 use RuntimeException;
 
 #[AsTask(name: 'pluginsupdate', description: 'PANOPTICON_TASKTYPE_PLUGINSUPDATE')]
-class PluginsUpdate extends AbstractCallback
+class PluginsUpdate extends AbstractCallback implements RunOutcomeInterface
 {
+	use RunOutcomeTrait;
 	use ApiRequestTrait;
 	use SiteNotificationEmailTrait;
 	use EmailSendingTrait;
@@ -254,10 +257,12 @@ class PluginsUpdate extends AbstractCallback
 		}
 
 		$rawJSONData = $this->sanitizeJson($response->getBody()->getContents());
+		// What the site says goes into logs, reports and email. Only the copy for output is masked as text.
+		$safeJSONData = $site->redactSecrets($rawJSONData);
 
 		try
 		{
-			$decodedResponse = @json_decode($rawJSONData ?? '{}');
+			$decodedResponse = $site->redactValues(@json_decode($rawJSONData ?? '{}'));
 
 			if (empty($decodedResponse))
 			{
@@ -270,7 +275,7 @@ class PluginsUpdate extends AbstractCallback
 				sprintf(
 					'Plugin and themes updates for site #%d (%s): failed installing update for %s “%s”. Invalid JSON reply: %s',
 					$site->id, $site->name, $extensions[$softwareId]->type, $extensions[$softwareId]->name,
-					$response->getBody()
+					$safeJSONData
 				)
 			);
 
@@ -315,7 +320,7 @@ class PluginsUpdate extends AbstractCallback
 					'Plugin and themes updates for site #%d (%s): failed installing update for %s “%s”. WordPress returned invalid data',
 					$site->id, $site->name, $extensions[$softwareId]->type, $extensions[$softwareId]->name
 				),
-				[$rawJSONData]
+				[$safeJSONData]
 			);
 
 			$updateStatus[$softwareId] = [
@@ -324,7 +329,7 @@ class PluginsUpdate extends AbstractCallback
 				'oldVersion' => $oldVersion,
 				'newVersion' => $newVersion,
 				'status'     => 'error',
-				'messages'   => [$rawJSONData ?? ''],
+				'messages'   => [$safeJSONData],
 			];
 			$storage->set('updateStatus', $updateStatus);
 
@@ -336,7 +341,7 @@ class PluginsUpdate extends AbstractCallback
 				$newVersion,
 				false,
 				[
-					'invalidJson' => $rawJSONData,
+					'invalidJson' => $safeJSONData,
 				],
 				$initiatingUser
 			);
@@ -477,6 +482,13 @@ class PluginsUpdate extends AbstractCallback
 		?int $initiatingUser = null
 	): void
 	{
+		if (!$status)
+		{
+			$this->recordRunFailure(
+				sprintf('The update of “%s” on site #%d failed; see the log for details.', $extension->name, $site->id)
+			);
+		}
+
 		$report = Reports::fromExtensionUpdateInstalled(
 			$site->id,
 			$this->container->mvcFactory->makeTempModel('Sysconfig')

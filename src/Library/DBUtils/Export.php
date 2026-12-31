@@ -76,20 +76,12 @@ class Export implements \JsonSerializable
 	private ?int $batchSize = null;
 
 	/**
-	 * The current offset within the current table being backed up.
+	 * The id of the last exported row of the current table; 0 before its first row.
 	 *
 	 * @var   int|null
 	 * @since 1.0.3
 	 */
 	private ?int $currentOffset = null;
-
-	/**
-	 * The currently buffered output
-	 *
-	 * @var   string|null
-	 * @since 1.0.3
-	 */
-	private ?string $buffer = null;
 
 	/**
 	 * Should I compress the backup with Gzip?
@@ -108,6 +100,13 @@ class Export implements \JsonSerializable
 	 * @since 1.0.3
 	 */
 	private $fp;
+
+	/**
+	 * Bytes written to the unfinished file; a resumed backup continues from here
+	 *
+	 * @var   int
+	 */
+	private int $fileSize = 0;
 
 	/**
 	 * PSR-3 logger object
@@ -137,12 +136,6 @@ class Export implements \JsonSerializable
 		}
 
 		$this->db ??= Factory::getContainer()->db;
-		$this->fp = @fopen($this->outputFilename, 'at');
-
-		if ($this->fp === false)
-		{
-			throw new \RuntimeException(sprintf('Cannot open %s for writing.', $this->outputFilename));
-		}
 	}
 
 	/**
@@ -162,12 +155,17 @@ class Export implements \JsonSerializable
 		$instance = new static($o->outputFilename, $db);
 
 		$instance->fsmState      = $o->fsmState ?? null;
-		$instance->tableStack    = $o->tableStack ?? [];
+		$instance->tableStack    = (array) ($o->tableStack ?? []);
 		$instance->currentTable  = $o->currentTable ?? null;
 		$instance->currentOffset = $o->currentOffset ?? null;
 		$instance->batchSize     = $o->batchSize ?? null;
-		$instance->buffer        = $o->buffer ?? null;
 		$instance->compress      = $o->compress ?? null;
+		$instance->fileSize      = $o->fileSize ?? 0;
+
+		if (in_array($instance->fsmState, ['preamble', 'backup', 'epilogue']))
+		{
+			$instance->reopen();
+		}
 
 		return $instance;
 	}
@@ -187,8 +185,8 @@ class Export implements \JsonSerializable
 			'currentTable'   => $this->currentTable,
 			'currentOffset'  => $this->currentOffset,
 			'batchSize'      => $this->batchSize,
-			'buffer'         => $this->buffer,
 			'compress'       => $this->compress,
+			'fileSize'       => $this->fileSize,
 		];
 	}
 
@@ -199,6 +197,25 @@ class Export implements \JsonSerializable
 	 * @since   1.0.3
 	 */
 	public function execute(): bool
+	{
+		try
+		{
+			return $this->step();
+		}
+		catch (\Throwable $e)
+		{
+			$this->discard();
+
+			throw $e;
+		}
+	}
+
+	/**
+	 * Performs the work of the current state.
+	 *
+	 * @return  bool  True if we have more work to do
+	 */
+	private function step(): bool
 	{
 		switch ($this->getCurrentState())
 		{
@@ -295,9 +312,9 @@ class Export implements \JsonSerializable
 		$this->tableStack    = static::$backupTables;
 		$this->currentTable  = null;
 		$this->currentOffset = null;
-		$this->buffer        = null;
 
-		@ftruncate($this->fp, 0);
+		$this->open('wb');
+		$this->fileSize = 0;
 
 		$version  = defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : '0.0.0-dev';
 		$dateTime = date('Y-m-d H:i:s T');
@@ -308,7 +325,7 @@ class Export implements \JsonSerializable
 
 
 MySQL;
-		@fwrite($this->fp, $header);
+		$this->append($header);
 
 		$this->advanceState();
 	}
@@ -327,7 +344,8 @@ MySQL;
 	 */
 	private function preamble(): void
 	{
-		$preamble = "";
+		// Database clients which default to another character set cannot load the data otherwise
+		$preamble = "SET NAMES utf8mb4;\n\n";
 
 		$tables = array_map(
 			fn($x) => sprintf('%s WRITE', $this->db->quoteName($this->db->replacePrefix($x))),
@@ -349,7 +367,7 @@ MySQL;
 		}
 		$preamble .= "\n\n";
 
-		fwrite($this->fp, $preamble);
+		$this->append($preamble);
 
 		$this->advanceState();
 	}
@@ -367,11 +385,6 @@ MySQL;
 		{
 			$this->logger?->debug('Getting next table to back up');
 
-			if (!empty($this->buffer))
-			{
-				$this->flushBuffer();
-			}
-
 			if (empty($this->tableStack))
 			{
 				$this->logger?->debug('No more tables to back up');
@@ -383,11 +396,10 @@ MySQL;
 			$tables     = array_keys($this->tableStack);
 			$batchSizes = array_values($this->tableStack);
 
-			$this->currentTable = array_shift($tables);
-			$this->batchSize    = array_shift($batchSizes);
-			$this->tableStack   = array_combine($tables, $batchSizes);
-			/** @noinspection PhpFieldImmediatelyRewrittenInspection */
-			$this->currentOffset = null;
+			$this->currentTable  = array_shift($tables);
+			$this->batchSize     = array_shift($batchSizes);
+			$this->tableStack    = array_combine($tables, $batchSizes);
+			$this->currentOffset = 0;
 
 			$this->logger?->debug(
 				sprintf('Next table: %s -- batch size: %d rows', $this->currentTable, $this->batchSize)
@@ -399,92 +411,72 @@ MySQL;
 -- Contents of the $tableReal table
 
 MYSQL;
-			fwrite($this->fp, $miniPreamble);
+			$this->append($miniPreamble);
 
-		}
-
-		// Starting backup on a new table?
-		if ($this->currentOffset === null)
-		{
-			$this->flushBuffer();
-			$this->currentOffset = 0;
-		}
-
-		// If the buffer is clean, initialise with an INSERT INTO for the current table
-		if (empty($this->buffer))
-		{
-			$this->populateBufferWithInsertInto();
 		}
 
 		$this->logger?->debug(
-			sprintf('Backing up from offset %d, up to %d rows', $this->currentOffset, $this->batchSize)
+			sprintf('Backing up rows after id %d, up to %d rows', $this->currentOffset, $this->batchSize)
 		);
 
+		// Not by offset: rows deleted between two steps would shift it past rows which still exist
 		$query = $this->db->getQuery(true)
 			->select('*')
 			->from($this->db->quoteName($this->currentTable))
-			->setLimit($this->batchSize, $this->currentOffset);
+			->where($this->db->quoteName('id') . ' > ' . (int) $this->currentOffset)
+			->order($this->db->quoteName('id') . ' ASC')
+			->setLimit($this->batchSize);
 
-		if (array_key_exists('id', $this->db->getTableColumns($this->currentTable)))
-		{
-			$query->order($this->db->quoteName('id') . ' ASC');
-		}
-
-		$rows = 0;
+		$rows      = 0;
+		// Never kept beyond this step: the stored state must not hold any rows
+		$statement = null;
 
 		foreach ($this->db->setQuery($query)->getIterator() as $row)
 		{
 			$rows++;
-			$line         = sprintf("\t(%s)", implode(',', array_map([$this->db, 'quote'], (array) $row)));
-			$lineLength   = mb_strlen($line, 'ASCII');
-			$bufferLength = mb_strlen((string) $this->buffer, 'ASCII');
+			// The driver quotes NULL as the string 'NULL', which the server rejects for dates and numbers
+			$values = array_map(fn($x) => $x === null ? 'NULL' : $this->db->quote($x), (array) $row);
+			$line   = sprintf("\t(%s)", implode(',', $values));
 
-			if ($lineLength + $bufferLength > self::MAX_PACKET)
+			if ($statement !== null && strlen($statement) + strlen($line) > self::MAX_PACKET)
 			{
-				$this->flushBuffer();
-				$this->populateBufferWithInsertInto();
+				$this->append($statement . ";\n");
+				$statement = null;
 			}
 
-			if (str_ends_with((string) $this->buffer, ")"))
-			{
-				$this->buffer .= ",\n";
-			}
+			$statement = $statement === null
+				? sprintf("INSERT INTO %s VALUES \n", $this->db->quoteName($this->db->replacePrefix($this->currentTable))) . $line
+				: $statement . ",\n" . $line;
 
-			$this->buffer .= $line;
+			$this->currentOffset = (int) $row->id;
 		}
 
-		if ($rows === 0)
+		if ($statement !== null)
 		{
-			// No rows with an offset of 0; the table was empty.
-			if ($this->currentOffset == 0)
-			{
-				$this->logger?->debug('The table was empty.');
+			$this->append($statement . ";\n");
+			$this->logger?->debug(sprintf('Backed up %d rows.', $rows));
 
-				$this->buffer = null;
+			return;
+		}
 
-				$miniPreamble = <<< MYSQL
+		// No row at all; the table was empty.
+		if ($this->currentOffset === 0)
+		{
+			$this->logger?->debug('The table was empty.');
+
+			$miniPreamble = <<< MYSQL
 -- (empty table)
 
 MYSQL;
-				fwrite($this->fp, $miniPreamble);
-
-			}
-			else
-			{
-				$this->logger?->debug('No more rows found; end of table backup.');
-			}
-
-			// We have reached the end of the table.
-			$this->flushBuffer();
-			$this->currentTable = null;
+			$this->append($miniPreamble);
 		}
 		else
 		{
-			$this->logger?->debug(sprintf('Backed up %d rows.', $rows));
-
-			// Increase the offset by the number of rows we output
-			$this->currentOffset += $rows;
+			$this->logger?->debug('No more rows found; end of table backup.');
 		}
+
+		// We have reached the end of the table.
+		$this->currentTable = null;
 	}
 
 	/**
@@ -510,7 +502,7 @@ MYSQL;
 		$epilogue .= 'UNLOCK TABLES;';
 		$epilogue .= "\n\n";
 
-		fwrite($this->fp, $epilogue);
+		$this->append($epilogue);
 
 		$this->advanceState();
 	}
@@ -523,6 +515,8 @@ MYSQL;
 	 */
 	private function compress(): void
 	{
+		$this->publish();
+
 		// Has the user disabled Gzip-compressing backups?
 		$shouldCompress = $this->compress ??
 			Factory::getContainer()->appConfig->get('dbbackup_compress', true);
@@ -535,8 +529,8 @@ MYSQL;
 			return;
 		}
 
-		// Try to compress the file.
-		if (!$this->compressNative())
+		// Try to compress the file, unless an earlier run already did
+		if (is_file($this->outputFilename) && !$this->compressNative())
 		{
 			$this->compressPurePHP();
 		}
@@ -554,6 +548,8 @@ MYSQL;
 	private function cleanUp(): void
 	{
 		$path = APATH_CACHE . '/db_backups';
+
+		$this->pruneUnfinished($path);
 
 		if (!is_dir($path) || !is_readable($path))
 		{
@@ -620,6 +616,27 @@ MYSQL;
 	}
 
 	/**
+	 * Removes unfinished backups which were abandoned, e.g. by a closed browser tab or a killed process.
+	 */
+	private function pruneUnfinished(string $path): void
+	{
+		foreach (glob($path . '/backup-*.part') ?: [] as $file)
+		{
+			// Only names this application gives; a running backup has written within the last day
+			if (
+				preg_match('/^backup-\d{4}-\d{2}-\d{2}-\d{6}\.sql(\.gz)?\.part$/', basename($file))
+				&& is_file($file)
+				&& filemtime($file) < time() - 86400
+			)
+			{
+				$this->logger?->debug(sprintf('Deleting abandoned database backup file %s', $file));
+
+				@unlink($file);
+			}
+		}
+	}
+
+	/**
 	 * Compress the SQL backup file with the native gzip command
 	 *
 	 * @return  bool
@@ -653,29 +670,35 @@ MYSQL;
 			return false;
 		}
 
-		// Close the file
-		if (is_resource($this->fp))
-		{
-			@fclose($this->fp);
-		}
-		$this->fp = null;
-
 		// Compress the file
 		$this->logger?->debug('Compressing backup with native gzip executable');
 
-		$arg = escapeshellarg($this->outputFilename);
-		exec('gzip -9 ' . $arg, $out, $resultCode);
+		$target = $this->outputFilename . '.gz';
+
+		// The shell keeps the permissions of an existing file
+		@touch($target . '.part');
+		$this->protect($target . '.part');
+
+		exec(
+			sprintf(
+				'gzip -9 -c -- %s 2>/dev/null > %s',
+				escapeshellarg($this->outputFilename),
+				escapeshellarg($target . '.part')
+			),
+			$out,
+			$resultCode
+		);
 
 		// Did we fail?
 		if ($resultCode !== 0)
 		{
 			$this->logger?->notice('Compressing backup with native gzip executable failed');
 
-			// Reopen file on failure
-			$this->fp = @fopen($this->outputFilename, 'at');
-
 			return false;
 		}
+
+		$this->rename($target . '.part', $target);
+		@unlink($this->outputFilename);
 
 		// All right! This was a success. Woo-hoo!
 		return true;
@@ -692,12 +715,7 @@ MYSQL;
 	 */
 	private function compressPurePHP(): void
 	{
-		if (is_resource($this->fp))
-		{
-			@fclose($this->fp);
-		}
-
-		if (!function_exists('gzopen') || !function_exists('gzputs'))
+		if (!function_exists('deflate_init'))
 		{
 			$this->logger?->warning(
 				'Compressing backup with PHP zlib is not possible: the extension is not enabled, or its functions are disabled'
@@ -708,25 +726,46 @@ MYSQL;
 
 		$this->logger?->debug('Compressing backup with PHP zlib');
 
-		$compressedFilename = $this->outputFilename . '.gz';
-		$gzfp               = gzopen($compressedFilename, 'wb9');
+		// Not gzopen(): it does not report data which it fails to write while closing the file
+		$target  = $this->outputFilename . '.gz';
+		$source  = @fopen($this->outputFilename, 'rb');
+		$gzfp    = @fopen($target . '.part', 'wb');
+		$context = deflate_init(ZLIB_ENCODING_GZIP, ['level' => 9]);
+		$this->protect($target . '.part');
 
-		if ($gzfp === false)
+		if ($source === false || $gzfp === false || $context === false)
 		{
-			return;
+			throw new \RuntimeException(sprintf('Cannot write %s', $target));
 		}
 
-		$this->fp = fopen($this->outputFilename, 'rb+');
-
-		fseek($this->fp, 0);
-
-		while (!feof($this->fp))
+		do
 		{
-			gzwrite($gzfp, fread($this->fp, 20971520));
+			$chunk = fread($source, 1048576);
+
+			if ($chunk === false)
+			{
+				throw new \RuntimeException(sprintf('Cannot read %s', $this->outputFilename));
+			}
+
+			$data = deflate_add($context, $chunk, feof($source) ? ZLIB_FINISH : ZLIB_NO_FLUSH);
+
+			if ($data === false)
+			{
+				throw new \RuntimeException(sprintf('Cannot compress %s', $this->outputFilename));
+			}
+
+			$this->write($gzfp, $data);
+		}
+		while (!feof($source));
+
+		fclose($source);
+
+		if (!fclose($gzfp))
+		{
+			throw new \RuntimeException(sprintf('Cannot write %s', $target));
 		}
 
-		fclose($gzfp);
-		fclose($this->fp);
+		$this->rename($target . '.part', $target);
 
 		$this->logger?->debug('Finished compressing backup; deleting uncompressed file');
 
@@ -734,39 +773,140 @@ MYSQL;
 	}
 
 	/**
-	 * Output the remaining buffer to the file.
-	 *
-	 * @return  void
-	 * @since   1.0.3
+	 * The file being written. It only gets its real name once the backup is complete.
 	 */
-	private function flushBuffer(): void
+	private function partFilename(): string
 	{
-		if (empty($this->buffer))
+		// A pipe or device given as the output cannot be renamed
+		return file_exists($this->outputFilename) && !is_file($this->outputFilename)
+			? $this->outputFilename
+			: $this->outputFilename . '.part';
+	}
+
+	private function open(string $mode): void
+	{
+		$this->fp = @fopen($this->partFilename(), $mode);
+
+		if ($this->fp === false)
 		{
-			return;
+			throw new \RuntimeException(sprintf('Cannot open %s for writing.', $this->outputFilename));
 		}
 
-		if (!str_ends_with($this->buffer, ';'))
-		{
-			$this->buffer .= ";\n";
-		}
-
-		fwrite($this->fp, $this->buffer);
-
-		$this->buffer = null;
+		$this->protect($this->partFilename());
 	}
 
 	/**
-	 * Populate the buffer with an INSERT INTO for the current table
-	 *
-	 * @return  void
-	 * @since   1.0.3
+	 * The backup holds password hashes and API keys, so only its owner may read it.
 	 */
-	private function populateBufferWithInsertInto(): void
+	private function protect(string $file): void
 	{
-		$this->buffer = sprintf(
-			"INSERT INTO %s VALUES \n",
-			$this->db->quoteName($this->db->replacePrefix($this->currentTable)),
-		);
+		// Never a device given as the output
+		if (is_file($file))
+		{
+			@chmod($file, 0600);
+		}
+	}
+
+	/**
+	 * Continues the unfinished file, dropping whatever was written after the state was stored.
+	 */
+	private function reopen(): void
+	{
+		$file = $this->partFilename();
+
+		clearstatcache(true, $file);
+
+		if (!is_file($file) || filesize($file) < $this->fileSize)
+		{
+			$this->discard();
+
+			throw new \RuntimeException(sprintf('The unfinished backup %s is missing or incomplete.', $file));
+		}
+
+		$this->open('cb');
+
+		if (!ftruncate($this->fp, $this->fileSize) || fseek($this->fp, $this->fileSize) !== 0)
+		{
+			$this->discard();
+
+			throw new \RuntimeException(sprintf('Cannot continue writing %s', $file));
+		}
+	}
+
+	private function append(string $data): void
+	{
+		$this->write($this->fp, $data);
+
+		$this->fileSize += strlen($data);
+	}
+
+	private function write($handle, string $data): void
+	{
+		if (!is_resource($handle) || @fwrite($handle, $data) !== strlen($data))
+		{
+			throw new \RuntimeException(
+				sprintf('Cannot write to the database backup %s; is the disk full?', $this->outputFilename)
+			);
+		}
+	}
+
+	private function rename(string $from, string $to): void
+	{
+		if (!@rename($from, $to))
+		{
+			throw new \RuntimeException(sprintf('Cannot rename %s to %s', $from, $to));
+		}
+	}
+
+	private function close(): void
+	{
+		if (is_resource($this->fp) && !fclose($this->fp))
+		{
+			throw new \RuntimeException(sprintf('Cannot write to the database backup %s', $this->outputFilename));
+		}
+
+		$this->fp = null;
+	}
+
+	/**
+	 * Gives the complete SQL file its real name.
+	 */
+	private function publish(): void
+	{
+		$this->close();
+
+		$file = $this->partFilename();
+
+		if ($file !== $this->outputFilename && is_file($file))
+		{
+			clearstatcache(true, $file);
+
+			if (filesize($file) < $this->fileSize)
+			{
+				throw new \RuntimeException(sprintf('The unfinished backup %s is incomplete.', $file));
+			}
+
+			$this->rename($file, $this->outputFilename);
+		}
+		elseif (!file_exists($this->outputFilename) && !is_file($this->outputFilename . '.gz'))
+		{
+			throw new \RuntimeException(sprintf('The unfinished backup %s is missing.', $file));
+		}
+	}
+
+	/**
+	 * Removes unfinished files after a failure. A complete SQL file is kept.
+	 */
+	private function discard(): void
+	{
+		if (is_resource($this->fp))
+		{
+			@fclose($this->fp);
+		}
+
+		$this->fp = null;
+
+		@unlink($this->outputFilename . '.part');
+		@unlink($this->outputFilename . '.gz.part');
 	}
 }

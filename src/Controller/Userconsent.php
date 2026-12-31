@@ -10,12 +10,24 @@ namespace Akeeba\Panopticon\Controller;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
+use Akeeba\Panopticon\Controller\Trait\MfaPassedTrait;
 use Akeeba\Panopticon\Model\Users;
+use Awf\Container\Container;
 use Awf\Mvc\Controller;
+use RuntimeException;
 
 class Userconsent extends Controller
 {
 	use ACLTrait;
+	use MfaPassedTrait;
+
+	public function __construct(?Container $container = null)
+	{
+		// There is no Userconsent model; without this, displaying the page fails.
+		$this->modelName = 'Users';
+
+		parent::__construct($container);
+	}
 
 	public function execute($task)
 	{
@@ -27,6 +39,7 @@ class Userconsent extends Controller
 	public function agree(): void
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		$user = $this->container->userManager->getUser();
 
@@ -51,19 +64,19 @@ class Userconsent extends Controller
 	{
 		$this->csrfProtection();
 
-		$this->container->segment->setFlash(
-			'userconsent.declined',
+		// Logging out empties the session; destroying it as well would lose the message.
+		$this->container->userManager->logoutUser();
+
+		$this->setRedirect(
+			$this->container->router->route('index.php?view=login'),
 			$this->getLanguage()->text('PANOPTICON_USERCONSENT_MSG_DECLINED')
 		);
-
-		$this->container->userManager->logoutUser();
-		$this->container->session->destroy();
-
-		$this->setRedirect($this->container->router->route('index.php?view=login'));
 	}
 
 	public function export(): void
 	{
+		$this->assertMfaPassed();
+
 		$user = $this->container->userManager->getUser();
 
 		if (!$user->getId())
@@ -93,6 +106,7 @@ class Userconsent extends Controller
 	public function deleteaccount(): void
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		$user = $this->container->userManager->getUser();
 
@@ -121,26 +135,43 @@ class Userconsent extends Controller
 		$model  = $this->container->mvcFactory->makeTempModel('Users');
 		$userId = $user->getId();
 
-		// Check if user can self-delete
-		if (!$model->canSelfDelete($userId))
+		$error = null;
+
+		try
+		{
+			// The model checks again under its lock, so two Super Users can not both leave as "not the last one".
+			if ($model->canSelfDelete($userId))
+			{
+				$model->setState('self_delete', true);
+				$model->find($userId);
+				$model->delete($userId);
+			}
+			else
+			{
+				$error = $this->getLanguage()->text('PANOPTICON_USERCONSENT_ERR_CANNOT_SELF_DELETE');
+			}
+		}
+		catch (RuntimeException $e)
+		{
+			if (!in_array($e->getCode(), [403, 503], true))
+			{
+				throw $e;
+			}
+
+			$error = $e->getMessage();
+		}
+
+		if ($error !== null)
 		{
 			$this->setRedirect(
-				$this->container->router->route('index.php?view=userconsent'),
-				$this->getLanguage()->text('PANOPTICON_USERCONSENT_ERR_CANNOT_SELF_DELETE'),
-				'error'
+				$this->container->router->route('index.php?view=userconsent'), $error, 'error'
 			);
 
 			return;
 		}
 
-		// Set the self_delete flag and delete the user
-		$model->setState('self_delete', true);
-		$model->find($userId);
-		$model->delete($userId);
-
-		// Destroy session
+		// Ends the session of the deleted account, keeping the message below
 		$this->container->userManager->logoutUser();
-		$this->container->session->destroy();
 
 		$this->setRedirect(
 			$this->container->router->route('index.php?view=login'),

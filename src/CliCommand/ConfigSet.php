@@ -74,7 +74,7 @@ class ConfigSet extends AbstractCommand
 		}
 
 		$this->ioStyle->success(
-			sprintf('Set config key ‘%s’ to ‘%s’.', $key, $value)
+			sprintf('Set config key %s.', $key)
 		);
 
 		return Command::SUCCESS;

@@ -12,6 +12,7 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\CliCommand\Trait\PrintFormattedArrayTrait;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Library\User\AccountLock;
 use Akeeba\Panopticon\Model\Users;
 use Awf\Registry\Registry;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -37,6 +38,21 @@ class UserConfigSet extends AbstractCommand
 		$model = $container->mvcFactory->makeTempModel('Users');
 		$id    = intval($input->getArgument('id'));
 
+		// Read, check and write without another account change in between.
+		try
+		{
+			return (new AccountLock($container))->run(fn(): int => $this->change($input, $model, $id));
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->ioStyle->error([sprintf('Could not change user %d.', $id), $e->getMessage()]);
+
+			return Command::FAILURE;
+		}
+	}
+
+	private function change(InputInterface $input, $model, int $id): int
+	{
 		try
 		{
 			$model->findOrFail($id);
@@ -57,7 +73,35 @@ class UserConfigSet extends AbstractCommand
 
 		$key   = $input->getArgument('key') ?? '';
 		$value = $input->getArgument('value') ?? '';
-		$config->set($key, $value);
+		// Stored as text, "false" would count as set and keep the account blocked.
+		if ($key === 'block')
+		{
+			$flag = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
+
+			if ($flag === null)
+			{
+				$this->ioStyle->error('The value of "block" must be true or false.');
+
+				return Command::FAILURE;
+			}
+
+			$config->set($key, $flag);
+		}
+		else
+		{
+			$config->set($key, $value);
+		}
+
+		// Keep one account which can log in and administer the installation.
+		$isActiveSuper = !$config->get('block', false)
+		                 && in_array($config->get('acl.panopticon.super'), [true, 1, '1', 'true'], true);
+
+		if (!$isActiveSuper && $model->isLastSuperUserAccount($id))
+		{
+			$this->ioStyle->error('This is the last active Super User; it can not be blocked or lose its permissions.');
+
+			return Command::FAILURE;
+		}
 
 		try
 		{

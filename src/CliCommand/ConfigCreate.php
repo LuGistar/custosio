@@ -31,6 +31,13 @@ class ConfigCreate extends AbstractCommand
 {
 	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
+		$ifNotConfigured = (bool) $input->getOption('if-not-configured');
+
+		if ($ifNotConfigured && ($result = $this->keepExistingConfiguration()) !== null)
+		{
+			return $result;
+		}
+
 		try
 		{
 			$options = $this->getValidatedDriverOptions();
@@ -84,6 +91,13 @@ class ConfigCreate extends AbstractCommand
 
 		$this->ioStyle->info('Verified database connection.');
 
+		// Everything an unattended installation needs goes into one write, so it cannot be interrupted half way.
+		if ($ifNotConfigured)
+		{
+			$appConfig->set('max_execution', 180);
+			$appConfig->set('finished_setup', true);
+		}
+
 		try
 		{
 			$appConfig->saveConfiguration();
@@ -110,9 +124,68 @@ class ConfigCreate extends AbstractCommand
 		return Command::SUCCESS;
 	}
 
+	/**
+	 * Used by the Docker entrypoint, which runs on every start: an existing configuration is never replaced.
+	 *
+	 * @return  int|null  The exit code if there is nothing to create, NULL if a configuration must be created.
+	 */
+	private function keepExistingConfiguration(): ?int
+	{
+		$appConfig = Factory::getContainer()->appConfig;
+
+		try
+		{
+			$appConfig->loadConfiguration();
+		}
+		catch (\Throwable $e)
+		{
+			$this->ioStyle->error(['Cannot read the existing configuration. It was not changed.', $e->getMessage()]);
+
+			return Command::FAILURE;
+		}
+
+		if (!$appConfig->isReadWrite())
+		{
+			$this->ioStyle->info('Configured through the environment or a .env file. Nothing to create.');
+
+			return Command::SUCCESS;
+		}
+
+		if (!file_exists($appConfig->getDefaultPath()))
+		{
+			return null;
+		}
+
+		if ($appConfig->get('finished_setup', false))
+		{
+			$this->ioStyle->info('Keeping the existing configuration file.');
+
+			return Command::SUCCESS;
+		}
+
+		// An earlier, interrupted installation: only mark it as complete.
+		$appConfig->set('finished_setup', true);
+
+		try
+		{
+			$appConfig->saveConfiguration();
+		}
+		catch (Exception)
+		{
+			$this->ioStyle->error(sprintf('Could not save configuration to %s', $appConfig->getDefaultPath()));
+
+			return Command::FAILURE;
+		}
+
+		$this->ioStyle->success('Completed the existing, unfinished configuration.');
+
+		return Command::SUCCESS;
+	}
+
 	protected function configure(): void
 	{
 		$this
+			->addOption('if-not-configured', null, InputOption::VALUE_NONE, 'Keep an existing configuration; only create a missing one')
 			->addOption('driver', null, InputOption::VALUE_REQUIRED, 'PHP MySQL driver', 'mysqli')
 			->addOption('host', null, InputOption::VALUE_REQUIRED, 'Database host name (or localhost)', 'localhost')
 			->addOption('port', null, InputOption::VALUE_OPTIONAL, 'Database port (if not using localhost as the hostname)', 3306)

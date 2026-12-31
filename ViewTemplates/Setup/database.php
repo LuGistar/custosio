@@ -149,7 +149,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="text" id="dbsslkey" name="dbsslkey" class="form-control"
-			       value=<?= $this->escape($this->connectionParameters['ssl']['key'] ?? '')?>>
+			       value="<?= $this->escape($this->connectionParameters['ssl']['key'] ?? '') ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_DATABASE_DBSSLKEY_HELP') ?>

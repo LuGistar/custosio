@@ -23,7 +23,7 @@ $securityLevel = ($level ?? null) instanceof ExtensionSecurityLevel
 	: ExtensionSecurityLevel::fromMixed($level ?? null);
 ?>
 @if ($securityLevel !== null)
-<span class="badge {{ $securityLevel->badgeClass() }}">
+<span class="badge {{{ $securityLevel->badgeClass() }}}">
 	<span class="fa fa-shield-halved" aria-hidden="true"></span>
 	{{{ sprintf($this->getLanguage()->text('PANOPTICON_EXTSECURITY_LBL_BADGE'), $this->getLanguage()->text($securityLevel->languageKey())) }}}
 </span>

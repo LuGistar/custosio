@@ -73,7 +73,7 @@ $moreThanOne = count($updateStatus) > 1;
             $newVersion = is_scalar($info['newVersion'] ?? null) ? trim((string) $info['newVersion']) : '';
             ?>
             <p>
-                <strong>@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{{ strip_tags($info['name']) }}}”</strong>.
+                <strong>{{{ $this->getLanguage()->text('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) }}} “{{{ strip_tags($info['name']) }}}”</strong>.
                 @if ($oldVersion !== '' && $newVersion !== '')
                     <br>
                     &nbsp;&nbsp;Updated from version {{{ $oldVersion }}} to version {{{ $newVersion }}}.
@@ -111,7 +111,7 @@ $moreThanOne = count($updateStatus) > 1;
             $newVersion = is_scalar($info['newVersion'] ?? null) ? trim((string) $info['newVersion']) : '';
             ?>
             <p>
-                <strong>@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{{ strip_tags($info['name']) }}}”</strong>.
+                <strong>{{{ $this->getLanguage()->text('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) }}} “{{{ strip_tags($info['name']) }}}”</strong>.
                 @if ($oldVersion !== '' && $newVersion !== '')
                     <br>
                     &nbsp;&nbsp;The update from version {{{ $oldVersion }}} to version {{{ $newVersion }}} failed. Version {{{ $oldVersion }}} is presumably still installed.

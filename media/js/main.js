@@ -49,24 +49,6 @@
         );
     }
 
-    const usageStats = () =>
-    {
-        const options = akeeba.System.getOptions("panopticon.usagestats", {});
-
-        if (!options?.enabled)
-        {
-            return;
-        }
-
-        akeeba.Ajax.ajax(
-            options.url,
-            {
-                type:  "GET",
-                cache: false,
-            }
-        );
-    };
-
     /**
      * Dispose the Bootstrap Tooltip of an element, if it has one.
      *
@@ -170,8 +152,6 @@
 
         // Set up the sites table auto-refresh
         window.setInterval(tableBodyRefresh, 30000);
-
-        window.setTimeout(usageStats, 500);
 
         // Enable BS tooltips
         const tooltipTriggerList = document.querySelectorAll("[data-bs-toggle=\"tooltip\"]")

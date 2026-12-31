@@ -8,8 +8,11 @@
 ##
 ## Sample Docker Compose file, using FrankenPHP
 ##
-## Use this Docker Compose file to set up your own installation of Akeeba
+## Use this Docker Compose file to set up your own installation of
 ## Panopticon. Read the comments in this file to understand what to configure.
+##
+## Copy .env.docker.dist to .env.docker, fill it in, then run:
+##   docker compose --env-file .env.docker -f docker-compose-frankenphp.yml up -d
 ##
 ################################################################################
 
@@ -20,10 +23,13 @@ services:
     build:
       context: '.'
       dockerfile: frankenphp.Dockerfile
+      args:
+        # The version the image reports; empty builds a development image (0.0.0-dev)
+        PANOPTICON_VERSION: ${PANOPTICON_VERSION:-}
     container_name: panopticon_php
     depends_on:
-      wait-for-db:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
     restart: always
     links:
       - mysql
@@ -35,27 +41,36 @@ services:
     volumes:
       - panopticon_usercode:/app/public/user_code
       - panopticon_config:/app/public/config
+      - panopticon_log:/app/public/log
+      - panopticon_db_backups:/app/public/cache/db_backups
+      - panopticon_extension_install:/app/public/cache/extension_install
     # comment the following line in production, it allows to have nice human-readable logs in dev
     tty: true
     env_file:
       - .env.docker
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.docker and run docker compose --env-file .env.docker}
   # The database server container.
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
     container_name: panopticon_mysql
     command:
-      - --default-authentication-plugin=mysql_native_password
+      # Bridge for databases created with MySQL 8.0, whose users still use mysql_native_password
+      - --mysql-native-password=ON
+    # Over TCP: the temporary server of the first start listens on the socket only
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
     restart: always
     volumes:
       - panopticon_mysql:/var/lib/mysql
     env_file:
       - .env.docker
-  # Used to start the web application container only after the database container is up and running.
-  wait-for-db:
-    image: atkrad/wait4x
-    depends_on:
-      - mysql
-    command: tcp mysql:3306 -t 30s -i 250ms
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.docker and run docker compose --env-file .env.docker}
 
 # These are the Docker volumes storing persistent data.
 volumes:
@@ -63,5 +78,11 @@ volumes:
   panopticon_usercode:
   # Panopticon's config.php file
   panopticon_config:
+  # Log files
+  panopticon_log:
+  # Database backups taken by Panopticon
+  panopticon_db_backups:
+  # Uploaded extension packages waiting to be installed
+  panopticon_extension_install:
   # The MySQL data directory
   panopticon_mysql:

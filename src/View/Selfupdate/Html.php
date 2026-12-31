@@ -30,14 +30,26 @@ class Html extends BaseHtmlView
 
 	public $hasUpdate = false;
 
+	/** 'off', 'stable' or 'beta' */
+	public string $effectiveChannel = '';
+
+	/** A pre-release on the stable channel stays until a higher stable release exists */
+	public bool $staysOnPrerelease = false;
+
+	/** Self-update cannot verify anything without the sodium extension */
+	public bool $sodiumMissing = false;
+
 	public function onBeforeMain(): bool
 	{
 		/** @var Selfupdate $model */
 		$model = $this->getModel();
 
 		$this->updateInformation = $model->getUpdateInformation($this->force);
-		$this->latestversion     = $model->getLatestVersion();
-		$this->hasUpdate         = $model->hasUpdate();
+		$this->latestversion     = $this->updateInformation->latest;
+		$this->hasUpdate         = $this->updateInformation->hasUpdate;
+		$this->sodiumMissing     = !$model->hasSodium();
+		$this->effectiveChannel  = $model->effectiveChannel();
+		$this->staysOnPrerelease = $this->effectiveChannel === 'stable' && $model->isPrerelease();
 
 		$this->addButton('back', ['url' => $this->container->router->route('index.php?view=main')]);
 

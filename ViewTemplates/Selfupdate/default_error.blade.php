@@ -9,7 +9,8 @@ defined('AKEEBA') || die;
 
 /** @var \Akeeba\Panopticon\View\Selfupdate\Html $this */
 ?>
-<div class="mt-3 mb-5 mx-2 py-4 px-2 bg-warning border-warning rounded-3 text-center text-white">
+<div class="mt-3 mb-5 mx-2 py-4 px-2 bg-warning border-warning rounded-3 text-center text-white"
+     id="selfupdate-error">
     <div class="display-1">
         <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
     </div>
@@ -20,7 +21,10 @@ defined('AKEEBA') || die;
 
 <div class="mt-3 text-center fs-5">
     <p>
-        @sprintf('PANOPTICON_SELFUPDATE_LBL_NOT_LOADED_BODY', $this->getModel()->getUpdateStreamUrl())
+        {{{ $this->getLanguage()->text($this->updateInformation->error->languageKey()) }}}
+    </p>
+    <p class="font-monospace small">
+        {{{ $this->getLanguage()->sprintf('PANOPTICON_SELFUPDATE_LBL_ERROR_CODE', $this->updateInformation->error->value) }}}
     </p>
 </div>
 

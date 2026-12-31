@@ -10,6 +10,7 @@
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Enumerations\IntegrityState;
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\SiteInfo\CoreChecksumsState;
 
 /**
@@ -17,10 +18,17 @@ use Akeeba\Panopticon\Library\SiteInfo\CoreChecksumsState;
  * @var \Akeeba\Panopticon\Model\Site     $item
  * @var \Awf\Registry\Registry            $config
  */
-$integrity = CoreChecksumsState::fromConfig($config, $item->cmsType());
+$integrity = CoreChecksumsState::fromConfig(
+	$config, $item->cmsType(), ChecksumSource::fromConfig($this->getContainer()->appConfig) !== null
+);
 ?>
 
 @if($integrity === null)
+@elseif($integrity['state'] === IntegrityState::NotConfigured)
+    <span class="fa fa-fw fa-circle-question text-secondary" aria-hidden="true"
+          data-bs-toggle="tooltip" data-bs-title="@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NOT_CONFIGURED')"
+    ></span>
+    <span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NOT_CONFIGURED')</span>
 @elseif($integrity['state'] === IntegrityState::NeverRun)
     <span class="fa fa-fw fa-fingerprint text-secondary" aria-hidden="true"
           data-bs-toggle="tooltip" data-bs-title="@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NEVER_RUN')"

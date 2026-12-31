@@ -9,11 +9,13 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Library\Cache\CallbackController;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Permissions\SiteRole;
 use Akeeba\Panopticon\Library\SoftwareVersions\PhpVersion;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Date\Date;
 use Awf\Input\Input;
 use Awf\Mvc\Model;
@@ -26,6 +28,8 @@ use Throwable;
  */
 class Main extends Model
 {
+	use SafeUserStateTrait;
+
 	public function getBestLayout(Input $input): string
 	{
 		$user           = $this->getContainer()->userManager->getUser();
@@ -85,15 +89,12 @@ class Main extends Model
 	public function getLastCronExecutionTime(): ?Date
 	{
 		$db = $this->container->db;
-		$db->lockTable('#__akeeba_common');
 		$query = $db->getQuery(true)
 			->select($db->quoteName('value'))
 			->from($db->quoteName('#__akeeba_common'))
 			->where($db->quoteName('key') . ' = ' . $db->quote('panopticon.task.last.execution'));
 
-		$lastExecution = $db->setQuery($query)->loadResult();
-
-		$db->unlockTables();
+		$lastExecution = TableLock::write($db, '#__akeeba_common', fn() => $db->setQuery($query)->loadResult());
 
 		if (empty($lastExecution))
 		{

@@ -1,5 +1,5 @@
 ################################################################################
-## Akeeba Panopticon
+## Custosio
 ## (c) 2023-2025 Nicholas K. Dionysopoulos / Akeeba Ltd
 ## Licensed under the GNU Affero General Public License, version 3 or later
 ## <https://www.gnu.org/licenses/agpl-3.0.txt>
@@ -8,8 +8,11 @@
 ##
 ## Sample Docker Compose file, using Apache
 ##
-## Use this Docker Compose file to set up your own installation of Akeeba
-## Panopticon. Read the comments in this file to understand what to configure.
+## Use this Docker Compose file to set up your own installation of
+## Custosio. Read the comments in this file to understand what to configure.
+##
+## Copy .env.docker.dist to .env.docker, fill it in, then run:
+##   docker compose --env-file .env.docker up -d
 ##
 ################################################################################
 
@@ -20,12 +23,11 @@ services:
       context: '.'
       dockerfile: Dockerfile
       args:
-        PHP_VERSION: 8.5
-    # If you want to use the pre-made images, uncomment this line and remove the `build` section.
-    #image: ghcr.io/getpanopticon/panopticon:latest
+        # The version the image reports; empty builds a development image (0.0.0-dev)
+        PANOPTICON_VERSION: ${PANOPTICON_VERSION:-}
     depends_on:
-      wait-for-db:
-        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
     links:
       - mysql
     # This exposes the internal web server ports (80 and 443) to your host as ports 4280 and 4443 respectively.
@@ -36,33 +38,48 @@ services:
     volumes:
       - panopticon_usercode:/var/www/html/user_code
       - panopticon_config:/var/www/html/config
+      - panopticon_log:/var/www/html/log
+      - panopticon_db_backups:/var/www/html/cache/db_backups
+      - panopticon_extension_install:/var/www/html/cache/extension_install
     container_name: panopticon_php
     restart: always
     env_file:
       - .env.docker
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.docker and run docker compose --env-file .env.docker}
   # The database server container.
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
     command:
-      - --default-authentication-plugin=mysql_native_password
+      # Bridge for databases created with MySQL 8.0, whose users still use mysql_native_password
+      - --mysql-native-password=ON
+    # Over TCP: the temporary server of the first start listens on the socket only
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
     restart: always
     volumes:
       - panopticon_mysql:/var/lib/mysql
     env_file:
       - .env.docker
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env.docker and run docker compose --env-file .env.docker}
     container_name: panopticon_mysql
-  # Used to start the web application container only after the database container is up and running.
-  wait-for-db:
-    image: atkrad/wait4x
-    depends_on:
-      - mysql
-    command: tcp mysql:3306 -t 30s -i 250ms
 
 # These are the Docker volumes storing persistent data.
 volumes:
   # User-provided code. It's mounted in the user_code folder of the application.
   panopticon_usercode:
-  # Panopticon's configuration files
+  # Custosio's configuration files
   panopticon_config:
+  # Log files
+  panopticon_log:
+  # Database backups taken by Custosio
+  panopticon_db_backups:
+  # Uploaded extension packages waiting to be installed
+  panopticon_extension_install:
   # The MySQL data directory
   panopticon_mysql:

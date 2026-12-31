@@ -1,4 +1,4 @@
-### Akeeba Panopticon API — Tasks
+### Custosio API — Tasks
 ###
 ### Super-user OR `panopticon.admin` on the relevant site for site-scoped tasks.
 ### System tasks (`site_id` null/0) are super-user only.

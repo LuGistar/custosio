@@ -29,12 +29,17 @@ call_user_func(
 
 		if (defined('LOCAL_DEVELOPMENT_UPDATES_URL') && !empty(LOCAL_DEVELOPMENT_UPDATES_URL))
 		{
-			$container->updateStreamUrl = LOCAL_DEVELOPMENT_UPDATES_URL;
+			$container->primaryUpdateUrl = LOCAL_DEVELOPMENT_UPDATES_URL;
 		}
 
-		if (defined('LOCAL_DEVELOPMENT_STATS_URL') && !empty(LOCAL_DEVELOPMENT_STATS_URL))
+		if (defined('LOCAL_DEVELOPMENT_UPDATES_KEYS_URL') && !empty(LOCAL_DEVELOPMENT_UPDATES_KEYS_URL))
 		{
-			$container->usageStatsUrl = LOCAL_DEVELOPMENT_STATS_URL;
+			$container->updateKeysUrl = LOCAL_DEVELOPMENT_UPDATES_KEYS_URL;
+		}
+
+		if (defined('LOCAL_DEVELOPMENT_UPDATES_ROOT_KEYS') && !empty(LOCAL_DEVELOPMENT_UPDATES_ROOT_KEYS))
+		{
+			$container->updateRootKeys = LOCAL_DEVELOPMENT_UPDATES_ROOT_KEYS;
 		}
 	}
 );

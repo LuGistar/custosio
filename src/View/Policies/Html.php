@@ -10,10 +10,13 @@ namespace Akeeba\Panopticon\View\Policies;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Model\Policies;
+use Akeeba\Panopticon\View\Trait\CrudTasksTrait;
 use Awf\Mvc\View;
 
 class Html extends View
 {
+	use CrudTasksTrait;
+
 	public string $policyContent = '';
 
 	public string $policyType = 'tos';
@@ -22,7 +25,8 @@ class Html extends View
 
 	public array $availableLanguages = [];
 
-	public function onBeforeDefault(): bool
+	/** The default task of the controller is "main". */
+	public function onBeforeMain(): bool
 	{
 		return $this->onBeforeTos();
 	}

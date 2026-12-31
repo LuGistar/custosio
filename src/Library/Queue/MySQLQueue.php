@@ -130,27 +130,12 @@ class MySQLQueue implements QueueInterface, ContainerAwareInterface
 	{
 		$db    = $this->db;
 		$query = $db->getQuery(true)
-			->delete('IGNORE ' . $db->quoteName($this->tableName))
+			->delete($db->quoteName($this->tableName))
 			->where(
 				'JSON_EXTRACT(' . $db->quoteName('item') . ', \'$.queueType\') = ' . $db->quote($this->queueIdentifier)
 			);
 
-		if (isset($conditions['queueType']))
-		{
-			unset($conditions['queueType']);
-		}
-
-		foreach ($conditions as $key => $value)
-		{
-			$query->where(
-				sprintf(
-					"JSON_EXTRACT(%s, %s) = %s",
-					$db->quoteName('item'),
-					$db->quote('$.' . $key),
-					$db->quote($value)
-				)
-			);
-		}
+		$this->applyConditions($query, $conditions);
 
 		$db->transactionStart();
 
@@ -201,32 +186,31 @@ class MySQLQueue implements QueueInterface, ContainerAwareInterface
 				'JSON_EXTRACT(' . $db->quoteName('item') . ', \'$.queueType\') = ' . $db->quote($this->queueIdentifier)
 			);
 
+		$this->applyConditions($query, $conditions);
+
+		return $db->setQuery($query)->loadResult() ?: 0;
+	}
+
+	/**
+	 * Add one condition per item property. Values are compared as text: the stored JSON may hold them as numbers or
+	 * strings, and the database engines do not agree on how either compares to a bare JSON_EXTRACT().
+	 */
+	private function applyConditions(object $query, array $conditions): void
+	{
+		$db = $this->db;
+		unset($conditions['queueType']);
+
 		foreach ($conditions as $key => $value)
 		{
-			if (is_int($value))
-			{
-				$value = intval($value);
-			}
-			elseif (is_numeric($value))
-			{
-				$value = floatval($value);
-			}
-			else
-			{
-				$value = $db->quote($value);
-			}
-
 			$query->where(
 				sprintf(
-					"JSON_EXTRACT(%s, %s) = %s",
+					'JSON_UNQUOTE(JSON_EXTRACT(%s, %s)) = %s',
 					$db->quoteName('item'),
 					$db->quote('$.' . $key),
-					$value
+					$db->quote((string) $value)
 				)
 			);
 		}
-
-		return $db->setQuery($query)->loadResult() ?: 0;
 	}
 
 	private function normaliseTime(DateTime|int|string|null $time): Date

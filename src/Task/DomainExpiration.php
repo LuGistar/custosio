@@ -48,6 +48,14 @@ class DomainExpiration extends AbstractCallback
 		$filterIDs  = $storage->get('filter.ids', $params->get('ids', []));
 		$warnDays   = $storage->get('warnDays', $params->get('warnDays', null));
 
+		// Stored expiration dates are not to be trusted while nothing refreshes them.
+		if (!$this->container->appConfig->get('whois_lookups', true))
+		{
+			$this->logger->info('Domain lookups are switched off; not sending domain expiration warnings');
+
+			return Status::OK->value;
+		}
+
 		$siteIDs = $this->getSiteIDs($limitStart, $limit, $force, $filterIDs, $warnDays);
 
 		if (empty($siteIDs))
@@ -236,7 +244,8 @@ class DomainExpiration extends AbstractCallback
 		{
 			$query->where(
 				'DATE_SUB(FROM_UNIXTIME(' . $expiration . '), INTERVAL '
-				. 'CAST(IFNULL(JSON_UNQUOTE(' . $query->jsonExtract('config', '$.config.domain.warning') . '), 180) AS FLOAT) DAY)'
+				. 'CAST(IFNULL(NULLIF(NULLIF(JSON_UNQUOTE(' . $query->jsonExtract('config', '$.config.domain.warning')
+				. '), \'null\'), \'\'), 180) AS FLOAT) DAY)'
 				. ' <= NOW()'
 			);
 		}

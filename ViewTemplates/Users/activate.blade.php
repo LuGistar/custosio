@@ -51,7 +51,7 @@ defined('AKEEBA') || die;
             </label>
             <div class="col-sm-9">
                 <input type="text" class="form-control" name="token" id="token"
-                       value="{{ $this->token ?? '' }}" required
+                       value="{{{ $this->token ?? '' }}}" required
                 >
             </div>
         </div>

@@ -30,7 +30,7 @@ class GetSysconfig extends AbstractTool
 
 	public function getDescription(): string
 	{
-		return 'Read the non-sensitive Panopticon system configuration as key/value pairs. Secrets such as database '
+		return 'Read the non-sensitive Custosio system configuration as key/value pairs. Secrets such as database '
 			. 'and SMTP credentials are never included. Super User only.';
 	}
 

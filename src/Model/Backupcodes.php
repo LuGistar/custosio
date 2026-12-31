@@ -182,6 +182,9 @@ class Backupcodes extends Model
 	 * Check if the provided string is a backup code. If it is, it will be removed from the list (replaced with an empty
 	 * string) and the codes will be saved to the database. All comparisons are performed in a timing safe manner.
 	 *
+	 * The codes are read from the database, not the cache, and only replaced if they are still the ones read. A code is
+	 * therefore accepted once, even by parallel requests.
+	 *
 	 * @param   string     $code  The code to check
 	 * @param   User|null  $user  The user to check against
 	 *
@@ -190,8 +193,20 @@ class Backupcodes extends Model
 	 */
 	public function isBackupCode($code, ?User $user = null): bool
 	{
+		$user ??= $this->container->userManager->getUser();
+
 		// Load the backup codes
-		$codes = $this->getBackupCodes($user) ?: array_fill(0, 10, '');
+		$db    = $this->container->db;
+		$where = [
+			$db->quoteName('user_id') . ' = ' . (int) $user->getId(),
+			$db->quoteName('method') . ' = ' . $db->quote('backupcodes'),
+		];
+		$query = $db->getQuery(true)
+			->select($db->quoteName('options'))
+			->from($db->quoteName('#__mfa'))
+			->where($where);
+		$stored = (string) $db->setQuery($query)->loadResult();
+		$codes  = (json_decode($stored, true) ?: null) ?? array_fill(0, 10, '');
 
 		// Keep only the numbers in the provided $code
 		$code = filter_var($code, FILTER_SANITIZE_NUMBER_INT);
@@ -232,11 +247,11 @@ class Backupcodes extends Model
 		// codes array and it no longer contains 10 elements.
 		$otherResult = false;
 
-		$temp1 = '';
+		$temp1 = [];
 
 		for ($i = 0; $i < 10; $i++)
 		{
-			$temp1[$i] = random_int(0, 99999999);
+			$temp1[$i] = (string) random_int(0, 99999999);
 		}
 
 		for ($i = 0; $i < $restLength; $i++)
@@ -258,11 +273,27 @@ class Backupcodes extends Model
 		// This last check makes sure that an empty code does not validate
 		$result = $result && !hash_equals('', $code);
 
-		// Save the backup codes
-		$this->saveBackupCodes($newArray, $user);
+		if (!$result)
+		{
+			return false;
+		}
 
-		// Finally return the result
-		return $result;
+		// Burn the code, unless another request changed the codes in the meantime.
+		$query = $db->getQuery(true)
+			->update($db->quoteName('#__mfa'))
+			->set($db->quoteName('options') . ' = ' . $db->quote(json_encode($newArray)))
+			->where($where)
+			->where($db->quoteName('options') . ' = ' . $db->quote($stored));
+		$db->setQuery($query)->execute();
+
+		if ((int) $db->getAffectedRows() < 1)
+		{
+			return false;
+		}
+
+		$this->cache[$user->getId()] = $newArray;
+
+		return true;
 	}
 
 }

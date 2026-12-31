@@ -59,7 +59,7 @@ class BackupScheduleAdd extends AbstractCommand
 		$params = new Registry([
 			'run_once'      => '',
 			'profile_id'    => $profileId,
-			'description'   => $description ?: 'Scheduled remote backup with Panopticon taken on {DATE_FORMAT_LC7}',
+			'description'   => $description ?: 'Scheduled remote backup with Custosio taken on {DATE_FORMAT_LC7}',
 			'email_success' => (int)$emailSuccess,
 			'email_fail'    => (int)$emailFail,
 		]);

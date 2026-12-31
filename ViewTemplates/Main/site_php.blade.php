@@ -34,7 +34,7 @@ $isLatest      = version_compare($php, $latestVersion, 'ge');
     <div class="d-inline-block"
          @if($colorizePhp)
              data-bs-toggle="tooltip" data-bs-placement="bottom"
-         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SHOULD_UPGRADE', $latestVersion)"
+         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SHOULD_UPGRADE', $this->escape($latestVersion))"
             @endif
     >
         @if($colorizePhp)
@@ -46,7 +46,7 @@ $isLatest      = version_compare($php, $latestVersion, 'ge');
         @endif
         <div class="small text-success-emphasis d-inline-block">
             <span class="fa fa-arrow-right" aria-hidden="true"></span>
-            <span class="visually-hidden">@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SHOULD_UPGRADE', $latestVersion)</span>
+            <span class="visually-hidden">@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SHOULD_UPGRADE', $this->escape($latestVersion))</span>
             {{{ $latestVersion }}}
         </div>
     </div>
@@ -71,11 +71,11 @@ $isLatest      = version_compare($php, $latestVersion, 'ge');
 		?>
     <div class="text-danger text-truncate"
          data-bs-toggle="tooltip" data-bs-placement="bottom"
-         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_EOL_SINCE', $eolDate)"
+         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_EOL_SINCE', $this->escape($eolDate))"
     >
         <span class="fa fa-circle-xmark" aria-hidden="true"></span>
         {{{ $php }}}
-        <span class="visually-hidden">@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_EOL_SINCE', $eolDate)</span>
+        <span class="visually-hidden">@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_EOL_SINCE', $this->escape($eolDate))</span>
     </div>
 @elseif ($phpVersion->isSecurity($php))
 		<?php
@@ -92,12 +92,12 @@ $isLatest      = version_compare($php, $latestVersion, 'ge');
 		?>
     <div class="text-body-tertiary text-truncate"
          data-bs-toggle="tooltip" data-bs-placement="bottom"
-         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SECURITY_MAINTENANCE', $eolDate)"
+         data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SECURITY_MAINTENANCE', $this->escape($eolDate))"
     >
         <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
         @yieldRepeatable('phpVersion', $php, false)
         <span class="visually-hidden">
-            @sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SECURITY_MAINTENANCE', $eolDate)
+            @sprintf('PANOPTICON_MAIN_SITES_LBL_PHP_SECURITY_MAINTENANCE', $this->escape($eolDate))
         </span>
     </div>
 @elseif($phpVersion->getVersionInformation($php)->unknown)

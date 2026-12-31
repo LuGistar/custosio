@@ -125,7 +125,7 @@ $hasWarning     = !$hasError && $validityStatus === 2;
 		                    default => ''
 	                    }
 	                    ?>
-                        <td class="{{ $class }}">
+                        <td class="{{{ $class }}}">
                             {{ $this->getContainer()->html->basic->date($this->siteConfig->get('ssl.validFrom'), $this->getLanguage()->text('DATE_FORMAT_LC7')) }}
                         </td>
                     </tr>
@@ -143,7 +143,7 @@ $hasWarning     = !$hasError && $validityStatus === 2;
                             default => ''
                         }
                         ?>
-                        <td class="{{ $class }}">
+                        <td class="{{{ $class }}}">
                             {{ $this->getContainer()->html->basic->date($this->siteConfig->get('ssl.validTo'), $this->getLanguage()->text('DATE_FORMAT_LC7')) }}
                         </td>
                     </tr>

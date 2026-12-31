@@ -13,6 +13,7 @@ use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
 use Akeeba\Panopticon\Model\AuditLog;
 use Akeeba\Panopticon\Model\Selfupdate as SelfupdateModel;
 use Akeeba\Panopticon\Library\Enumerations\ApiScope;
+use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 
 /**
  * API handler: GET /v1/selfupdate/postinstall
@@ -27,6 +28,8 @@ use Akeeba\Panopticon\Library\Enumerations\ApiScope;
  */
 class Postinstall extends AbstractApiHandler
 {
+	use TasksPausedTrait;
+
 	public function handle(): void
 	{
 		$this->requireScope(ApiScope::SelfupdateWrite);
@@ -40,6 +43,12 @@ class Postinstall extends AbstractApiHandler
 		try
 		{
 			$model->postUpdate();
+
+			// An update which was left unfinished is complete now.
+			if ($this->isUpdatePending())
+			{
+				$this->setTasksPausedFlag(false);
+			}
 		}
 		catch (\Throwable $e)
 		{

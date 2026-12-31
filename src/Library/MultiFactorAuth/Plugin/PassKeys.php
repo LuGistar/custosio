@@ -430,6 +430,11 @@ class PassKeys
 
 			return false;
 		}
+		catch (\Throwable)
+		{
+			// A malformed response. The message would be about our code, so it is not shown.
+			return false;
+		}
 
 		return true;
 	}

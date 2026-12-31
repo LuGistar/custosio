@@ -10,6 +10,8 @@ namespace Akeeba\Panopticon\Controller\Api\V1\Selfupdate;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
+use Akeeba\Panopticon\Library\SelfUpdate\DownloadFailedException;
+use Akeeba\Panopticon\Library\SelfUpdate\UnverifiablePackageException;
 use Akeeba\Panopticon\Model\AuditLog;
 use Akeeba\Panopticon\Model\Selfupdate as SelfupdateModel;
 use RuntimeException;
@@ -36,17 +38,20 @@ class Download extends AbstractApiHandler
 		/** @var SelfupdateModel $model */
 		$model = $this->container->mvcFactory->makeTempModel('Selfupdate');
 
-		try
-		{
-			$latest = $model->getLatestVersion(false);
-		}
-		catch (\Throwable $e)
+		if ($model->isRunningInDocker())
 		{
 			$this->sendJsonError(
-				502,
-				'Could not retrieve update information: ' . $e->getMessage(),
-				'selfupdate.download_failed'
+				409,
+				'Self-update cannot be used under Docker. Update the container image instead.',
+				'selfupdate.docker'
 			);
+
+			return;
+		}
+
+		if (!$model->isEnabled())
+		{
+			$this->sendJsonError(409, 'Self-update is not configured.', 'selfupdate.not_configured');
 
 			return;
 		}
@@ -54,6 +59,18 @@ class Download extends AbstractApiHandler
 		try
 		{
 			$path = $model->download();
+		}
+		catch (UnverifiablePackageException $e)
+		{
+			$this->sendJsonError(409, $e->getMessage(), 'selfupdate.unverifiable_package');
+
+			return;
+		}
+		catch (DownloadFailedException $e)
+		{
+			$this->sendJsonError(502, $e->getMessage(), 'selfupdate.download_failed');
+
+			return;
 		}
 		catch (RuntimeException $e)
 		{
@@ -73,6 +90,8 @@ class Download extends AbstractApiHandler
 			return;
 		}
 
+		// Cached: this is what download() has just loaded.
+		$latest = $model->getLatestVersion();
 		$size   = @filesize($path) ?: null;
 		$sha256 = is_file($path) ? @hash_file('sha256', $path) : null;
 

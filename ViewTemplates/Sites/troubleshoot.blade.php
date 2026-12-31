@@ -7,23 +7,35 @@
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteConnection\APIAccessRefused;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationHasPHPMessages;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBlocked;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBroken;
+use Akeeba\Panopticon\Exception\SiteConnection\APIEndpointNotFound;
 use Akeeba\Panopticon\Exception\SiteConnection\APIInvalidCredentials;
 use Akeeba\Panopticon\Exception\SiteConnection\cURLError;
 use Akeeba\Panopticon\Exception\SiteConnection\FrontendPasswordProtection;
 use Akeeba\Panopticon\Exception\SiteConnection\InvalidHostName;
 use Akeeba\Panopticon\Exception\SiteConnection\PanopticonConnectorNotEnabled;
+use Akeeba\Panopticon\Exception\SiteConnection\RedirectedToAnotherAddress;
 use Akeeba\Panopticon\Exception\SiteConnection\SelfSignedSSL;
 use Akeeba\Panopticon\Exception\SiteConnection\SSLCertificateProblem;
 use Akeeba\Panopticon\Exception\SiteConnection\WebServicesInstallerNotEnabled;
+use Akeeba\Panopticon\Exception\SiteConnectionException;
+use Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter;
 use Awf\Uri\Uri;
 use GuzzleHttp\Exception\GuzzleException;
 
 /** @var \Akeeba\Panopticon\View\Sites\Html $this */
 $site               ??= $this->item;
 $connectionError    ??= $this->connectionError;
+
+// After a failed save only the class name of the exception survives the redirect.
+if (is_string($connectionError) && is_a($connectionError, SiteConnectionException::class, true))
+{
+	$connectionError = new $connectionError();
+}
+
 $forceDebug         ??= $this->container->appConfig->get('debug', false);
 $showHeader         ??= true;
 $border             ??= 'border-info';
@@ -35,31 +47,48 @@ $possibleJ3Endpoint = $maybeJ3NeedsIndex
 	? str_replace('/panopticon_api', '/index.php/panopticon_api', $site->url)
 	: $site->url;
 $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
+// Neither the address nor anything the site answered with may show its credentials.
+$shownUrl           = SiteSecretsFilter::url($site->url);
+$shownJ3Endpoint    = SiteSecretsFilter::url($possibleJ3Endpoint);
 ?>
-<div class="card my-3 {{ $border }}">
+<div class="card my-3 {{{ $border }}}">
     @if($showHeader)
         <h3 class="card-header bg-info text-white">
             <span class="fa fa-bug-slash" aria-hidden="true"></span>
             @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_HEAD')
         </h3>
     @endif
-    <div class="card-body {{ $background }}">
-        @if($isWordPress && $connectionError instanceof APIApplicationIsBlocked)
+    <div class="card-body {{{ $background }}}">
+        @if($connectionError instanceof RedirectedToAnotherAddress)
+            <p class="fw-semibold">
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_REDIRECT_HEAD')
+            </p>
+            <p>
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_REDIRECT_BLAH1')
+            </p>
+        @elseif($connectionError instanceof APIAccessRefused)
+            <p class="fw-semibold">
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_REFUSED_HEAD')
+            </p>
+            <p>
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_REFUSED_BLAH1')
+            </p>
+        @elseif($isWordPress && $connectionError instanceof APIApplicationIsBlocked)
             <p class="fw-semibold">
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_HEAD')
             </p>
             <p>
-                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS', htmlentities($site->url))
+                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS', htmlentities($shownUrl))
             </p>
             <p>
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_TOCHECK')
             </p>
             <ul>
                 <li>
-                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK1', htmlentities($site->url))
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK1', htmlentities($shownUrl))
                 </li>
                 <li>
-                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK2', htmlentities($site->url), htmlentities($config->get('config.apiKey')), htmlentities(AKEEBA_PANOPTICON_VERSION))
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK2', htmlentities($shownUrl), '***', htmlentities(AKEEBA_PANOPTICON_VERSION))
                 </li>
                 <li>
                     @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK3')
@@ -70,17 +99,17 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_HEAD')
             </p>
             <p>
-                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS' . ($isJoomla3 ? '_J3' : ''), htmlentities($site->url))
+                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS' . ($isJoomla3 ? '_J3' : ''), htmlentities($shownUrl))
             </p>
             <p>
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_TOCHECK')
             </p>
             <ul>
                 <li>
-                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK1' . ($isJoomla3 ? '_J3' : ''), htmlentities($site->url))
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK1' . ($isJoomla3 ? '_J3' : ''), htmlentities($shownUrl))
                 </li>
                 <li>
-                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK2' . ($isJoomla3 ? '_J3' : ''), htmlentities($site->url), htmlentities($config->get('config.apiKey')), htmlentities(AKEEBA_PANOPTICON_VERSION))
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK2' . ($isJoomla3 ? '_J3' : ''), htmlentities($shownUrl), '***', htmlentities(AKEEBA_PANOPTICON_VERSION))
                 </li>
                 <li>
                     @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK3')
@@ -124,7 +153,11 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
             </p>
         @elseif($isWordPress && $connectionError instanceof APIApplicationIsBroken)
             <p class="fw-semibold">
-                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WP_HTTPERROR_HEAD', htmlentities($this->httpCode))
+                @if(empty($this->httpCode))
+                    @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_HTTPERROR_HEAD_NOCODE')
+                @else
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_WP_HTTPERROR_HEAD', htmlentities($this->httpCode))
+                @endif
             </p>
             @if ($this->httpCode > 500)
                 <p>
@@ -157,7 +190,11 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
             @endif
         @elseif($connectionError instanceof APIApplicationIsBroken)
             <p class="fw-semibold">
-                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_HTTPERROR_HEAD' . ($isJoomla3 ? '_J3' : ''), htmlentities($this->httpCode))
+                @if(empty($this->httpCode))
+                    @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_HTTPERROR_HEAD_NOCODE')
+                @else
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_HTTPERROR_HEAD' . ($isJoomla3 ? '_J3' : ''), htmlentities($this->httpCode))
+                @endif
             </p>
             @if ($this->httpCode > 500)
                 <p>
@@ -256,7 +293,7 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_CURL_BLAH1')
             </p>
             <p class="px-2 text-secondary">
-                {{{ $this->curlError }}}
+                {{{ $site->redactSecrets((string) $this->curlError) }}}
             </p>
             <p>
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_CURL_BLAH2')
@@ -272,7 +309,7 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_GUZZLE_BLAH1')
             </p>
             <p class="px-2 text-secondary">
-                {{{ $this->guzzleError }}}
+                {{{ $site->redactSecrets((string) $this->guzzleError) }}}
             </p>
             <p>
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_GUZZLE_BLAH2')
@@ -392,6 +429,13 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
                     @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_TLSBORKED_CHECK4')
                 </li>
             </ul>
+        @elseif($connectionError instanceof APIEndpointNotFound)
+            <p class="fw-semibold">
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_ENDPOINT_HEAD')
+            </p>
+            <p>
+                @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_ENDPOINT_BLAH1')
+            </p>
         @elseif($connectionError instanceof WebServicesInstallerNotEnabled && $isWordPress)
             <p class="fw-semibold">
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_WP_HEAD')
@@ -424,7 +468,7 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
             </p>
             @if($maybeJ3NeedsIndex)
                 <p>
-                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_J3_BLAH3', $possibleJ3Endpoint)
+                    @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_J3_BLAH3', $this->escape($shownJ3Endpoint))
                 </p>
             @endif
         @elseif($connectionError instanceof FrontendPasswordProtection)
@@ -454,7 +498,7 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_FUBAR_BLAH1')
             </p>
             <p>
-                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_FUBAR_BLAH2', htmlentities(($connectionError instanceof Throwable) ? $connectionError->getMessage() : ($connectionError ?? 'NULL')))
+                @sprintf('PANOPTICON_SITES_LBL_TROUBLESHOOT_FUBAR_BLAH2', htmlentities($site->redactSecrets((string) (($connectionError instanceof Throwable) ? $connectionError->getMessage() : ($connectionError ?? 'NULL')))))
             </p>
             <p>
                 @lang('PANOPTICON_SITES_LBL_TROUBLESHOOT_FUBAR_BLAH3')
@@ -469,10 +513,10 @@ $isWordPress        = str_ends_with(rtrim($site->url, '/'), '/wp-json');
 				$body              = $session->get('testconnection.body', null);
 				$headers           = $session->get('testconnection.headers', null);
 				$exceptionType     = $session->get('testconnection.exception.type', $connectionError instanceof Throwable ? get_class($connectionError) : null);
-				$exceptionMessage  = $session->get('testconnection.exception.message', $connectionError instanceof Throwable ? $connectionError->getMessage() : null);
+				$exceptionMessage  = $session->get('testconnection.exception.message', $connectionError instanceof Throwable ? $site->redactSecrets($connectionError->getMessage()) : null);
 				$exceptionFile     = $session->get('testconnection.exception.file', $connectionError instanceof Throwable ? $connectionError->getFile() : null);
 				$exceptionLine     = $session->get('testconnection.exception.line', $connectionError instanceof Throwable ? $connectionError->getLine() : null);
-				$exceptionTrace    = $session->get('testconnection.exception.trace', $connectionError instanceof Throwable ? $connectionError->getTraceAsString() : null);
+				$exceptionTrace    = $session->get('testconnection.exception.trace', $connectionError instanceof Throwable ? $site->redactTrace($connectionError->getTraceAsString()) : null);
 				$hasRequestDebug   = is_int($http_status) || is_string($body)
 				                     || (is_array($headers)
 				                         && !empty($headers));

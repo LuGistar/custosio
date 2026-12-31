@@ -99,7 +99,8 @@ class DatabaseBackup extends AbstractCommand
 
 		$this->ioStyle->info('Resuming tasks');
 
-		$this->setTasksPausedFlag(false);
+		// Stays paused if a self-update has not completed.
+		$this->liftTemporaryTasksPause();
 
 		if ($success)
 		{

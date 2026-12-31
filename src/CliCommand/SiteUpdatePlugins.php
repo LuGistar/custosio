@@ -9,11 +9,11 @@ namespace Akeeba\Panopticon\CliCommand;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\CliCommand\Trait\RunTaskTrait;
 use Akeeba\Panopticon\CliCommand\Trait\ConsoleLoggerTrait;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\CallbackInterface;
-use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Task\LogRotate as LogRotateTask;
 use Awf\Registry\Registry;
@@ -29,6 +29,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class SiteUpdatePlugins extends AbstractCommand
 {
+	use RunTaskTrait;
 	use ConsoleLoggerTrait;
 	use TasksPausedTrait;
 
@@ -53,12 +54,7 @@ class SiteUpdatePlugins extends AbstractCommand
 
 		$dummy->site_id = $input->getArgument('id');
 
-		do
-		{
-			$return = $callback($dummy, $registry);
-		} while ($return === Status::WILL_RESUME->value);
-
-		return Command::SUCCESS;
+		return $this->runTaskToCompletion($callback, $dummy, $registry);
 	}
 
 	protected function configure(): void

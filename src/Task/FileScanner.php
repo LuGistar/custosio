@@ -278,7 +278,7 @@ class FileScanner extends AbstractCallback
 
 		$rawBody = $response->getBody()->getContents();
 
-		$this->logger->debug('Got response', $this->formatResponseLog($response, $rawBody));
+		$this->logger->debug('Got response', $this->formatResponseLog($response, $rawBody, $this->site));
 
 		$json   = $this->sanitizeJson($rawBody);
 		$result = json_decode($json);
@@ -287,9 +287,11 @@ class FileScanner extends AbstractCallback
 		{
 			$error = array_pop($result->errors);
 
-			$this->logger->error($error->title);
+			$message = $this->site->redactSecrets((string) $error->title);
 
-			throw new \RuntimeException($error->title, $error->code);
+			$this->logger->error($message);
+
+			throw new \RuntimeException($message, $error->code);
 		}
 
 		return match ($this->site->cmsType())
@@ -315,7 +317,7 @@ class FileScanner extends AbstractCallback
 
 		$rawBody = $response->getBody()->getContents();
 
-		$this->logger->debug('Got response', $this->formatResponseLog($response, $rawBody));
+		$this->logger->debug('Got response', $this->formatResponseLog($response, $rawBody, $this->site));
 
 		$json   = $this->sanitizeJson($rawBody);
 		$result = json_decode($json);
@@ -324,9 +326,11 @@ class FileScanner extends AbstractCallback
 		{
 			$error = array_pop($result->errors);
 
-			$this->logger->error($error->title);
+			$message = $this->site->redactSecrets((string) $error->title);
 
-			throw new \RuntimeException($error->title, $error->code);
+			$this->logger->error($message);
+
+			throw new \RuntimeException($message, $error->code);
 		}
 
 		return match ($this->site->cmsType())

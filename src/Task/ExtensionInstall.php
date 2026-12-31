@@ -128,20 +128,21 @@ class ExtensionInstall extends AbstractCallback
 				$results[$siteId] = [
 					'site_name' => $site->name,
 					'status'    => $result['status'],
-					'message'   => $result['message'],
+					// The site may have written it, and it goes into the report and email
+					'message'   => $site->redactSecrets($result['message']),
 				];
 			}
 			catch (\Throwable $e)
 			{
 				$this->logger->error(sprintf(
 					'Exception installing on site %d (%s): %s',
-					$siteId, $site->name, $e->getMessage()
+					$siteId, $site->name, $site->redactSecrets($e->getMessage())
 				));
 
 				$results[$siteId] = [
 					'site_name' => $site->name,
 					'status'    => 'failed',
-					'message'   => $e->getMessage(),
+					'message'   => $site->redactSecrets($e->getMessage()),
 				];
 			}
 

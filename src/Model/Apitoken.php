@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Date\Date;
 use Awf\Mvc\DataModel;
 
@@ -35,6 +36,8 @@ use Awf\Mvc\DataModel;
  */
 class Apitoken extends DataModel
 {
+	use SafeUserStateTrait;
+
 	/**
 	 * Maximum number of enabled, non-expired API tokens per user. Prevents an attacker
 	 * who can mint tokens via a compromised UI session from creating thousands of tokens,

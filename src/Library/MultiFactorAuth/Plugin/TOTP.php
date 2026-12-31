@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Library\MultiFactorAuth\UsedTotpSteps;
 use Akeeba\Panopticon\Library\User\User;
 use Akeeba\Panopticon\Library\View\FakeView;
 use Akeeba\Panopticon\Model\Mfa;
@@ -217,10 +218,17 @@ SVG
 		// Make sure the code is valid. Keep the pending secret in the session so the user can retry with the same QR code.
 		$code = (string) $input->get('code', '000000', 'string');
 
-		if (!$totp->verify($code, null, 15))
+		$step = $this->matchingTimeStep($totp, $code);
+
+		if ($step === null)
 		{
 			throw new \RuntimeException($this->getLanguage()->text('PANOPTICON_MFA_ERR_INVALID_CODE'), 403);
 		}
+
+		// The code entered here is used up, too: it must not work again for logging in.
+		(new UsedTotpSteps($container))->claim(
+			(int) ($record->user_id ?: $container->userManager->getUser()->getId()), $secret, $step
+		);
 
 		$container->segment->set('totp.secret', null);
 
@@ -298,7 +306,32 @@ SVG
 		}
 
 		// Check the TFA code for validity
-		return $totp->verify($code, null, 15);
+		$step = $this->matchingTimeStep($totp, (string) $code);
+
+		return $step !== null
+		       && (new UsedTotpSteps($this->getContainer()))->claim(
+				(int) $user->getId(), $options->totp_secret, $step
+			);
+	}
+
+	/**
+	 * The time step the code belongs to, allowing for 15 seconds of clock drift either way.
+	 *
+	 * @return  int|null  Null if the code is wrong
+	 */
+	private function matchingTimeStep(\OTPHP\TOTP $totp, string $code): ?int
+	{
+		$now = time();
+
+		foreach ([$now + 15, $now, $now - 15] as $timestamp)
+		{
+			if (hash_equals($totp->at($timestamp), $code))
+			{
+				return intdiv($timestamp, $totp->getPeriod());
+			}
+		}
+
+		return null;
 	}
 
 	/**

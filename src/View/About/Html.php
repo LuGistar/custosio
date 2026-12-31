@@ -17,8 +17,6 @@ class Html extends BaseHtmlView
 {
 	use CrudTasksTrait;
 
-	protected ?array $contributors = null;
-
 	protected array $npmInfo;
 
 	protected array $dependencies;
@@ -30,7 +28,6 @@ class Html extends BaseHtmlView
 
 		/** @var About $model */
 		$model              = $this->getModel();
-		$this->contributors = $model->getContributors();
 		$this->npmInfo      = $model->getNPMInformation();
 		$this->dependencies  = $model->getDependencies();
 

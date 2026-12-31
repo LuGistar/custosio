@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Akeeba\Panopticon\Task\Trait\ApiRequestTrait;
 use Akeeba\Panopticon\Task\Trait\JsonSanitizerTrait;
 use Awf\Mvc\Model;
@@ -26,6 +27,7 @@ use Jfcherng\Diff\DiffHelper;
  */
 class Overrides extends Model
 {
+	use SafeUserStateTrait;
 	use ApiRequestTrait;
 	use JsonSanitizerTrait;
 

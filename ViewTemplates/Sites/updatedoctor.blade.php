@@ -59,7 +59,7 @@ $favIcon  = $this->item->getFavicon(asDataUrl: true, onlyIfCached: true);
             <span class="fa fa-triangle-exclamation" aria-hidden="true"></span>
             @lang('PANOPTICON_SITES_LBL_UPDATE_DOCTOR_SELF_ERROR')
         </h3>
-        <p class="mb-0">{{{ $this->updateDoctorError->getMessage() }}}</p>
+        <p class="mb-0">{{{ $this->item->redactSecrets($this->updateDoctorError->getMessage()) }}}</p>
     </div>
 @elseif ($results === null)
     <div class="alert alert-warning my-3">

@@ -24,7 +24,7 @@ $amISuper   = $this->getContainer()->userManager->getUser()->getPrivilege('panop
         <?php $editURL = $item->getAvatarEditUrl(); ?>
         @unless(empty($editURL))
         <div>
-            <a href="{{ $editURL }}" target="_blank" class="btn btn-secondary" role="button">
+            <a href="{{{ $editURL }}}" target="_blank" class="btn btn-secondary" role="button">
                 @lang('PANOPTICON_USERS_LBL_AVATAR_EDIT')
                 <span class="fa fa-external-link" aria-hidden="true"></span>
             </a>

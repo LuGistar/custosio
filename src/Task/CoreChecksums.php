@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Task;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
 use Akeeba\Panopticon\Library\Task\Status;
@@ -55,6 +56,24 @@ class CoreChecksums extends AbstractCallback
 
 		try
 		{
+			/**
+			 * Without a checksum source no check is started: the site is not contacted (older connectors would fall
+			 * back to a third party service), and nothing is recorded, reported or emailed.
+			 */
+			if ($storage->get('state', 'init') === 'init'
+			    && ChecksumSource::fromConfig($this->container->appConfig) === null)
+			{
+				$this->logger->notice(
+					sprintf(
+						'Core file integrity check of site #%d (%s) not executed: no HTTPS checksum source is configured.',
+						$this->site->getId(),
+						$this->site->name
+					)
+				);
+
+				return Status::OK->value;
+			}
+
 			// Only Joomla and WordPress sites are supported
 			if (!in_array($this->site->cmsType(), [CMSType::JOOMLA, CMSType::WORDPRESS]))
 			{
@@ -224,12 +243,7 @@ class CoreChecksums extends AbstractCallback
 			CMSType::WORDPRESS => '/v1/panopticon/core/checksum/prepare',
 		};
 
-		$base = trim((string) $this->container->appConfig->get('checksums_base_url', ''));
-
-		if ($base !== '')
-		{
-			$apiPath .= '?checksumsBaseUrl=' . urlencode($base);
-		}
+		$apiPath .= '?checksumsBaseUrl=' . urlencode(ChecksumSource::fromConfig($this->container->appConfig));
 
 		[$url, $options] = $this->getRequestOptions($this->site, $apiPath);
 
@@ -237,7 +251,7 @@ class CoreChecksums extends AbstractCallback
 
 		$rawBody = $response->getBody()->getContents();
 
-		$this->logger->debug('Got prepare response', $this->formatResponseLog($response, $rawBody));
+		$this->logger->debug('Got prepare response', $this->formatResponseLog($response, $rawBody, $this->site));
 
 		$json   = $this->sanitizeJson($rawBody);
 		$result = json_decode($json);
@@ -246,9 +260,11 @@ class CoreChecksums extends AbstractCallback
 		{
 			$error = array_pop($result->errors);
 
-			$this->logger->error($error->title ?? $error->message ?? 'Unknown error');
+			$message = $this->site->redactSecrets((string) ($error->title ?? $error->message ?? 'Unknown error'));
 
-			throw new \RuntimeException($error->title ?? $error->message ?? 'Unknown error', $error->code ?? 500);
+			$this->logger->error($message);
+
+			throw new \RuntimeException($message, $error->code ?? 500);
 		}
 
 		return $result;
@@ -270,7 +286,7 @@ class CoreChecksums extends AbstractCallback
 
 		$rawBody = $response->getBody()->getContents();
 
-		$this->logger->debug('Got step response', $this->formatResponseLog($response, $rawBody));
+		$this->logger->debug('Got step response', $this->formatResponseLog($response, $rawBody, $this->site));
 
 		$json   = $this->sanitizeJson($rawBody);
 		$result = json_decode($json);
@@ -279,9 +295,11 @@ class CoreChecksums extends AbstractCallback
 		{
 			$error = array_pop($result->errors);
 
-			$this->logger->error($error->title ?? $error->message ?? 'Unknown error');
+			$message = $this->site->redactSecrets((string) ($error->title ?? $error->message ?? 'Unknown error'));
 
-			throw new \RuntimeException($error->title ?? $error->message ?? 'Unknown error', $error->code ?? 500);
+			$this->logger->error($message);
+
+			throw new \RuntimeException($message, $error->code ?? 500);
 		}
 
 		return $result;

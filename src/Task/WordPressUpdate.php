@@ -853,7 +853,7 @@ class WordPressUpdate extends AbstractCallback
 
 		$rawBody = (string) $response->getBody();
 
-		$this->logger->debug('Received response', $this->formatResponseLog($response, $rawBody));
+		$this->logger->debug('Received response', $this->formatResponseLog($response, $rawBody, $site));
 
 		$body = $this->sanitizeJson(trim($rawBody));
 
@@ -881,7 +881,7 @@ class WordPressUpdate extends AbstractCallback
 					$site->id,
 					$site->name,
 					$parsedBody['code'] ?? 200,
-					$parsedBody['message'] ?? '(no details)',
+					$site->redactSecrets((string) ($parsedBody['message'] ?? '(no details)')),
 				)
 			);
 		}

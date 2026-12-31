@@ -5,6 +5,7 @@
  * @license   https://www.gnu.org/licenses/agpl-3.0.txt GNU Affero General Public License, version 3 or later
  */
 
+use Akeeba\Panopticon\Library\Connector\DownloadAddress;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 
 defined('AKEEBA') || die;
@@ -32,25 +33,14 @@ $config = $this->item?->getConfig() ?? new Awf\Registry\Registry();
 		<li>@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_WORDPRESS')</li>
 	</ul>
 	<p>
-		@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_HERE')
+		@if ($connectorUrl = DownloadAddress::get())
+			<a href="{{{ $connectorUrl }}}" target="_blank">
+				@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_LINK')
+			</a>
+		@else
+			@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_PENDING')
+		@endif
 	</p>
-	<ul>
-		<li>
-			<a href="https://github.com/getpanopticon/panopticon-connector/releases" target="_blank">
-				@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_J4_LATER')
-			</a>
-		</li>
-		<li>
-			<a href="https://github.com/getpanopticon/panopticon_connector_j3/releases" target="_blank">
-				@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_J3')
-			</a>
-		</li>
-		<li>
-			<a href="https://github.com/getpanopticon/panopticon-connector-wordpress/releases" target="_blank">
-				@lang('PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_WP')
-			</a>
-		</li>
-	</ul>
 </div>
 
 <div class="row mb-3">
@@ -87,14 +77,26 @@ $config = $this->item?->getConfig() ?? new Awf\Registry\Registry();
 	</div>
 </div>
 
+<?php
+// Only Super Users get to see the stored token
+$showToken    = $this->getContainer()->userManager->getUser()->isSuperUser();
+$storedToken  = (string) ($config->get('config.apiKey') ?? '');
+$canKeepToken = $this->item->getId() && $storedToken !== '';
+?>
 <div class="row mb-3">
 	<label for="apiToken" class="col-sm-3 col-form-label">
 		@lang('PANOPTICON_SITES_FIELD_TOKEN')
 	</label>
 	<div class="col-sm-9">
 		<input type="text" class="form-control font-monospace" name="apiToken" id="apiToken"
-			   value="{{{ $config->get('config.apiKey') ?? '' }}}" required
+			   value="{{{ $showToken ? $storedToken : '' }}}" @if($showToken || !$canKeepToken) required @endif
+			   autocomplete="off"
 		>
+		@if (!$showToken && $canKeepToken)
+			<div class="form-text">
+				@lang('PANOPTICON_SITES_LBL_TOKEN_KEEP')
+			</div>
+		@endif
 	</div>
 </div>
 

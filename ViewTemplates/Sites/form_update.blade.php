@@ -78,14 +78,14 @@ $updateTime = sprintf(
             <input type="time" name="core_update_time" id="core_update_time"
                    class="form-control"
                    pattern="[0-9]{2}:[0-9]{2}"
-                   value="{{ $updateTime }}"
+                   value="{{{ $updateTime }}}"
             >
         </div>
     </fieldset>
     <div class="form-text offset-sm-3 col-sm-9">
         @sprintf(
 	        'PANOPTICON_SITES_FIELD_CONFIG_CORE_UPDATE_TIME_HELP',
-	        (new DateTimeZone($this->container->appConfig->get('timezone', 'UTC') ?: 'UTC'))->getName()
+	        $this->escape((new DateTimeZone($this->container->appConfig->get('timezone', 'UTC') ?: 'UTC'))->getName())
 	    )
     </div>
 </div>
@@ -97,7 +97,7 @@ $updateTime = sprintf(
     <div class="col-sm-9">
         <input name="config[config.core_update.email.cc]" id="config_core_update_email_cc"
                class="form-control" type="text" inputmode="email"
-               value="{{ $config->get('config.core_update.email.cc', '') }}" >
+               value="{{{ $config->get('config.core_update.email.cc', '') }}}" >
         <div class="form-text">
             @lang('PANOPTICON_SITES_FIELD_CONFIG_CORE_UPDATE_EMAIL_CC_HELP')
         </div>

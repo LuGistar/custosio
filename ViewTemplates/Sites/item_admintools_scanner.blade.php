@@ -31,7 +31,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
             <span class="badge bg-danger">{{ $this->scans->getCode() }}</span> {{ get_class($this->scans) }}
         </p>
         <p class="mx-2 px-2 border-4 border-danger border-start">
-            {{ $this->scans->getMessage() }}
+            {{{ $this->item->redactSecrets($this->scans->getMessage()) }}}
         </p>
         @if (defined('AKEEBADEBUG') && AKEEBADEBUG)
             <details>
@@ -39,7 +39,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
                     @lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_APIERROR_TROUBLESHOOTING')
                 </summary>
 
-                <pre>{{ $this->scans->getTraceAsString() }}</pre>
+                <pre>{{{ $this->item->redactTrace($this->scans->getTraceAsString()) }}}</pre>
             </details>
         @endif
     </div>
@@ -68,7 +68,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
     @if($allPending)
         <div class="alert alert-info">
             <span class="fa fa-play" aria-hidden="true"></span>
-            @plural('PANOPTICON_SITES_LBL_ADMINTOOLS_EXECUTION_PENDING', $allPending)
+            @plural('PANOPTICON_SITES_LBL_ADMINTOOLS_EXECUTION_PENDING', $this->escape($allPending))
         </div>
     @endif
 
@@ -77,7 +77,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
             <div class="d-flex flex-column flex-lg-row gap-0 gap-lg-2 align-items-center">
                 <div class="flex-grow-1">
                     <span class="fa fa-xmark-circle" aria-hidden="true"></span>
-                    @plural('PANOPTICON_SITES_LBL_ADMINTOOLS_MANUAL_ERROR', $manualError)
+                    @plural('PANOPTICON_SITES_LBL_ADMINTOOLS_MANUAL_ERROR', $this->escape($manualError))
                 </div>
                 <div>
                     @if ($this->canRun)

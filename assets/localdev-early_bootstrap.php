@@ -23,9 +23,9 @@
 // Control constants. Can be overridden in user_code/bootstrap.php
 defined('LOCAL_DEVELOPMENT_LOAD_AWF') || define('LOCAL_DEVELOPMENT_LOAD_AWF', true);
 defined('LOCAL_DEVELOPMENT_LOAD_JSON_API') || define('LOCAL_DEVELOPMENT_LOAD_JSON_API', true);
-defined('LOCAL_DEVELOPMENT_LOAD_STATS_COLLECTOR') || define('LOCAL_DEVELOPMENT_LOAD_STATS_COLLECTOR', true);
 defined('LOCAL_DEVELOPMENT_UPDATES_URL') || define('LOCAL_DEVELOPMENT_UPDATES_URL', '');
-defined('LOCAL_DEVELOPMENT_STATS_URL') || define('LOCAL_DEVELOPMENT_STATS_URL', '');
+defined('LOCAL_DEVELOPMENT_UPDATES_KEYS_URL') || define('LOCAL_DEVELOPMENT_UPDATES_KEYS_URL', '');
+defined('LOCAL_DEVELOPMENT_UPDATES_ROOT_KEYS') || define('LOCAL_DEVELOPMENT_UPDATES_ROOT_KEYS', []);
 
 if (PHP_OS === 'WINNT')
 {
@@ -63,22 +63,6 @@ require_once __DIR__ . '/LocalDev/LocalLibraryLoader.php';
 			composerAutoloaderFile: $localDevelopmentProjectsBase . '/akeeba/json-backup-api/vendor/autoload.php',
 			namespace: 'Akeeba\BackupJsonApi',
 			constantName: 'LOCAL_DEVELOPMENT_LOAD_JSON_API',
-		);
-	}
-})();
-
-// Load the development version of the Stats Collector library
-(new class extends \Akeeba\Panopticon\LocalDev\LocalLibraryLoader {
-	public function __construct()
-	{
-		$localDevelopmentProjectsBase = defined('LOCAL_DEVELOPMENT_PROJECTS_BASE')
-			? LOCAL_DEVELOPMENT_PROJECTS_BASE
-			: ($_SERVER['HOME'] ?? $_SERVER['HOMEDRIVE'] . $_SERVER['HOMEPATH']) . '/Projects';
-
-		parent::__construct(
-			composerAutoloaderFile: $localDevelopmentProjectsBase . '/akeeba/stats_collector/vendor/autoload.php',
-			namespace: 'Akeeba\UsageStats\Collector',
-			constantName: 'LOCAL_DEVELOPMENT_LOAD_STATS_COLLECTOR',
 		);
 	}
 })();

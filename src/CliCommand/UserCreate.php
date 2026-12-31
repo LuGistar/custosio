@@ -12,8 +12,8 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\Application\UserAuthenticationPassword;
 use Akeeba\Panopticon\Application\UserPrivileges;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
+use Akeeba\Panopticon\CliCommand\Trait\PasswordStrengthTrait;
 use Akeeba\Panopticon\Factory;
-use Complexify\Complexify;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -29,6 +29,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[ConfigAssertion(true)]
 class UserCreate extends AbstractCommand
 {
+	use PasswordStrengthTrait;
+
 	protected function interact(InputInterface $input, OutputInterface $output)
 	{
 		$username = $input->getOption('username');
@@ -57,32 +59,7 @@ class UserCreate extends AbstractCommand
 		{
 			$pass1 = $this->ioStyle->askHidden(
 				'Please enter the password (12+ characters)',
-				function ($value) {
-					if (empty($value))
-					{
-						throw new RuntimeException('The password cannot be empty');
-					}
-
-					$result = $this->getComplexify()->evaluateSecurity($value);
-
-					if (!$result->valid)
-					{
-						if (in_array('banned', $result->errors))
-						{
-							throw new RuntimeException('The password is in a list of known bad passwords.');
-						}
-						elseif (in_array('tooshort', $result->errors))
-						{
-							throw new RuntimeException('The password is too short.');
-						}
-
-						throw new RuntimeException('The password is too easy to crack.');
-					}
-
-					$this->ioStyle->info(sprintf('Password quality: %0.0f%%', $result->complexity));
-
-					return $value;
-				}
+				fn(?string $value): string => $this->validatePromptedPassword($value)
 			);
 
 			// Just using the validator is enough to guarantee that the passwords match
@@ -142,6 +119,21 @@ class UserCreate extends AbstractCommand
 		$manager->registerPrivilegePlugin('panopticon', UserPrivileges::class);
 		$manager->registerAuthenticationPlugin('password', UserAuthenticationPassword::class);
 
+		// Used by the Docker entrypoint: a restart of an existing installation must not need the admin password.
+		if ($input->getOption('if-no-superuser') && $this->hasSuperUser())
+		{
+			$this->ioStyle->info('A Super User already exists. No user was created or modified.');
+
+			return Command::SUCCESS;
+		}
+
+		if (empty($username) || empty($email))
+		{
+			$this->ioStyle->error('The username and email address cannot be empty.');
+
+			return Command::FAILURE;
+		}
+
 		$user = $manager->getUserByUsername($username);
 
 		if (!empty($user) && !$overwrite)
@@ -163,6 +155,20 @@ class UserCreate extends AbstractCommand
 			$this->ioStyle->info(
 				sprintf('Creating new user %s.', $username)
 			);
+		}
+
+		$passwordError = $this->getPasswordStrengthError((string) $password);
+
+		if ($passwordError !== null)
+		{
+			$this->ioStyle->error(
+				[
+					sprintf('Could not set the password of user %s.', $username),
+					$passwordError,
+				]
+			);
+
+			return Command::FAILURE;
 		}
 
 		$user = $user ?: $manager->getUser(0);
@@ -223,14 +229,22 @@ class UserCreate extends AbstractCommand
 			->addOption('password', null, InputOption::VALUE_REQUIRED, 'Password')
 			->addOption('email', null, InputOption::VALUE_REQUIRED, 'Email address')
 			->addOption('name', null, InputOption::VALUE_OPTIONAL, 'Full name')
-			->addOption('overwrite', null, InputOption::VALUE_NEGATABLE, 'Overwrite an existing user?', false);
+			->addOption('overwrite', null, InputOption::VALUE_NEGATABLE, 'Overwrite an existing user?', false)
+			->addOption('if-no-superuser', null, InputOption::VALUE_NONE, 'Do nothing if a Super User already exists');
 	}
 
-	private function getComplexify(): Complexify
+	/**
+	 * Database errors are deliberately not caught: they must not be mistaken for "there is no Super User".
+	 */
+	private function hasSuperUser(): bool
 	{
-		return new Complexify([
-			'minimumChars' => 12,
-			'encoding'     => 'UTF-8',
-		]);
+		$container = Factory::getContainer();
+		$db        = $container->db;
+		$query     = $db->getQuery(true);
+		$query->select('COUNT(*)')
+			->from($db->quoteName('#__users'))
+			->where($container->accessPolicy->superuserCondition());
+
+		return (int) $db->setQuery($query)->loadResult() > 0;
 	}
 }

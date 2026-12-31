@@ -81,7 +81,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
                 ?>
                 <div class="d-flex flex-row flex-wrap gap-2 align-items-center">
                     <span class="badge {{{ $roleClass }}}">
-                        @lang('PANOPTICON_GROUPS_ROLE_' . strtoupper($groupRole->value))
+                        {{{ $this->getLanguage()->text('PANOPTICON_GROUPS_ROLE_' . strtoupper($groupRole->value)) }}}
                     </span>
                     @if (!empty($group->all_sites))
                     <span class="badge text-bg-primary">@lang('PANOPTICON_GROUPS_LBL_ALL_SITES')</span>

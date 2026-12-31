@@ -9,18 +9,16 @@ namespace Akeeba\Panopticon\CliCommand;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteRefreshFailed;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\Factory;
-use Akeeba\Panopticon\Library\Enumerations\CMSType;
-use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Site;
+use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Model\Sites;
-use Akeeba\Panopticon\Task\RefreshSiteInfo;
 use Awf\Input\Filter;
 use Awf\Registry\Registry;
 use Awf\Uri\Uri;
 use RuntimeException;
-use stdClass;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -39,6 +37,13 @@ class SiteAdd extends AbstractCommand
 	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
 		$filter = new Filter();
+
+		if (!Site::isAcceptableUrl((string) $input->getArgument('url')))
+		{
+			$this->ioStyle->error($this->getLanguage()->text('PANOPTICON_SITES_ERR_URL_INVALID'));
+
+			return Command::FAILURE;
+		}
 
 		// Get the parameters from the URL
 		$url          = (new Uri($input->getArgument('url')))->toString(
@@ -77,12 +82,11 @@ class SiteAdd extends AbstractCommand
 
 		if (!in_array($updateWhen, ['immediately', 'time']))
 		{
-			$updateAction = 'immediately';
-
-
-			$ccEmail = is_array($ccEmail) ? $ccEmail : (empty($ccEmail) ? [] : [$ccEmail]);
-			$ccEmail = array_filter($ccEmail);
+			$updateWhen = 'immediately';
 		}
+
+		$ccEmail = is_array($ccEmail) ? $ccEmail : (empty($ccEmail) ? [] : [$ccEmail]);
+		$ccEmail = array_filter($ccEmail);
 
 		// Basic validation rules
 		if (empty($token))
@@ -93,6 +97,9 @@ class SiteAdd extends AbstractCommand
 		// Check if the URL already exists
 		$this->ensureUniqueSiteUrl($url);
 
+		// Before the connection test: there is no point contacting the site if we cannot store it.
+		$ownerId = $this->getOwnerId($input->getOption('owner'));
+
 		/** @var Sites $model */
 		$model = Factory::getContainer()->mvcFactory->makeTempModel('Sites');
 
@@ -101,7 +108,7 @@ class SiteAdd extends AbstractCommand
 		$config->set('cmsType', $type->value);
 
 		// Create an array of values to apply to the model
-		if ($adminUser | $adminPass)
+		if (!empty($adminUser) || !empty($adminPass))
 		{
 			$config->set('config.diaxeiristis_onoma', $adminUser);
 			$config->set('config.diaxeiristis_sunthimatiko', $adminPass);
@@ -121,7 +128,7 @@ class SiteAdd extends AbstractCommand
 			'name'       => $name,
 			'enabled'    => $enabled,
 			'config'     => $config->toString('JSON'),
-			'created_by' => 1,
+			'created_by' => $ownerId,
 			'created_on' => (Factory::getContainer()->dateFactory())->toSql(),
 		];
 
@@ -153,16 +160,46 @@ class SiteAdd extends AbstractCommand
 		// Update core information, update extensions information as necessary
 		$config = $model->getConfig();
 
-		if (empty($config->get('core.php')))
+		$refreshFailure = null;
+
+		if ($enabled && empty($config->get('core.php')))
 		{
 			$this->ioStyle->info('Updating site and PHP information…');
-			$this->doRefreshSiteInformation($model);
+
+			try
+			{
+				$model->doRefreshSiteInformation();
+			}
+			catch (SiteRefreshFailed $e)
+			{
+				$refreshFailure = $e;
+			}
 		}
 
-		if (empty($config->get('extensions.list')))
+		if ($enabled && empty($config->get('extensions.list')))
 		{
 			$this->ioStyle->info('Updating installed extensions list…');
-			$this->doRefreshExtensionsInformation($model);
+
+			try
+			{
+				$model->doRefreshExtensionsInformation();
+			}
+			catch (SiteRefreshFailed $e)
+			{
+				$refreshFailure = $e;
+			}
+		}
+
+		if ($refreshFailure !== null)
+		{
+			$this->ioStyle->warning(
+				'The site is saved, but not all of its information could be retrieved. Run the Connection Doctor, or try site:info:refresh and site:extensions:refresh later.'
+			);
+
+			if ($refreshFailure->getCode() !== 0)
+			{
+				$this->ioStyle->warning($refreshFailure->getMessage());
+			}
 		}
 
 		$this->ioStyle->success(
@@ -179,8 +216,12 @@ class SiteAdd extends AbstractCommand
 	{
 		$this
 			->addArgument('url', InputArgument::REQUIRED, 'The URL of the site to add')
-			->addOption('name', null, InputOption::VALUE_REQUIRED, 'How the site will be displayed as in Panopticon')
+			->addOption('name', null, InputOption::VALUE_REQUIRED, 'How the site will be displayed as in Custosio')
 			->addOption('token', 't', InputOption::VALUE_REQUIRED, 'API token')
+			->addOption(
+				'owner', null, InputOption::VALUE_REQUIRED,
+				'Numeric ID of the user who owns the site (default: the oldest active Super User)'
+			)
 			->addOption('type', 'y', InputOption::VALUE_OPTIONAL, 'Type of site to add [joomla, wordpress]', 'joomla')
 			->addOption(
 				'enabled', 'e', InputOption::VALUE_NEGATABLE, 'Should the site be enabled after creation?', true
@@ -215,43 +256,6 @@ class SiteAdd extends AbstractCommand
 			);
 	}
 
-	private function doRefreshExtensionsInformation(Site $site)
-	{
-		/** @var RefreshSiteInfo $callback */
-		$callback = Factory::getContainer()->taskRegistry->get('refreshinstalledextensions');
-		$dummy    = new stdClass();
-		$registry = new Registry();
-
-		$registry->set('limitStart', 0);
-		$registry->set('limit', 1);
-		$registry->set('force', true);
-		$registry->set('forceUpdates', true);
-		$registry->set('filter.ids', [$site->getId()]);
-
-		do
-		{
-			$return = $callback($dummy, $registry);
-		} while ($return === Status::WILL_RESUME->value);
-	}
-
-	private function doRefreshSiteInformation(Site $site)
-	{
-		/** @var RefreshSiteInfo $callback */
-		$callback = Factory::getContainer()->taskRegistry->get('refreshsiteinfo');
-		$dummy    = new stdClass();
-		$registry = new Registry();
-
-		$registry->set('limitStart', 0);
-		$registry->set('limit', 1);
-		$registry->set('force', true);
-		$registry->set('filter.ids', [$site->id]);
-
-		do
-		{
-			$return = $callback($dummy, $registry);
-		} while ($return === Status::WILL_RESUME->value);
-	}
-
 	private function validateTime(string $updateTime): array
 	{
 		$updateTime = preg_replace('/[^0-9:]/', '', $updateTime);
@@ -277,6 +281,51 @@ class SiteAdd extends AbstractCommand
 		}
 
 		return [$hour, $minute];
+	}
+
+	/**
+	 * The user a new site belongs to.
+	 *
+	 * @param   string|null  $requested  The value of the --owner option
+	 *
+	 * @return  int
+	 * @throws  RuntimeException  If the user does not exist, is blocked, or there is no active Super User
+	 */
+	private function getOwnerId(?string $requested): int
+	{
+		$container = Factory::getContainer();
+
+		if ($requested !== null)
+		{
+			if (!ctype_digit($requested) || !$this->isActiveUser((int) $requested))
+			{
+				throw new RuntimeException(sprintf('There is no active user with ID ‘%s’.', $requested));
+			}
+
+			return (int) $requested;
+		}
+
+		foreach ($container->accessPolicy->superuserIds() as $id)
+		{
+			if ($this->isActiveUser($id))
+			{
+				return $id;
+			}
+		}
+
+		throw new RuntimeException('There is no active Super User. Use the --owner option.');
+	}
+
+	private function isActiveUser(int $id): bool
+	{
+		if ($id <= 0)
+		{
+			return false;
+		}
+
+		$user = Factory::getContainer()->userManager->getUser($id);
+
+		return (int) $user?->getId() === $id && !$user->getParameters()->get('block', false);
 	}
 
 	private function ensureUniqueSiteUrl(string $url)

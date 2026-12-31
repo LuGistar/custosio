@@ -82,7 +82,7 @@ $this->container->application->getDocument()->addScriptDeclaration($js);
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_BTN_COPY_TO_CLIPBOARD') ?>
 			</button>
 
-			<a href="<?= $nextUrl ?>"
+			<a href="<?= $this->escape($nextUrl) ?>"
 			   class="btn btn-outline-primary" role="button">
 				<span class="fa fa-chevron-right" aria-hidden="true"></span>
 				<?= $this->getLanguage()->text('PANOPTICON_BTN_NEXT') ?>

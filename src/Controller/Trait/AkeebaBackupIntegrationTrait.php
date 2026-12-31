@@ -401,6 +401,14 @@ trait AkeebaBackupIntegrationTrait
 	{
 		$returnUri = ReturnUrl::fromBase64((string) $this->input->get->getBase64('return', ''), '');
 
+		// The message of a failed action may repeat what the site said
+		$model = $this->getModel();
+
+		if ($message !== null && $model instanceof Site && $model->getId())
+		{
+			$message = $model->redactSecrets($message);
+		}
+
 		$this->setRedirect($returnUri ?: $defaultReturnURL, $message, $type);
 	}
 }

@@ -152,10 +152,9 @@ class Mfa extends DataModel
 
 		// Save flags used onAfterDelete
 		$this->deleteFlags[$record->id] = [
-			'default'    => $record->default,
-			'numRecords' => $this->getNumRecords($record->user_id),
-			'user_id'    => $record->user_id,
-			'method'     => $record->method,
+			'default' => $record->default,
+			'user_id' => $record->user_id,
+			'method'  => $record->method,
 		];
 
 		return true;
@@ -173,12 +172,14 @@ class Mfa extends DataModel
 			return true;
 		}
 
-		if (($this->deleteFlags[$pk]['numRecords'] <= 2) && ($this->deleteFlags[$pk]['method'] != 'backupcodes'))
+		if (($this->deleteFlags[$pk]['method'] != 'backupcodes')
+		    && $this->getNumFactors($this->deleteFlags[$pk]['user_id']) === 0)
 		{
 			/**
-			 * This was the second to last MFA record in the database (the last one is the `backupcodes`). Therefore, we
-			 * need to delete the remaining entry and go away. We don't trigger this if the Method we are deleting was
-			 * the `backupcodes` because we might just be regenerating the backup codes.
+			 * This was the last second factor: what remains (the `backupcodes`, and copies of passkeys which older
+			 * versions stored as `webauthn`) is of no use on its own. Therefore, we need to delete the remaining entries
+			 * and go away. We don't trigger this if the Method we are deleting was the `backupcodes` because we might
+			 * just be regenerating the backup codes.
 			 */
 			$db    = $this->getDbo();
 			$query = $db->getQuery(true)
@@ -199,7 +200,9 @@ class Mfa extends DataModel
 			$query = $db->getQuery(true)
 				->select($db->quoteName('id'))
 				->from($db->quoteName('#__mfa'))
-				->where($db->quoteName('user_id') . ' = ' . $db->quote($this->deleteFlags[$pk]['user_id']));
+				->where($db->quoteName('user_id') . ' = ' . $db->quote($this->deleteFlags[$pk]['user_id']))
+				->where($db->quoteName('method') . ' NOT IN (' . $db->quote('backupcodes') . ', ' . $db->quote('webauthn') . ')')
+				->order($db->quoteName('id'));
 
 			$ids = $db->setQuery($query)->loadColumn();
 
@@ -245,7 +248,7 @@ class Mfa extends DataModel
 	}
 
 	/**
-	 * Get the number of MFA records for a user ID
+	 * Get the number of second factors of a user, not counting what is no factor on its own
 	 *
 	 * @param   int  $userId  The user ID to check
 	 *
@@ -253,13 +256,14 @@ class Mfa extends DataModel
 	 *
 	 * @since   4.2.0
 	 */
-	private function getNumRecords(int $userId): int
+	private function getNumFactors(int $userId): int
 	{
 		$db    = $this->getDbo();
 		$query = $db->getQuery(true)
 			->select('COUNT(*)')
 			->from($db->quoteName('#__mfa'))
-			->where($db->quoteName('user_id') . ' = ' . $db->quote($userId));
+			->where($db->quoteName('user_id') . ' = ' . $db->quote($userId))
+			->where($db->quoteName('method') . ' NOT IN (' . $db->quote('backupcodes') . ', ' . $db->quote('webauthn') . ')');
 
 		return (int) ($db->setQuery($query)->loadResult() ?: 0);
 	}

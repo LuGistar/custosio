@@ -257,7 +257,7 @@ defined('AKEEBA') || die;
     $this->errorContext = $item->context->get('context');
     ?>
     <div>
-        {{ $status ? '✅' : '❌' }} {{ $item->siteActionAsString() }}
+        {{ $status ? '✅' : '❌' }} {{{ $item->siteActionAsString() }}}
     </div>
     @if(!boolval($status))
         <div style="border-top: thin dotted mediumvioletred; color: orangered">
@@ -281,7 +281,7 @@ defined('AKEEBA') || die;
 
     @if($status && $modifiedCount > 0)
         <div style="color: orange">
-            @sprintf('PANOPTICON_REPORTS_LBL_CORECHECKSUMS_MODIFIED_COUNT', $modifiedCount)
+            @sprintf('PANOPTICON_REPORTS_LBL_CORECHECKSUMS_MODIFIED_COUNT', $this->escape($modifiedCount))
         </div>
     @elseif(!boolval($status) && !empty($this->errorContext))
         <div style="border-top: thin dotted mediumvioletred; color: orangered">

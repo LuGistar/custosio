@@ -1,4 +1,4 @@
-### Akeeba Panopticon API — Sysconfig
+### Custosio API — Sysconfig
 ###
 ### Super-user only. Sensitive keys (dbpass, secret, smtppass, …) are omitted from
 ### list responses and are unreadable/unwritable through the API.

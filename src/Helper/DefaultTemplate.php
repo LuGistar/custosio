@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Helper;
 
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Enumerations\DarkModeEnum;
+use Akeeba\Panopticon\Library\Html\Purifier;
 use Akeeba\Panopticon\Library\Toolbar\DropdownButton;
 use Awf\Document\Menu\Item;
 use Awf\Document\Toolbar\Button;
@@ -362,7 +363,8 @@ abstract class DefaultTemplate
 
 			foreach ($messages as $message)
 			{
-				$html .= sprintf('<div class="my-1">%s</div>', $message);
+				// Messages may quote exception texts, i.e. what a managed site or the request sent: no active content.
+				$html .= sprintf('<div class="my-1">%s</div>', Purifier::purify((string) $message));
 			}
 
 			$html .= sprintf(

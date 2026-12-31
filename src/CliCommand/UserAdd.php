@@ -12,9 +12,9 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\Application\UserAuthenticationPassword;
 use Akeeba\Panopticon\Application\UserPrivileges;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
+use Akeeba\Panopticon\CliCommand\Trait\PasswordStrengthTrait;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Permissions\RemovedPrivileges;
-use Complexify\Complexify;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -30,6 +30,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[ConfigAssertion(true)]
 class UserAdd extends AbstractCommand
 {
+	use PasswordStrengthTrait;
+
 	private const ALLOWED_PERMISSIONS = ['panopticon.super', 'panopticon.selfserve'];
 
 	protected function interact(InputInterface $input, OutputInterface $output)
@@ -60,32 +62,7 @@ class UserAdd extends AbstractCommand
 		{
 			$pass1 = $this->ioStyle->askHidden(
 				'Please enter the password (12+ characters)',
-				function ($value) {
-					if (empty($value))
-					{
-						throw new RuntimeException('The password cannot be empty');
-					}
-
-					$result = $this->getComplexify()->evaluateSecurity($value);
-
-					if (!$result->valid)
-					{
-						if (in_array('banned', $result->errors))
-						{
-							throw new RuntimeException('The password is in a list of known bad passwords.');
-						}
-						elseif (in_array('tooshort', $result->errors))
-						{
-							throw new RuntimeException('The password is too short.');
-						}
-
-						throw new RuntimeException('The password is too easy to crack.');
-					}
-
-					$this->ioStyle->info(sprintf('Password quality: %0.0f%%', $result->complexity));
-
-					return $value;
-				}
+				fn(?string $value): string => $this->validatePromptedPassword($value)
 			);
 
 			// Just using the validator is enough to guarantee that the passwords match
@@ -165,6 +142,20 @@ class UserAdd extends AbstractCommand
 			$this->ioStyle->info(
 				sprintf('Creating new user %s.', $username)
 			);
+		}
+
+		$passwordError = $this->getPasswordStrengthError((string) $password);
+
+		if ($passwordError !== null)
+		{
+			$this->ioStyle->error(
+				[
+					sprintf('Could not set the password of user %s.', $username),
+					$passwordError,
+				]
+			);
+
+			return Command::FAILURE;
 		}
 
 		$user = $user ?: $manager->getUser(0);
@@ -261,13 +252,5 @@ class UserAdd extends AbstractCommand
 			->addOption('overwrite', null, InputOption::VALUE_NEGATABLE, 'Overwrite an existing user?', false)
 			->addOption('permission', null, InputOption::VALUE_IS_ARRAY | InputOption::VALUE_REQUIRED, 'Which permission(s) to add to the user account: panopticon.super, panopticon.selfserve')
 		;
-	}
-
-	private function getComplexify(): Complexify
-	{
-		return new Complexify([
-			'minimumChars' => 12,
-			'encoding'     => 'UTF-8',
-		]);
 	}
 }

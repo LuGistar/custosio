@@ -12,12 +12,17 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
 use Akeeba\Panopticon\Controller\Trait\SafeReturnUrlTrait;
 use Akeeba\Panopticon\Exception\AccessDenied;
+use Akeeba\Panopticon\Exception\RegistrationRejected;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Captcha\CaptchaFactory;
 use Akeeba\Panopticon\Library\Passkey\Authentication;
+use Akeeba\Panopticon\Library\Password\PasswordRejected;
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
+use Akeeba\Panopticon\Library\User\AccountLock;
+use Akeeba\Panopticon\Library\User\SessionGuard;
 use Akeeba\Panopticon\View\Users\Html;
 use Awf\Mvc\DataController;
+use Awf\User\User;
 use Awf\Utils\ArrayHelper;
 use RuntimeException;
 
@@ -43,6 +48,26 @@ class Users extends DataController
 		return parent::execute($task);
 	}
 
+	private function checkGuestForm(string $task): bool
+	{
+		try
+		{
+			$this->csrfProtection();
+
+			return true;
+		}
+		catch (\Exception)
+		{
+			$this->setRedirect(
+				$this->container->router->route('index.php?view=users&task=' . $task),
+				$this->getLanguage()->text('PANOPTICON_APP_ERR_FORM_EXPIRED'),
+				'error'
+			);
+
+			return false;
+		}
+	}
+
 	/**
 	 * Password reset request
 	 *
@@ -60,6 +85,11 @@ class Users extends DataController
 			$this->getView()->setLayout('pwreset');
 			$this->display();
 
+			return;
+		}
+
+		if (!$this->checkGuestForm('pwreset'))
+		{
 			return;
 		}
 
@@ -93,8 +123,17 @@ class Users extends DataController
 				)
 			);
 
-			$message = $e->getMessage();
-			$type    = 'error';
+			// Only the global "disabled" answer may differ; anything else would tell accounts apart.
+			if (!Factory::getContainer()->appConfig->get('pwreset', true))
+			{
+				$message = $e->getMessage();
+				$type    = 'error';
+			}
+			else
+			{
+				$message = Factory::getContainer()->language->text('PANOPTICON_USERS_LBL_PWRESET_SENT');
+				$type    = 'info';
+			}
 		}
 
 		$this->setRedirect(
@@ -122,30 +161,20 @@ class Users extends DataController
 		$password = $this->input->get('password', '', 'raw');
 
 		// We need a user ID
-		if ($id == 0)
+		if ($id <= 0)
 		{
 			$this->setRedirect($router->route('index.php'));
 
 			return;
 		}
 
-		// We need a valid user which can be password-reset and is in the process of having their password reset.
-		$user = $container->userManager->getUser($id);
-
-		if (!$user || !$this->getModel()->canResetPassword($user) || empty($user->getParameters()->get('pwreset.secret', null)))
-		{
-			$this->setRedirect($router->route('index.php'));
-
-			return;
-		}
-
-		// If no token or password was provided, ask the user for the token.
+		// If no token or password was provided, ask the user for them. No account lookup: same page for every ID.
 		if (empty($token) || empty($password))
 		{
 			/** @var Html $view */
-			$view        = $this->getView();
-			$view->user  = $user;
-			$view->token = $token;
+			$view         = $this->getView();
+			$view->userId = $id;
+			$view->token  = $token;
 
 			$view->setLayout('confirmreset');
 			$this->display();
@@ -153,10 +182,22 @@ class Users extends DataController
 			return;
 		}
 
+		// Opening the mailed link needs no anti-CSRF token; setting the password does.
+		if (!$this->checkGuestForm('confirmreset&id=' . $id))
+		{
+			return;
+		}
+
 		$logger = Factory::getContainer()->loggerFactory->get('login');
+		$user   = $container->userManager->getUser($id);
 
 		try
 		{
+			if (!$user)
+			{
+				throw new RuntimeException('No such user.');
+			}
+
 			$logger->debug(
 				sprintf(
 					'Evaluating password reset for username \'%s\'.',
@@ -174,21 +215,34 @@ class Users extends DataController
 
 			$message = $lang->text('PANOPTICON_USERS_LBL_PWRESET_RESET');
 			$type    = 'success';
+
+			// Tokens are used by automations, so they are kept; the owner should know.
+			if ($this->getModel()->hasEnabledApiTokens((int) $user->getId()))
+			{
+				$message .= ' ' . $lang->text('PANOPTICON_USERS_LBL_TOKENS_STILL_VALID');
+			}
+		}
+		catch (PasswordRejected $e)
+		{
+			// Only thrown after the token was accepted. The reset stays pending: back to the form.
+			$this->setRedirect(
+				$router->route(
+					sprintf('index.php?view=users&task=confirmreset&id=%d&token=%s', $id, urlencode($token))
+				),
+				$e->getMessage(), 'error'
+			);
+
+			return;
 		}
 		catch (\Throwable $e)
 		{
 			$logger->error(
 				sprintf(
-					'Failed password reset for username \'%s\'. Reason: %s',
-					$user->getUsername(),
+					'Failed password reset for user #%d. Reason: %s',
+					$id,
 					$e->getMessage()
 				)
 			);
-
-			// Advance the failed password reset counter
-			$count = ($user->getParameters()->get('pwreset.count', null) ?: 0) + 1;
-			$user->getParameters()->get('pwreset.count', $count);
-			Factory::getContainer()->userManager->saveUser($user);
 
 			// Redirect with error
 			$message = $lang->text('PANOPTICON_USERS_LBL_PWRESET_NOT_RESET');
@@ -241,6 +295,11 @@ class Users extends DataController
 			return;
 		}
 
+		if (!$this->checkGuestForm('register'))
+		{
+			return;
+		}
+
 		$logger = Factory::getContainer()->loggerFactory->get('login');
 
 		try
@@ -251,13 +310,13 @@ class Users extends DataController
 
 			if ($captcha !== null && !$captcha->validateResponse())
 			{
-				throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_CAPTCHA_FAILED'));
+				throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_CAPTCHA_FAILED'));
 			}
 
 			// Validate passwords match
 			if ($password !== $password2)
 			{
-				throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_PASSWORD_MISMATCH'));
+				throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_PASSWORD_MISMATCH'));
 			}
 
 			/** @var \Akeeba\Panopticon\Model\Users $model */
@@ -285,18 +344,18 @@ class Users extends DataController
 		}
 		catch (\Throwable $e)
 		{
-			$logger->warning(
-				sprintf(
-					'Failed registration attempt: username \'%s\', email \'%s\'. Reason: %s',
-					$username,
-					$email,
-					$e->getMessage()
-				)
-			);
+			// Domain filtering and the leaked-password check still use plain RuntimeException.
+			$validation = $e instanceof RegistrationRejected || $e instanceof PasswordRejected
+				|| in_array($e->getMessage(), [
+					$lang->text('PANOPTICON_USERS_ERR_EMAIL_DOMAIN_NOT_ALLOWED'),
+					$lang->text('PANOPTICON_SYSERROR_LEAKED_PASSWORD'),
+				], true);
+
+			$logger->warning($validation ? 'Registration rejected.' : 'Registration unavailable.');
 
 			$this->setRedirect(
 				$router->route('index.php?view=users&task=register'),
-				$e->getMessage(),
+				$validation ? $e->getMessage() : $lang->text('PANOPTICON_USERS_ERR_REGISTRATION_UNAVAILABLE'),
 				'error'
 			);
 		}
@@ -350,7 +409,8 @@ class Users extends DataController
 
 		// Verify the user has a pending self-registration
 		if ($user->getParameters()->get('registration.type') !== 'self' ||
-			empty($user->getParameters()->get('registration.secret', '')))
+			empty($user->getParameters()->get('registration.secret', '')) ||
+			!$user->getParameters()->get('block', false))
 		{
 			$this->setRedirect($router->route('index.php'));
 
@@ -418,9 +478,12 @@ class Users extends DataController
 		// Try to validate the token
 		if (!$model->validateActivationToken($user, $username, $password, $token))
 		{
-			// Increment tries
-			$user->getParameters()->set('registration.activation_tries', $currentTries + 1);
-			$container->userManager->saveUser($user);
+			// Count only attempts made with the mailed token, so a stranger cannot use up (and delete) the account.
+			if ($model->isActivationToken($user, (string) $token))
+			{
+				$user->getParameters()->set('registration.activation_tries', $currentTries + 1);
+				$container->userManager->saveUser($user);
+			}
 
 			$logger->warning(sprintf('Failed activation attempt for user \'%s\'', $user->getUsername()));
 
@@ -433,8 +496,12 @@ class Users extends DataController
 			return;
 		}
 
-		// Activation successful
-		$model->activateRegistration($user);
+		if (!$model->activateRegistration($user))
+		{
+			$this->setRedirect($router->route('index.php'), $lang->text('PANOPTICON_USERS_LBL_ACTIVATE_FAILED'), 'error');
+
+			return;
+		}
 
 		$logger->info(sprintf('User \'%s\' successfully activated their account', $user->getUsername()));
 
@@ -442,6 +509,67 @@ class Users extends DataController
 			$router->route('index.php'),
 			$lang->text('PANOPTICON_USERS_LBL_ACTIVATE_SUCCESS'),
 			'success'
+		);
+	}
+
+	/**
+	 * Block the selected accounts. Super Users only, see ACLTrait.
+	 */
+	public function block(): void
+	{
+		$this->setBlockedState(true);
+	}
+
+	/**
+	 * Unblock the selected accounts; this also approves pending registrations. Super Users only, see ACLTrait.
+	 */
+	public function unblock(): void
+	{
+		$this->setBlockedState(false);
+	}
+
+	private function setBlockedState(bool $blocked): void
+	{
+		$this->csrfProtection();
+
+		/** @var \Akeeba\Panopticon\Model\Users $model */
+		$model  = $this->getModel();
+		$lang   = $this->getContainer()->language;
+		$logger = $this->getContainer()->loggerFactory->get('login');
+		$ids    = $this->input->get('cid', [], 'array');
+		$ids    = array_filter(ArrayHelper::toInteger(is_array($ids) ? $ids : [$ids]));
+		$count  = 0;
+		$errors = [];
+
+		foreach ($ids ?: [$this->input->getInt('id', 0)] as $id)
+		{
+			try
+			{
+				if ($model->setBlocked((int) $id, $blocked))
+				{
+					$count++;
+					$logger->info(
+						sprintf(
+							'User #%d was %s by user #%d', $id, $blocked ? 'blocked' : 'unblocked',
+							(int) $this->container->userManager->getUser()->getId()
+						)
+					);
+				}
+			}
+			catch (RuntimeException $e)
+			{
+				$errors[] = $e->getMessage();
+			}
+		}
+
+		$this->setRedirect(
+			$this->getContainer()->router->route('index.php?view=users'),
+			$errors
+				? implode(' ', array_unique($errors))
+				: $lang->sprintf(
+					$blocked ? 'PANOPTICON_USERS_LBL_N_BLOCKED' : 'PANOPTICON_USERS_LBL_N_UNBLOCKED', $count
+				),
+			$errors ? 'error' : 'success'
 		);
 	}
 
@@ -525,21 +653,8 @@ class Users extends DataController
 
 	protected function applySave()
 	{
-		// The privilege check in onBeforeSave/onBeforeApply looks at the account in `cid`, if any, else at `id`.
 		$this->assertSavingTheCheckedAccount();
-
 		$id = $this->input->getInt('id', 0);
-
-		$this->layout ??= 'form';
-
-		// Get the user objects. Myself doing the saving, and the user being saved
-		$myself        = $this->container->userManager->getUser();
-		$savedUser     = $this->container->userManager->getUser($id);
-		$isNewUser     = empty($id) || ($savedUser->getId() != $id);
-		$editingMyself = $savedUser->getId() == $myself->getId();
-
-		// Track blocked state for registration approval flow
-		$wasBlocked = !$isNewUser && $savedUser->getParameters()->get('block', false);
 
 		// Get the applicable data
 		$data = [
@@ -547,11 +662,92 @@ class Users extends DataController
 			'username'    => trim((string) $this->input->post->getUsername('username', '')),
 			'name'        => trim((string) $this->input->post->getString('name', '')),
 			'email'       => trim((string) $this->input->post->get('email', '', 'raw')),
-			'password'    => $this->input->post->get('password', '', 'raw'),
-			'password2'   => $this->input->post->get('password2', '', 'raw'),
 			'groups'      => array_filter(ArrayHelper::toInteger($this->input->post->get('groups', [], 'raw'))),
 			'permissions' => $this->getPostedPermissions(),
 		];
+
+		// Network I/O and password hashing must not block other account changes.
+		$password  = $this->input->post->get('password', '', 'raw');
+		$password2 = $this->input->post->get('password2', '', 'raw');
+		$hash      = null;
+
+		try
+		{
+			if (!$id && (empty($password) || empty($password2)))
+			{
+				throw new RuntimeException($this->getLanguage()->text('PANOPTICON_USERS_ERR_NEEDS_PASSWORD'));
+			}
+
+			if (!is_string($password) || $password !== $password2)
+			{
+				throw new RuntimeException($this->getLanguage()->text('PANOPTICON_USERS_ERR_PASSWORD_MISMATCH'));
+			}
+
+			if ($password !== '')
+			{
+				$this->getModel()->assertStrongPassword($password);
+				$hash = $this->container->userManager->getUser()->preparePassword($password);
+			}
+		}
+		catch (RuntimeException $e)
+		{
+			return $this->saveError($e->getMessage(), $data);
+		}
+
+		// Read, check and write without another account change in between.
+		try
+		{
+			return (new AccountLock($this->container))->run(fn() => $this->applySaveLocked($data, $hash));
+		}
+		catch (RuntimeException $e)
+		{
+			if ($e->getCode() !== 503)
+			{
+				throw $e;
+			}
+
+			// Back to the form: the list of users is for Super Users only.
+			$this->setRedirect(
+				$this->container->router->route(
+					'index.php?view=' . $this->view . ($id ? '&task=edit&id=' . $id : '&task=add')
+				),
+				$e->getMessage(),
+				'error'
+			);
+
+			return false;
+		}
+	}
+
+	private function applySaveLocked(array $data, ?string $hash): bool
+	{
+		// The privilege check in onBeforeSave/onBeforeApply looks at the account in `cid`, if any, else at `id`.
+		$this->assertSavingTheCheckedAccount();
+
+		$id = $this->input->getInt('id', 0);
+
+		$this->layout ??= 'form';
+
+		// Get the user objects. Myself doing the saving, and the user being saved; both as stored now.
+		$myself        = $this->getModel()->getActingUser() ?? $this->container->userManager->getUser();
+		$this->assertSavingTheCheckedAccount($myself);
+		if (!(new SessionGuard($this->container))->enforce())
+		{
+			throw new AccessDenied();
+		}
+
+		$savedUser = $this->container->userManager->getUser($id);
+
+		if ($id && (!$savedUser || (int) $savedUser->getId() !== $id))
+		{
+			throw new AccessDenied();
+		}
+
+		$isNewUser     = empty($id) || ($savedUser->getId() != $id);
+		$editingMyself = $savedUser->getId() == $myself->getId();
+
+		// Track blocked state for registration approval flow
+		$wasBlocked = !$isNewUser && $savedUser->getParameters()->get('block', false);
 
 		$params = [
 			'language'                  => $this->input->post->getCmd('language', ''),
@@ -618,28 +814,14 @@ class Users extends DataController
 				$savedUser->setUsername($username);
 			}
 
-			// Change or set the password, if necessary
-			$password  = $data['password'];
-			$password2 = $data['password2'];
-
-			if ($isNewUser || !empty($password) || !empty($password2))
+			if ($isNewUser && $hash === null)
 			{
-				$emptyPassword  = empty($password);
-				$emptyPassword2 = empty($password2);
-				$passwordsMatch = $password === $password2;
+				throw new RuntimeException($this->getLanguage()->text('PANOPTICON_USERS_ERR_NEEDS_PASSWORD'), 403);
+			}
 
-				if ($isNewUser && ($emptyPassword || $emptyPassword2))
-				{
-					throw new RuntimeException($this->getLanguage()->text('PANOPTICON_USERS_ERR_NEEDS_PASSWORD'), 403);
-				}
-				elseif (!$passwordsMatch)
-				{
-					throw new RuntimeException(
-						$this->getLanguage()->text('PANOPTICON_USERS_ERR_PASSWORD_MISMATCH'), 403
-					);
-				}
-
-				$savedUser->setPassword($password);
+			if ($hash !== null)
+			{
+				$savedUser->setPreparedPassword($hash);
 			}
 
 			// Set the Full Name
@@ -686,6 +868,15 @@ class Users extends DataController
 					);
 				}
 
+				// Someone has to be left who can administer the installation.
+				if (!$isNewUser && !in_array('panopticon.super', $permissions)
+				    && $this->getModel()->isLastSuperUserAccount($id))
+				{
+					throw new RuntimeException(
+						$this->getLanguage()->text('PANOPTICON_USERS_ERR_CANT_DEMOTE_LAST_SUPER'), 403
+					);
+				}
+
 				// Exactly the two flags the form offers are reset, then applied from the whitelisted input
 				foreach (self::EDITABLE_FLAGS as $k)
 				{
@@ -706,10 +897,32 @@ class Users extends DataController
 
 			// Remove the password reset information
 			$savedUser->getParameters()->set('pwreset.timestamp', 0);
-			$savedUser->getParameters()->set('pwreset.count', 0);
 			$savedUser->getParameters()->set('pwreset.secret', '');
 
 			$this->container->userManager->saveUser($savedUser);
+
+			// saveUser() does not set the ID of a new record; without it "Apply" would not return to the new account.
+			if ($isNewUser)
+			{
+				$savedUser = $this->container->userManager->getUserByUsername($savedUser->getUsername());
+				$this->input->set('id', $savedUser->getId());
+			}
+
+			if (!$isNewUser && $hash !== null)
+			{
+				// The other sessions of the account end with the old password; the one making the change goes on.
+				if ($editingMyself)
+				{
+					(new SessionGuard($this->container))->stamp($savedUser);
+				}
+
+				if ($this->getModel()->hasEnabledApiTokens((int) $savedUser->getId()))
+				{
+					$this->container->application->enqueueMessage(
+						$this->getLanguage()->text('PANOPTICON_USERS_LBL_TOKENS_STILL_VALID'), 'warning'
+					);
+				}
+			}
 
 			// Check if this was an admin approval of a registration
 			if ($wasBlocked)
@@ -718,8 +931,6 @@ class Users extends DataController
 				$this->getModel()->handleAdminApproval($savedUser, true, $isNowBlocked);
 			}
 
-			$status = true;
-
 			if (method_exists($this, 'onAfterApplySave'))
 			{
 				$this->onAfterApplySave($data);
@@ -727,37 +938,40 @@ class Users extends DataController
 		}
 		catch (RuntimeException $e)
 		{
-			$status = false;
-			$error  = $e->getMessage();
+			return $this->saveError($e->getMessage(), $data);
 		}
 
-		if (!$status)
+		return true;
+	}
+
+	private function saveError(string $error, array $data): bool
+	{
+		// Passwords are never part of the form data kept across the redirect.
+		$sessionKey = $this->container->application_name . '_' . $this->viewName;
+		$this->container->segment->setFlash($sessionKey, $data);
+
+		$id = $this->input->getInt('id', 0);
+
+		// Redirect on error
+		$customURL = ReturnUrl::fromBase64($this->input->getBase64('returnurl', ''), '');
+		$router    = $this->container->router;
+
+		if (!empty($customURL))
 		{
-			// Cache the item data in the session. We may need to reuse them if the save fails.
-			$sessionKey = $this->container->application_name . '_' . $this->viewName;
-			$this->container->segment->setFlash($sessionKey, $data);
-
-			// Redirect on error
-			$customURL = ReturnUrl::fromBase64($this->input->getBase64('returnurl', ''), '');
-			$router    = $this->container->router;
-
-			if (!empty($customURL))
-			{
-				$url = $customURL;
-			}
-			elseif ($id != 0)
-			{
-				$url = $router->route('index.php?view=' . $this->view . '&task=edit&id=' . $id);
-			}
-			else
-			{
-				$url = $router->route('index.php?view=' . $this->view . '&task=add');
-			}
-
-			$this->setRedirect($url, $error, 'error');
+			$url = $customURL;
+		}
+		elseif ($id != 0)
+		{
+			$url = $router->route('index.php?view=' . $this->view . '&task=edit&id=' . $id);
+		}
+		else
+		{
+			$url = $router->route('index.php?view=' . $this->view . '&task=add');
 		}
 
-		return $status;
+		$this->setRedirect($url, $error, 'error');
+
+		return false;
 	}
 
 	/**
@@ -790,9 +1004,9 @@ class Users extends DataController
 	 * @return  void
 	 * @throws  AccessDenied  When the request names more than one account
 	 */
-	private function assertSavingTheCheckedAccount(): void
+	private function assertSavingTheCheckedAccount(?User $mySelf = null): void
 	{
-		$mySelf = $this->container->userManager->getUser();
+		$mySelf ??= $this->container->userManager->getUser();
 		$cid    = $this->input->get('cid', [], 'array');
 		$cid    = array_map('intval', is_array($cid) ? $cid : [$cid]);
 		$id     = $this->input->getInt('id', 0);

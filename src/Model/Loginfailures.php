@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Application\BootstrapUtilities;
 use Awf\Date\Date;
 use Awf\Mvc\Model;
@@ -23,6 +24,9 @@ use Exception;
 class Loginfailures extends Model
 {
 	static ?bool $isAvailable = null;
+
+	/** @var array<string, true> Errors already logged by this process */
+	public static array $loggedErrors = [];
 
 	/**
 	 * Log a failed login attempt.
@@ -47,7 +51,7 @@ class Loginfailures extends Model
 		}
 
 		// Make sure we have a current IP
-		$ip = Ip::getUserIP();
+		$ip = $this->getClientIp();
 
 		if (empty($ip))
 		{
@@ -66,36 +70,41 @@ class Loginfailures extends Model
 		 * @see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
 		 */
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__login_failures');
+		$logged = $this->locked(
+			'#__login_failures',
+			function () use ($db, $ip): bool {
+				$query = $db->getQuery(true)
+					->insert('#__login_failures')
+					->columns(
+						[
+							$db->quoteName('ip'),
+							$db->quoteName('mark'),
+						]
+					)
+					->values(
+						'INET6_ATON(' . $db->quote($ip) . '),' .
+						'CURRENT_TIMESTAMP()'
+					);
 
-		$query = $db->getQuery(true)
-			->insert('#__login_failures')
-			->columns(
-				[
-					$db->quoteName('ip'),
-					$db->quoteName('mark'),
-				]
-			)
-			->values(
-				'INET6_ATON(' . $db->quote($ip) . '),' .
-				'CURRENT_TIMESTAMP()'
-			);
+				try
+				{
+					$db->setQuery($query)->execute();
+				}
+				catch (\Throwable $e)
+				{
+					$this->logDatabaseError('counting a failure', $e);
 
-		try
-		{
-			$db->setQuery($query)->execute();
-		}
-		catch (\Throwable)
+					return false;
+				}
+
+				return true;
+			},
+			false
+		);
+
+		if (!$logged)
 		{
 			return;
-		}
-		finally
-		{
-			// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-			$db->setQuery('COMMIT')->execute();
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
 		}
 
 		if (!$autoBlock)
@@ -135,7 +144,7 @@ class Loginfailures extends Model
 
 
 		// Make sure we have a current IP
-		$ip = Ip::getUserIP();
+		$ip = $this->getClientIp();
 
 		if (empty($ip))
 		{
@@ -146,34 +155,29 @@ class Loginfailures extends Model
 		$maxSeconds = max(1, $appConfig->get('login_failure_window', 60));
 
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__login_failures');
+		$this->locked(
+			'#__login_failures',
+			function () use ($db, $ip, $maxSeconds): void {
+				$query = $db->getQuery(true)
+					->delete('#__login_failures')
+					->where(
+						[
+							$db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')',
+							$db->quoteName('mark') . ' < DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL ' . intval($maxSeconds)
+							. ' SECOND)',
+						]
+					);
 
-		$query = $db->getQuery(true)
-			->delete('#__login_failures')
-			->where(
-				[
-					$db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')',
-					$db->quoteName('mark') . ' < DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL ' . intval($maxSeconds)
-					. ' SECOND)',
-				]
-			);
-
-		try
-		{
-			$db->setQuery($query)->execute();
-		}
-		catch (\Throwable)
-		{
-			return;
-		}
-		finally
-		{
-			// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-			$db->setQuery('COMMIT')->execute();
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
-		}
+				try
+				{
+					$db->setQuery($query)->execute();
+				}
+				catch (\Throwable)
+				{
+					return;
+				}
+			}
+		);
 
 	}
 
@@ -205,7 +209,7 @@ class Loginfailures extends Model
 		}
 
 		// Make sure we have a current IP
-		$ip = Ip::getUserIP();
+		$ip = $this->getClientIp();
 
 		if (empty($ip))
 		{
@@ -218,69 +222,86 @@ class Loginfailures extends Model
 
 		// Is the IP already blocked?
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__login_lockouts');
 
-		$query = $db->getQuery(true)
-			->select($db->quoteName('until'))
-			->from('#__login_lockouts')
-			->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
-
+		// Every request gets here, and nearly none has a lockout: do not take a write lock to find that out.
 		try
 		{
-			$until = $db->setQuery($query)->loadResult();
+			$query = $db->getQuery(true)
+				->select('COUNT(*)')
+				->from('#__login_lockouts')
+				->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
 
-			// There is no lockout. Return false.
-			if (empty($until))
+			if (!$db->setQuery($query)->loadResult())
 			{
 				return false;
 			}
-
-			// Is the lock still valid?
-			$dUntil = new Date($until, 'GMT', $this->container);
-			$dNow   = new Date('now', 'GMT', $this->container);
-
-			// The lock has expired. Remove it and return false.
-			if ($dUntil < $dNow)
-			{
-				$delQuery = $db->getQuery(true)
-					->delete($db->quoteName('#__login_lockouts'))
-					->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
-
-				$db->setQuery($delQuery)->execute();
-
-				return false;
-			}
-
-			// The lock is still valid. Check whether I should extend the lockout.
-			if ($extend)
-			{
-				$extendQuery = $db->getQuery(true)
-					->update($db->quoteName('#__login_lockouts'))
-					->set(
-						$db->quoteName('until') . ' = DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL ' . (int) $lockoutTime
-						. ' SECOND)'
-					)
-					->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
-
-				$db->setQuery($extendQuery)->execute();
-			}
-
-			return true;
 		}
-		catch (Exception)
+		catch (\Throwable $e)
 		{
-			$until = null;
+			$this->logDatabaseError('looking for a lockout', $e);
 
 			return false;
 		}
-		finally
-		{
-			// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-			$db->setQuery('COMMIT')->execute();
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
-		}
+
+		return $this->locked(
+			'#__login_lockouts',
+			function () use ($db, $ip, $lockoutTime, $extend): bool {
+				$query = $db->getQuery(true)
+					->select($db->quoteName('until'))
+					->from('#__login_lockouts')
+					->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
+
+				try
+				{
+					$until = $db->setQuery($query)->loadResult();
+
+					// There is no lockout. Return false.
+					if (empty($until))
+					{
+						return false;
+					}
+
+					// Is the lock still valid?
+					$dUntil = new Date($until, 'GMT', $this->container);
+					$dNow   = new Date('now', 'GMT', $this->container);
+
+					// The lock has expired. Remove it and return false.
+					if ($dUntil < $dNow)
+					{
+						$delQuery = $db->getQuery(true)
+							->delete($db->quoteName('#__login_lockouts'))
+							->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
+
+						$db->setQuery($delQuery)->execute();
+
+						return false;
+					}
+
+					// The lock is still valid. Check whether I should extend the lockout.
+					if ($extend)
+					{
+						$extendQuery = $db->getQuery(true)
+							->update($db->quoteName('#__login_lockouts'))
+							->set(
+								$db->quoteName('until') . ' = DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL ' . (int) $lockoutTime
+								. ' SECOND)'
+							)
+							->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
+
+						$db->setQuery($extendQuery)->execute();
+					}
+
+					return true;
+				}
+				catch (\Throwable $e)
+				{
+					$this->logDatabaseError('checking a lockout', $e);
+
+					return false;
+				}
+			},
+			false
+		);
 	}
 
 	/**
@@ -308,7 +329,7 @@ class Loginfailures extends Model
 		}
 
 		// Make sure we have a current IP
-		$ip = Ip::getUserIP();
+		$ip = $this->getClientIp();
 
 		if (empty($ip))
 		{
@@ -319,61 +340,56 @@ class Loginfailures extends Model
 		$lockoutTime = max(0, $appConfig->get('login_lockout', 900));
 
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__login_lockouts');
-
-		$query = $db->getQuery(true)
-			->select('COUNT(*)')
-			->from('#__login_lockouts')
-			->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
-
-		try
-		{
-			$numRecords = $db->setQuery($query)->loadResult();
-
-			if ($numRecords)
-			{
-				// Update an existing record
-				$extendQuery = $db->getQuery(true)
-					->update($db->quoteName('#__login_lockouts'))
-					->set(
-						$db->quoteName('until') . ' = DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL ' . (int) $lockoutTime
-						. ' SECOND)'
-					)
+		$this->locked(
+			'#__login_lockouts',
+			function () use ($db, $ip, $lockoutTime): void {
+				$query = $db->getQuery(true)
+					->select('COUNT(*)')
+					->from('#__login_lockouts')
 					->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
 
-				$db->setQuery($extendQuery)->execute();
-			}
-			else
-			{
-				// Insert a record
-				$insertQuery = $db->getQuery(true)
-					->insert($db->quoteName('#__login_lockouts'))
-					->columns(
-						[
-							$db->quoteName('ip'),
-							$db->quoteName('until'),
-						]
-					)
-					->values(
-						'INET6_ATON(' . $db->quote($ip) . '), DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL '
-						. (int) $lockoutTime . ' SECOND)'
-					);
+				try
+				{
+					$numRecords = $db->setQuery($query)->loadResult();
 
-				$db->setQuery($insertQuery)->execute();
+					if ($numRecords)
+					{
+						// Update an existing record
+						$extendQuery = $db->getQuery(true)
+							->update($db->quoteName('#__login_lockouts'))
+							->set(
+								$db->quoteName('until') . ' = DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL ' . (int) $lockoutTime
+								. ' SECOND)'
+							)
+							->where($db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')');
+
+						$db->setQuery($extendQuery)->execute();
+					}
+					else
+					{
+						// Insert a record
+						$insertQuery = $db->getQuery(true)
+							->insert($db->quoteName('#__login_lockouts'))
+							->columns(
+								[
+									$db->quoteName('ip'),
+									$db->quoteName('until'),
+								]
+							)
+							->values(
+								'INET6_ATON(' . $db->quote($ip) . '), DATE_ADD(CURRENT_TIMESTAMP(), INTERVAL '
+								. (int) $lockoutTime . ' SECOND)'
+							);
+
+						$db->setQuery($insertQuery)->execute();
+					}
+				}
+				catch (Exception)
+				{
+					return;
+				}
 			}
-		}
-		catch (Exception)
-		{
-			return;
-		}
-		finally
-		{
-			// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-			$db->setQuery('COMMIT')->execute();
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
-		}
+		);
 	}
 
 	/**
@@ -399,7 +415,7 @@ class Loginfailures extends Model
 		}
 
 		// Make sure we have a current IP
-		$ip = Ip::getUserIP();
+		$ip = $this->getClientIp();
 
 		if (empty($ip))
 		{
@@ -413,41 +429,98 @@ class Loginfailures extends Model
 
 		// Lock the table to avoid deadlocks and stale data
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__login_failures');
+		return $this->locked(
+			'#__login_failures',
+			function () use ($db, $ip, $maxSeconds, $maxAllowedFailures): bool {
+				// Get the number of failed login attempts within the specified time
+				$query = $db->getQuery(true)
+					->select('COUNT(*)')
+					->from($db->quoteName('#__login_failures'))
+					->where(
+						[
+							$db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')',
+							$db->quoteName('mark') . ' >= DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL ' . intval($maxSeconds)
+							. ' SECOND)',
+							$db->quoteName('mark') . ' <= CURRENT_TIMESTAMP()',
+						]
+					);
 
-		// Get the number of failed login attempts within the specified time
-		$query = $db->getQuery(true)
-			->select('COUNT(*)')
-			->from($db->quoteName('#__login_failures'))
-			->where(
-				[
-					$db->quoteName('ip') . ' = INET6_ATON(' . $db->quote($ip) . ')',
-					$db->quoteName('mark') . ' >= DATE_SUB(CURRENT_TIMESTAMP(), INTERVAL ' . intval($maxSeconds)
-					. ' SECOND)',
-					$db->quoteName('mark') . ' <= CURRENT_TIMESTAMP()',
-				]
-			);
+				try
+				{
+					$failuresInWindow = $db->setQuery($query)->loadResult();
+				}
+				catch (\Throwable $e)
+				{
+					$this->logDatabaseError('counting the failures', $e);
+
+					return false;
+				}
+
+				return $failuresInWindow >= $maxAllowedFailures;
+			},
+			false
+		);
+	}
+
+	/**
+	 * Runs the code under a table lock. A database error is logged and yields the fallback value: it must neither take
+	 * the site down nor keep anybody out.
+	 */
+	private function locked(string $table, callable $body, mixed $fallback = null): mixed
+	{
+		$db = $this->container->db;
 
 		try
 		{
-			$failuresInWindow = $db->setQuery($query)->loadResult();
+			return TableLock::transaction($db, fn() => $db->lockTable($table), $body);
 		}
 		catch (\Throwable $e)
 		{
-			echo $e->getMessage();
+			$this->logDatabaseError('locking ' . $table, $e);
 
-			return false;
+			return $fallback;
 		}
-		finally
+	}
+
+	/** Every request checks for a lockout: each kind of error is logged once per process, not once per call. */
+	private function logDatabaseError(string $while, \Throwable $e): void
+	{
+		$key = $while . ':' . get_class($e) . ':' . $e->getCode();
+
+		if (isset(self::$loggedErrors[$key]))
 		{
-			// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-			$db->setQuery('COMMIT')->execute();
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
+			return;
 		}
 
-		return $failuresInWindow >= $maxAllowedFailures;
+		self::$loggedErrors[$key] = true;
+
+		// Not the message: database errors quote the query.
+		$this->container->loggerFactory->get('login')->error(
+			sprintf(
+				'Could not apply the login failure limit while %s (%s, code %s).',
+				$while, get_class($e), $e->getCode()
+			)
+		);
+	}
+
+	/**
+	 * The address failures are counted against.
+	 *
+	 * Behind a load balancer only the last X-Forwarded-For entry, the one added by the nearest proxy, is used: the
+	 * entries before it and the other client IP headers can be set by the client.
+	 */
+	private function getClientIp(): string
+	{
+		if (!$this->getContainer()->appConfig->get('behind_load_balancer', false))
+		{
+			return (string) Ip::getUserIP();
+		}
+
+		$chain = explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''));
+		// Some proxies add the port
+		$ip = preg_replace('/^\[(.+)](?::\d+)?$|^([\d.]+):\d+$/', '$1$2', trim(end($chain)));
+
+		return filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 	}
 
 	private function    isAvailable(): bool
@@ -459,14 +532,17 @@ class Loginfailures extends Model
 
 		try
 		{
-			$db     = $this->container->db;
-			$query  = 'SHOW TABLES LIKE ' . $db->quote('#__login_failures');
+			$db = $this->container->db;
+			// The prefix is not replaced inside a quoted string, and _ and % are wildcards for LIKE.
+			$query  = 'SHOW TABLES LIKE ' . $db->quote(addcslashes($db->getPrefix() . 'login_failures', '\\%_'));
 			$tables = $db->setQuery($query)->loadColumn();
 
 			self::$isAvailable = !empty($tables);
 		}
-		catch (\Throwable)
+		catch (\Throwable $e)
 		{
+			$this->logDatabaseError('looking for the table', $e);
+
 			self::$isAvailable = false;
 		}
 

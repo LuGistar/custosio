@@ -45,7 +45,7 @@ $this->getContainer()->application->getDocument()->addScriptDeclaration($js);
 					<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_PRECHECK_CANNOT_CONTINUE') ?>
 				</p>
 				<div class="d-grid gap-2 d-sm-flex justify-content-sm-center align-items-center">
-					<a href="<?= Uri::current() ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
+					<a href="<?= $this->escape(Uri::current()) ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
 						<span class="fa fa-refresh" aria-hidden="true"></span>
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_BTN_RETRY_PRECHECK') ?>
 					</a>
@@ -77,7 +77,7 @@ $this->getContainer()->application->getDocument()->addScriptDeclaration($js);
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_PRECHECK_CANNOT_CONTINUE') ?>
 			</p>
 			<div class="d-grid gap-2 d-sm-flex justify-content-sm-center align-items-center">
-				<a href="<?= Uri::current() ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
+				<a href="<?= $this->escape(Uri::current()) ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
 					<span class="fa fa-refresh" aria-hidden="true"></span>
 					<?= $this->getLanguage()->text('PANOPTICON_SETUP_BTN_RETRY_PRECHECK') ?>
 				</a>
@@ -148,7 +148,7 @@ $this->getContainer()->application->getDocument()->addScriptDeclaration($js);
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_PRECHECK_CANNOT_CONTINUE') ?>
 			</p>
 			<div class="d-grid gap-2 d-sm-flex justify-content-sm-center align-items-center">
-				<a href="<?= Uri::current() ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
+				<a href="<?= $this->escape(Uri::current()) ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
 					<span class="fa fa-refresh" aria-hidden="true"></span>
 					<?= $this->getLanguage()->text('PANOPTICON_SETUP_BTN_RETRY_PRECHECK') ?>
 				</a>

@@ -112,10 +112,7 @@ class Selfupdate extends Controller
 			return;
 		}
 
-		if (!$this->getTasksPausedFlag())
-		{
-			$this->setTasksPausedFlag(true);
-		}
+		$this->pauseTasksForUpdate();
 
 		if (!$this->areTasksRunning())
 		{
@@ -218,6 +215,9 @@ class Selfupdate extends Controller
 					return;
 				}
 			}
+
+			// Paused until the update completes, also when the process dies half-way.
+			$this->pauseTasksForUpdate();
 
 			$model->performInstall($sourceFile);
 		}

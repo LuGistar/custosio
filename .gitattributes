@@ -78,3 +78,5 @@ RELEASENOTES text eol=lf
 /README.md export-ignore
 /RELEASENOTES.md export-ignore
 /TODO.md export-ignore
+# Signature fixtures are compared byte by byte, including their line endings
+tests/Unit/Library/SelfUpdate/fixtures/** -text

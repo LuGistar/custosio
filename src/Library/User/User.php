@@ -19,6 +19,7 @@ use Akeeba\Panopticon\Model\Site;
 use Akeeba\Panopticon\Model\Trait\UserAvatarTrait;
 use Awf\Container\ContainerAwareInterface;
 use Awf\Container\ContainerAwareTrait;
+use Awf\Registry\Registry;
 use Psr\Log\LoggerInterface;
 
 class User extends \Awf\User\User implements ContainerAwareInterface
@@ -43,6 +44,93 @@ class User extends \Awf\User\User implements ContainerAwareInterface
 		parent::bind($data);
 
 		$this->groupGrants     = $this->loadGroupGrants();
+	}
+
+	/**
+	 * What would be written if this object was saved now, without modifying it. The parameters are decoded JSON.
+	 *
+	 * @return  array{username: string, name: string, email: string, password: string, parameters: object}
+	 */
+	public function getStorableState(): array
+	{
+		$parameters = clone $this->getParameters();
+
+		// The privilege plugins write all their flags when saving, also those which were not stored.
+		foreach ($this->privileges as $name => $plugin)
+		{
+			foreach ($plugin->getPrivilegeNames() as $key)
+			{
+				$parameters->set('acl.' . $name . '.' . $key, $plugin->getPrivilege($key, false));
+			}
+		}
+
+		return [
+			'username'   => (string) $this->username,
+			'name'       => (string) $this->name,
+			'email'      => (string) $this->email,
+			'password'   => (string) $this->password,
+			'parameters' => self::decodeParameters(self::encodeParameters($parameters->toObject())),
+		];
+	}
+
+	/**
+	 * Take over the values of a stored row, keeping the parameters object which others may hold.
+	 *
+	 * @param   array  $row  The columns of the user account
+	 */
+	public function setStoredState(array $row): void
+	{
+		foreach (['id', 'username', 'name', 'email', 'password'] as $column)
+		{
+			$this->$column = $row[$column];
+		}
+
+		$groups     = json_encode($this->getParameters()->get('usergroups', []));
+		$parameters = $this->getParameters()->toObject();
+
+		foreach (array_keys(get_object_vars($parameters)) as $key)
+		{
+			unset($parameters->{$key});
+		}
+
+		foreach (get_object_vars((new Registry($row['parameters']))->toObject()) as $key => $value)
+		{
+			$parameters->{$key} = $value;
+		}
+
+		$this->readPrivileges();
+
+		if (json_encode($this->getParameters()->get('usergroups', [])) !== $groups)
+		{
+			$this->groupGrants = $this->loadGroupGrants();
+		}
+	}
+
+	/**
+	 * Set the privileges to what the parameters say. A flag which is not there is not set.
+	 */
+	public function readPrivileges(): void
+	{
+		foreach ($this->privileges as $name => $plugin)
+		{
+			foreach ($plugin->getPrivilegeNames() as $key)
+			{
+				$plugin->setPrivilege($key, $this->getParameters()->get('acl.' . $name . '.' . $key, false));
+			}
+		}
+	}
+
+	public static function decodeParameters(?string $parameters): object
+	{
+		// Through the registry, which also reads the values of very old versions.
+		$json = self::encodeParameters((new Registry($parameters))->toObject());
+
+		return json_decode($json) ?: new \stdClass;
+	}
+
+	public static function encodeParameters(object $parameters): string
+	{
+		return json_encode($parameters, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR);
 	}
 
 	public function getPrivilege($privilege, $default = false)
@@ -178,6 +266,12 @@ class User extends \Awf\User\User implements ContainerAwareInterface
 
 	public function setPassword($password)
 	{
+		$this->setPreparedPassword($this->preparePassword($password));
+	}
+
+	/** Check and hash before entering a critical section. */
+	public function preparePassword(string $password): string
+	{
 		if (
 			$this->getContainer()->appConfig->get('password_hibp', 1)
 			&& (new HIBPCheck($this->getContainer()))->isPasswordLeaked($password)
@@ -188,7 +282,18 @@ class User extends \Awf\User\User implements ContainerAwareInterface
 			);
 		}
 
-		parent::setPassword($password);
+		return password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
+	}
+
+	/** Only accept the result of preparePassword(), never form input. */
+	public function setPreparedPassword(string $hash): void
+	{
+		if (password_get_info($hash)['algo'] !== PASSWORD_BCRYPT)
+		{
+			throw new \InvalidArgumentException('Invalid password hash.');
+		}
+
+		$this->password = $hash;
 	}
 
 

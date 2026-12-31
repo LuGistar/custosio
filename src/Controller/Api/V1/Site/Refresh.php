@@ -9,6 +9,8 @@ namespace Akeeba\Panopticon\Controller\Api\V1\Site;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteRefreshDisabled;
+use Akeeba\Panopticon\Exception\SiteRefreshFailed;
 use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
 use Akeeba\Panopticon\Model\AuditLog;
 use Akeeba\Panopticon\Library\Enumerations\ApiScope;
@@ -34,9 +36,20 @@ class Refresh extends AbstractApiHandler
 		{
 			$site->doRefreshSiteInformation();
 		}
+		catch (SiteRefreshDisabled $e)
+		{
+			$this->sendJsonError(409, $e->getMessage(), 'site.disabled');
+		}
+		catch (SiteRefreshFailed)
+		{
+			$this->sendJsonError(
+				502, 'Failed to refresh site information: the site did not return usable data.', 'site.refresh_failed'
+			);
+		}
 		catch (\Throwable $e)
 		{
-			$this->sendJsonError(500, 'Failed to refresh site information: ' . $e->getMessage());
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+			$this->sendJsonError(500, 'Failed to refresh site information.');
 		}
 
 		AuditLog::record(

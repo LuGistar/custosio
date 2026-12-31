@@ -76,14 +76,14 @@ $mcpDisallowedTools = $model->getMcpDisallowedTools();
                                {{ $currentColour === $paletteHex ? 'checked' : '' }}
                         >
                         <label class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-2"
-                               for="colour_{{{ substr($paletteHex, 1) }}}" title="@lang($paletteLangKey)"
+                               for="colour_{{{ substr($paletteHex, 1) }}}" title="{{{ $this->getLanguage()->text($paletteLangKey) }}}"
                         >
                             {{-- Not a .badge: Bootstrap hides empty badges (.badge:empty { display: none }) --}}
                             <span class="d-inline-block rounded-circle border border-1 border-dark-subtle flex-shrink-0"
                                   style="width: 1rem; height: 1rem; background-color: {{{ $paletteHex }}}"
                                   aria-hidden="true"
                             ></span>
-                            <span>@lang($paletteLangKey)</span>
+                            <span>{{{ $this->getLanguage()->text($paletteLangKey) }}}</span>
                         </label>
                     @endforeach
                     <input type="radio" class="btn-check js-group-colour-custom" name="colour"
@@ -141,7 +141,7 @@ $mcpDisallowedTools = $model->getMcpDisallowedTools();
                 @foreach(\Akeeba\Panopticon\Library\Permissions\SiteRole::cases() as $option)
                 <option value="{{{ $option->value }}}" {{ $option === $role ? 'selected' : '' }}
                         data-site-emails="{{{ $option->defaultSiteEmails() ? '1' : '0' }}}">
-                    @lang('PANOPTICON_GROUPS_ROLE_' . strtoupper($option->value))
+                    {{{ $this->getLanguage()->text('PANOPTICON_GROUPS_ROLE_' . strtoupper($option->value)) }}}
                 </option>
                 @endforeach
             </select>
@@ -192,7 +192,7 @@ $mcpDisallowedTools = $model->getMcpDisallowedTools();
         <div class="col-sm-9">
             <input type="number" class="form-control" id="api_token_limit" name="api_token_limit"
                    min="0" step="1"
-                   value="{{ $model->getApiTokenLimit() !== null ? $model->getApiTokenLimit() : '' }}"
+                   value="{{{ $model->getApiTokenLimit() !== null ? $model->getApiTokenLimit() : '' }}}"
                    placeholder="@lang('PANOPTICON_GROUPS_FIELD_API_TOKEN_LIMIT_PLACEHOLDER')">
             <div class="form-text">@lang('PANOPTICON_GROUPS_FIELD_API_TOKEN_LIMIT_HELP')</div>
         </div>

@@ -1,0 +1,84 @@
+# Akeeba Panopticon, FrankenPHP container. Mirrors htaccess.txt: only the front controller and static assets are
+# public; everything else is a 404. The environment placeholders of the stock FrankenPHP Caddyfile are preserved.
+{
+	skip_install_trust
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	root * {$SERVER_ROOT:public/}
+	encode zstd br gzip
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	header {
+		X-Frame-Options SAMEORIGIN
+		X-XSS-Protection "1; mode=block"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-X-Powered-By
+		-X-Content-Powered-By
+		defer
+	}
+
+	# No scripts in SVG and HTML files; the application policy for everything else
+	@markup path_regexp (?i)\.(svg|html?)$
+	@application not path_regexp (?i)\.(svg|html?)$
+	header @markup {
+		Content-Security-Policy "default-src 'self'; script-src 'none'"
+		defer
+	}
+	header @application {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; form-action 'self'; frame-ancestors 'self'; frame-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src blob:"
+		defer
+	}
+
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000"
+
+	@trace method TRACE TRACK
+
+	@dotfile {
+		path_regexp /\.
+		not path_regexp ^/\.well-known(/[^./][^/]*)+$
+	}
+
+	@front path_regexp ^/(index\.php(/.*)?)?$
+	@cleanurl path_regexp ^/(api|mcp)(/.*)?$
+	@media path_regexp ^/media/.+\.(?i:bmp|css|eot|gif|ico|jpe|jpeg|jpg|js|json|map|mov|mp3|mp4|mpeg|mpg|ogg|ogv|pdf|png|svg|ttf|txt|wav|webp|woff|woff2|xml|xsl|zip)$
+	@usercode path_regexp ^/user_code/.+\.(?i:css|js|map|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|eot)$
+	@public path_regexp ^/(robots\.txt|LICENSE\.txt|\.well-known/.+)$
+
+	route {
+		respond @trace 405
+		respond @dotfile 404
+
+		rewrite @cleanurl /index.php{path}
+
+		handle @front {
+			php_server
+		}
+		handle @media {
+			file_server
+		}
+		handle @usercode {
+			file_server
+		}
+		handle @public {
+			file_server
+		}
+		handle {
+			respond 404
+		}
+	}
+}
+
+# Additional site blocks can be added as *.caddyfile files in the Caddyfile.d directory.
+import Caddyfile.d/*.caddyfile

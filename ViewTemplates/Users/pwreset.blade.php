@@ -12,6 +12,7 @@ defined('AKEEBA') || die;
 ?>
 
 <form action="@route('index.php?view=users&task=pwreset')" method="post">
+    <input type="hidden" name="{{{ $this->getContainer()->session->getCsrfToken()->getValue() }}}" value="1">
     <div class="card card-body">
         <h2 class="card-title mb-4">
             @lang('PANOPTICON_USERS_LBL_PWRESET_HEAD')

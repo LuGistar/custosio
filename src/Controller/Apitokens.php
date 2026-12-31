@@ -45,6 +45,7 @@ class Apitokens extends DataController
 		$this->guardReturnUrlInput();
 
 		$this->aclCheck($task);
+		$this->assertOwnershipOfRequestedIds();
 
 		// Gate: users whose effective token limit is 0 may only browse and delete.
 		// Super users are never subject to quota restrictions.
@@ -211,26 +212,6 @@ class Apitokens extends DataController
 	}
 
 	/**
-	 * Called BEFORE publish() runs. Enforce token ownership so a user cannot enable another user's token.
-	 */
-	protected function onBeforePublish(): bool
-	{
-		$this->assertOwnershipOfRequestedIds();
-
-		return true;
-	}
-
-	/**
-	 * Called BEFORE unpublish() runs. Enforce token ownership so a user cannot disable another user's token.
-	 */
-	protected function onBeforeUnpublish(): bool
-	{
-		$this->assertOwnershipOfRequestedIds();
-
-		return true;
-	}
-
-	/**
 	 * Called by AWF Controller::execute() after publish() runs. Audit-log each affected row.
 	 */
 	protected function onAfterPublish(): bool
@@ -255,9 +236,6 @@ class Apitokens extends DataController
 	 */
 	protected function onBeforeRemove(): bool
 	{
-		// Enforce token ownership so a user cannot delete another user's token.
-		$this->assertOwnershipOfRequestedIds();
-
 		$model = $this->getModel();
 		$ids   = $this->getIDsFromRequest($model, false);
 

@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\User\SessionGuard;
 use Akeeba\Panopticon\Library\Passkey\Authentication;
 use Akeeba\Panopticon\Library\Passkey\CredentialRepository;
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
@@ -480,6 +481,7 @@ final class Passkeys extends Model
 		$userManager->logoutUser();
 
 		$this->container->segment->set('user_id', $userId);
+		(new SessionGuard($this->container))->stamp($user);
 		$this->container->session->regenerateId();
 
 		$loginFailureModel->cleanupOldFailures();

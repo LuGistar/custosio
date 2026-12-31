@@ -62,22 +62,24 @@ class HIBPCheck implements ContainerAwareInterface
 		$key     = substr($sum, 0, 5);
 		$url     = sprintf(self::API_URL_MASK, $key);
 		$options = $this->container->httpFactory->getDefaultRequestOptions();
+		$options['connect_timeout'] = 3;
+		$options['timeout']         = 5;
 
 		try
 		{
 			$response = $this->httpClient->get($url, $options);
+
+			if ($response->getStatusCode() != 200)
+			{
+				return false;
+			}
+
+			$text = $response->getBody()->getContents();
 		}
-		catch (GuzzleException)
+		catch (GuzzleException | \RuntimeException)
 		{
 			return false;
 		}
-
-		if ($response->getStatusCode() != 200)
-		{
-			return false;
-		}
-
-		$text = $response?->getBody()?->getContents() ?: '';
 
 		if (empty($text))
 		{

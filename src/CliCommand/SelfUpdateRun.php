@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
 	name: 'selfupdate:run',
-	description: 'Updates Panopticon',
+	description: 'Updates Custosio',
 	hidden: false,
 )]
 #[ConfigAssertion(true)]
@@ -40,34 +40,55 @@ class SelfUpdateRun extends AbstractCommand
 
 		$force = $input->getOption('force');
 
-		$updateInformation = $model->getLatestVersion($force);
+		$updateInformation = $model->getUpdateInformation($force);
 
-		if (empty($updateInformation))
+		if ($updateInformation->disabled)
 		{
-			$this->ioStyle->error('Cannot retrieve the update information');
+			$this->ioStyle->error(
+				'Update checks are switched off: the configuration value update_channel is "off".'
+			);
 
 			return Command::FAILURE;
 		}
 
-		$currentVersion = defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : '0.0.0-dev';
-		$newVersion     = $updateInformation->version;
-		$hasUpdate      = version_compare($newVersion, $currentVersion, 'gt');
+		if ($updateInformation->notConfigured)
+		{
+			$this->ioStyle->error(
+				'Self-update is not configured: there is no HTTPS update information URL with a public key.'
+			);
 
-		if (!$hasUpdate)
+			return Command::FAILURE;
+		}
+
+		if ($updateInformation->error !== null)
+		{
+			$this->ioStyle->error(
+				sprintf('Cannot use the update information (error code: %s)', $updateInformation->error->value)
+			);
+
+			return Command::FAILURE;
+		}
+
+		if (!$updateInformation->hasUpdate)
 		{
 			$this->ioStyle->note(
-				sprintf('You already have the latest version, %s', $currentVersion)
+				sprintf(
+					'You already have the latest version, %s',
+					defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : 'dev'
+				)
 			);
 
 			return Command::SUCCESS;
 		}
 
+		$newVersion = $updateInformation->latest->version;
+
 		if (defined('APATH_IN_DOCKER') && APATH_IN_DOCKER)
 		{
 			$this->ioStyle->error([
-				'You are running Panopticon inside Docker.',
-				'You must NOT use Panopticon\'s self-update for this configuration. Please read',
-				'https://github.com/getpanopticon/panopticon/wiki/Using-Docker#updates'
+				'You are running Custosio inside Docker.',
+				'You must NOT use Custosio\'s self-update for this configuration.',
+				'Replace the container with one of the new version\'s image instead.'
 			]);
 
 			return Command::FAILURE;
@@ -75,11 +96,20 @@ class SelfUpdateRun extends AbstractCommand
 
 		$this->ioStyle->info(sprintf('Downloading version %s', $newVersion));
 
-		$tempFile = $model->download();
+		try
+		{
+			$tempFile = $model->download();
+		}
+		catch (\Throwable $e)
+		{
+			$this->ioStyle->error('The update could not be downloaded: ' . $e->getMessage());
+
+			return Command::FAILURE;
+		}
 
 		$this->ioStyle->text(sprintf('Downloaded into %s', $tempFile));
 
-		$this->setTasksPausedFlag(true);
+		$this->pauseTasksForUpdate();
 
 		try
 		{
@@ -92,7 +122,12 @@ class SelfUpdateRun extends AbstractCommand
 
 			$this->ioStyle->info('Extracting the update');
 
-			$model->extract($tempFile);
+			// extract() verifies the package first
+			if (!$model->extract($tempFile))
+			{
+				throw new \RuntimeException('The update package could not be extracted.');
+			}
+
 			$model->invalidatePHPFiles($tempFile);
 			$model->clearCompiledTemplates();
 
@@ -115,7 +150,11 @@ class SelfUpdateRun extends AbstractCommand
 		}
 
 		// On success the tasks stay paused: selfupdate:cleanup runs the new code's post-update and resumes them.
-		$this->ioStyle->success(sprintf('Panopticon upgraded to version %s', $newVersion));
+		$this->ioStyle->success(sprintf('Custosio upgraded to version %s', $newVersion));
+		$this->ioStyle->note(
+			'Scheduled tasks remain paused. To finish the update and resume them, run: '
+			. 'php cli/panopticon.php selfupdate:cleanup'
+		);
 
 		return Command::SUCCESS;
 	}

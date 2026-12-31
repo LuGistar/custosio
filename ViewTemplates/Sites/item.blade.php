@@ -26,7 +26,7 @@ $favIcon = $this->item->getFavicon(asDataUrl: true, onlyIfCached: true);
              alt="">
     @endif
     <span class="flex-grow-1">{{{ $this->item->name }}}</span>
-    @if (!empty($this->siteConfig->get('whois')))
+    @if (!empty($this->siteConfig->get('whois')) || !$this->getContainer()->appConfig->get('whois_lookups', true))
         @include('Sites/item_whois')
     @endif
     @if (!empty($this->siteConfig->get('ssl')))

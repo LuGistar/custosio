@@ -15,6 +15,7 @@ use Akeeba\Panopticon\Model\Mfa;
 use Awf\Container\Container;
 use Awf\User\User;
 use Exception;
+use RuntimeException;
 
 abstract class Helper
 {
@@ -70,39 +71,36 @@ abstract class Helper
 			$user_id = $user->getId() ?: 0;
 		}
 
-		$db    = Factory::getContainer()->db;
-		$query = $db->getQuery(true)
-			->select($db->quoteName('id'))
-			->from($db->quoteName('#__mfa'))
-			->where($db->quoteName('user_id') . ' = ' . $db->quote($user_id));
-
+		/**
+		 * One query, and its errors are passed on: an empty list means that no second factor is required. Loading the
+		 * records one by one would not do, DataModel::find() reports a database error as "not found".
+		 */
 		try
 		{
-			$ids = $db->setQuery($query)->loadColumn() ?: [];
+			$db    = Factory::getContainer()->db;
+			$query = $db->getQuery(true)
+				->select('*')
+				->from($db->quoteName('#__mfa'))
+				->where($db->quoteName('user_id') . ' = ' . $db->quote($user_id));
+			$rows  = $db->setQuery($query)->loadAssocList();
 		}
-		catch (Exception)
+		catch (Exception $e)
 		{
-			$ids = [];
+			throw new RuntimeException('The account can not be checked at the moment. Please try again.', 503, $e);
 		}
 
-		if (empty($ids))
+		if (empty($rows))
 		{
 			return [];
 		}
 
+		$container ??= Factory::getContainer();
+
 		// Map all results to MFA table objects
-		$records = array_map(function ($id) use ($container) {
-			/** @var Mfa $record */
-			$record = $container->mvcFactory->makeTempModel('Mfa');
-			try
-			{
-				return $record->findOrFail($id);
-			}
-			catch (Exception)
-			{
-				return null;
-			}
-		}, $ids);
+		$records = array_map(
+			fn(array $row) => $container->mvcFactory->makeTempModel('Mfa')->bind($row),
+			$rows
+		);
 
 		// Let's remove Methods we couldn't decrypt when reading from the database.
 		$hasBackupCodes = false;

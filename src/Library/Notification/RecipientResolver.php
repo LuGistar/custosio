@@ -133,8 +133,9 @@ class RecipientResolver
 			return [];
 		}
 
-		$query = $db->getQuery(true)
-			->select(array_map($db->quoteName(...), $columns))
+		$withParameters = in_array('parameters', $columns, true);
+		$query          = $db->getQuery(true)
+			->select(array_map($db->quoteName(...), $withParameters ? $columns : [...$columns, 'parameters']))
 			->from($db->quoteName('#__users'));
 
 		if (!empty($userIds))
@@ -147,7 +148,25 @@ class RecipientResolver
 			$query->where($condition, 'OR');
 		}
 
-		return $db->setQuery($query)->loadObjectList() ?: [];
+		$users = [];
+
+		foreach ($db->setQuery($query)->loadObjectList() ?: [] as $user)
+		{
+			// Blocked accounts (also those waiting for activation or approval) get no notifications.
+			if ((new Registry($user->parameters))->get('block', false))
+			{
+				continue;
+			}
+
+			if (!$withParameters)
+			{
+				unset($user->parameters);
+			}
+
+			$users[] = $user;
+		}
+
+		return $users;
 	}
 
 	/**

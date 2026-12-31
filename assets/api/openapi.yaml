@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Akeeba Panopticon API
+  title: Custosio API
   version: 1.4.0-dev
   summary: Self-served JSON API for managing and monitoring Joomla and WordPress sites.
   description: |
-    The Panopticon API exposes the operations that the web UI performs over a stable JSON contract.
+    The Custosio API exposes the operations that the web UI performs over a stable JSON contract.
 
     Authentication uses per-user API tokens minted from the web UI. Three transports are supported:
     Bearer header (recommended), `X-Panopticon-Token` header, and `_panopticon_token` query
@@ -15,16 +15,16 @@ info:
     name: GNU AGPL-3.0-or-later
     url: https://www.gnu.org/licenses/agpl-3.0.txt
   contact:
-    name: Akeeba Ltd
-    url: https://www.akeeba.com/
+    name: Maintainers of this fork of Akeeba Panopticon
+    url: https://github.com/LuGistar/custosio
 
 servers:
   - url: '{baseUrl}/api'
-    description: Panopticon installation root.
+    description: Custosio installation root.
     variables:
       baseUrl:
         default: https://panopticon.example.com
-        description: Public base URL of the Panopticon installation, without a trailing slash.
+        description: Public base URL of the Custosio installation, without a trailing slash.
 
 security:
   - bearerAuth: []
@@ -37,7 +37,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: panopticon-token
-      description: Recommended. `Authorization: Bearer <token>`.
+      description: 'Recommended. `Authorization: Bearer <token>`.'
     apiKeyHeader:
       type: apiKey
       in: header
@@ -86,7 +86,10 @@ components:
             - selfupdate.download_failed
             - selfupdate.install_failed
             - selfupdate.postinstall_failed
-            - selfupdate.info_failed
+            - selfupdate.not_configured
+            - selfupdate.unverifiable_package
+            - selfupdate.package_mismatch
+            - selfupdate.docker
         message:
           type: string
           description: Human-readable message. Do NOT switch on this; switch on `code`.
@@ -163,7 +166,8 @@ components:
       description: |
         Site configuration Registry. Returned verbatim, including secrets (download keys, basic-auth
         credentials, custom headers), only with `panopticon.admin` on the site; otherwise only
-        non-secret information. See overview.md § Secrets.
+        non-secret information. The connector API token is only included for Superusers.
+        See overview.md § Secrets.
 
     SiteCreateRequest:
       type: object
@@ -327,10 +331,17 @@ components:
       properties:
         installed_version:
           type: string
-          description: The version of Panopticon currently installed.
+          description: The version of Custosio currently installed.
+        configured:
+          type: boolean
+          description: Whether an HTTPS update feed is configured. Without one nothing is checked or installed.
         latest_version:
           type: [string, 'null']
           description: The latest version reported by the update channel, or null on error.
+        update_channel:
+          type: string
+          enum: [stable, beta, 'off']
+          description: The update channel in effect. `beta` includes stable releases.
         has_update:
           type: boolean
         release_date:
@@ -587,6 +598,16 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The site is disabled (`site.disabled`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '502':
+          description: The site did not return usable data (`site.refresh_failed`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /v1/site/{id}/fixjoomlacoreupdate:
     post:
@@ -615,6 +636,11 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '502':
+          description: The request to the site failed (`site.request_failed`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
         '422':
           description: The site is not a Joomla site.
           content:
@@ -767,6 +793,16 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The site is disabled (`site.disabled`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '502':
+          description: The site did not return usable data (`site.refresh_failed`).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /v1/site/{id}/extensions/clear:
     post:
@@ -1192,12 +1228,12 @@ paths:
   /v1/selfupdate:
     get:
       operationId: getSelfupdateInfo
-      summary: Return self-update status for the running Panopticon instance.
+      summary: Return self-update status for the running Custosio instance.
       tags: [Selfupdate]
       description: |
         Super-user only. Non-super tokens receive `403 auth.forbidden`. The OpenAPI
         security scheme cannot represent the super-user requirement; it is enforced in
-        the handler.
+        the handler. Root keys authenticate the release-key list, and a release key authenticates update metadata.
       parameters:
         - name: force
           in: query
@@ -1217,11 +1253,6 @@ paths:
                   data: { $ref: '#/components/schemas/SelfupdateInfo' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
-        '500':
-          description: Unhandled error (`selfupdate.info_failed`).
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ErrorResponse' }
 
   /v1/selfupdate/download:
     get:
@@ -1247,7 +1278,10 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409':
-          description: No update is available (`selfupdate.no_update_available`).
+          description: >-
+            Nothing was downloaded: no update is available (`selfupdate.no_update_available`), no update feed is
+            configured (`selfupdate.not_configured`), the release or package cannot be verified
+            (`selfupdate.unverifiable_package`), or Custosio runs under Docker (`selfupdate.docker`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1266,6 +1300,9 @@ paths:
         Super-user only. Requires `/v1/selfupdate/download` to have run first. Extracts
         the staged package over `APATH_ROOT`, invalidates OPcache for the replaced PHP
         files, and clears compiled Blade templates.
+
+        Pauses the scheduled tasks before replacing any file. `/v1/selfupdate/postinstall` is a required next step:
+        the tasks stay paused until it succeeds, also when the installation fails.
       responses:
         '200':
           description: Package installed.
@@ -1281,7 +1318,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409':
-          description: No package has been downloaded yet (`selfupdate.not_downloaded`).
+          description: >-
+            No package has been downloaded yet (`selfupdate.not_downloaded`), the staged package does not match the
+            release checksum (`selfupdate.package_mismatch`), or Custosio runs under Docker (`selfupdate.docker`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -1297,7 +1336,8 @@ paths:
       summary: Run post-install bookkeeping (DB schema, default tasks, cleanup).
       tags: [Selfupdate]
       description: |
-        Super-user only. Safe to call repeatedly.
+        Super-user only. Safe to call repeatedly. Required after `/v1/selfupdate/install`; when it succeeds it lifts
+        the pause of the scheduled tasks.
       responses:
         '200':
           description: Post-install completed.

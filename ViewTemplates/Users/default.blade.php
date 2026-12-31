@@ -80,6 +80,14 @@ $langInfo   = $this->getContainer()->helper->setup->getLanguagesAsFlagInfo(
 				$userGroups    = is_array($userGroups) ? $userGroups : [$userGroups];
 				$userGroups    = array_filter($userGroups, fn($x) => array_key_exists($x, $allUserGroups));
 				$noUserGroups  = empty($userGroups);
+				$isBlocked     = (bool) $params->get('block', false);
+				$pendingLabel  = match (true)
+				{
+					!$isBlocked => null,
+					$params->get('registration.type') === 'admin' => 'PANOPTICON_USERS_LBL_PENDING_APPROVAL',
+					$params->get('registration.type') === 'self' => 'PANOPTICON_USERS_LBL_PENDING_ACTIVATION',
+					default => 'PANOPTICON_USERS_LBL_BLOCKED',
+				};
 				?>
             <tr>
                 <td>
@@ -89,7 +97,7 @@ $langInfo   = $this->getContainer()->helper->setup->getLanguagesAsFlagInfo(
                     <div class="d-flex flex-row gap-2">
                         @if ($hasAvatars)
                         <div>
-                            <img src="{{ $user->getAvatar(128) }}" alt=""
+                            <img src="{{{ $user->getAvatar(128) }}}" alt=""
                                  class="rounded-3 border"
                                  style="max-width: 2.5em">
                         </div>
@@ -105,6 +113,11 @@ $langInfo   = $this->getContainer()->helper->setup->getLanguagesAsFlagInfo(
                             <div class="text-body-tertiary">
                                 {{{ $user->email }}}
                             </div>
+                            @if ($pendingLabel !== null)
+                            <div class="mt-1">
+                                <span class="badge text-bg-warning">{{{ $this->getLanguage()->text($pendingLabel) }}}</span>
+                            </div>
+                            @endif
                         </div>
                     </div>
                 </td>

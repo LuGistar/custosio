@@ -54,14 +54,14 @@ $isJoomla = $this->item?->cmsType() === CMSType::JOOMLA;
             <input type="time" name="extensions_update_time" id="extensions_update_time"
                    class="form-control"
                    pattern="[0-9]{2}:[0-9]{2}"
-                   value="{{ $updateTime }}"
+                   value="{{{ $updateTime }}}"
             >
         </div>
     </fieldset>
     <div class="form-text offset-sm-3 col-sm-9">
         @sprintf(
 	        'PANOPTICON_SITES_FIELD_CONFIG_EXTENSIONS_UPDATE_TIME_HELP',
-	        (new DateTimeZone($this->container->appConfig->get('timezone', 'UTC') ?: 'UTC'))->getName()
+	        $this->escape((new DateTimeZone($this->container->appConfig->get('timezone', 'UTC') ?: 'UTC'))->getName())
 	    )
     </div>
 </div>
@@ -161,8 +161,8 @@ $isJoomla = $this->item?->cmsType() === CMSType::JOOMLA;
             @endif
         </td>
         <td data-label="@lang('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE')">
-            <label for="extupdates_{{ $key }}" class="visually-hidden">
-                @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', strip_tags($item->name))
+            <label for="extupdates_{{{ $key }}}" class="visually-hidden">
+                @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', $this->escape(strip_tags($item->name)))
             </label>
             <?php
                 $attribs = [
@@ -187,24 +187,24 @@ $isJoomla = $this->item?->cmsType() === CMSType::JOOMLA;
                     'minor' => $this->getLanguage()->text('PANOPTICON_SYSCONFIG_OPT_TASKS_COREUPDATE_INSTALL_MINOR'),
                     'major' => $this->getLanguage()->text('PANOPTICON_SYSCONFIG_OPT_TASKS_COREUPDATE_INSTALL_MAJOR'),
                 ],
-                name: 'extupdates['.$key.']',
+                name: 'extupdates['.$this->escape($key).']',
                 attribs: $attribs,
                 selected: $item->preference ?? '',
-                idTag: 'extupdates_' . $key,
+                idTag: 'extupdates_' . $this->escape($key),
                 translate: false
             ) }}
         </td>
         @if ($isJoomla)
         <td data-label="@lang('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_SECURITY_PREFERENCE')">
-            <label for="extupdates_security_{{ $key }}" class="visually-hidden">
-                @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', strip_tags($item->name))
+            <label for="extupdates_security_{{{ $key }}}" class="visually-hidden">
+                @sprintf('PANOPTICON_SYSCONFIG_LBL_EXTENSIONS_PREFERENCE_SELECT', $this->escape(strip_tags($item->name)))
             </label>
             {{ $this->container->html->select->genericList(
                 data: $securityOptions,
-                name: 'extupdates_security['.$key.']',
+                name: 'extupdates_security['.$this->escape($key).']',
                 attribs: ['class' => 'form-select'],
                 selected: $item->securityPreference ?? '',
-                idTag: 'extupdates_security_' . $key,
+                idTag: 'extupdates_security_' . $this->escape($key),
                 translate: false
             ) }}
         </td>

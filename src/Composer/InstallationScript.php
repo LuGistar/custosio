@@ -81,6 +81,7 @@ abstract class InstallationScript
 	 */
 	public static function copyNodeDependencies(Event $event): void
 	{
+		$strict = getenv('PANOPTICON_PACKAGE_BUILD') === '1';
 		$io = $event->getIO();
 		$io->debug('Copying static files');
 
@@ -117,6 +118,11 @@ abstract class InstallationScript
 
 				if (!$container->fileSystem->copy($from, $to))
 				{
+					if ($strict)
+					{
+						throw new \RuntimeException("Could not copy $from to $to");
+					}
+
 					$io->writeError(sprintf('<warning>Could not copy %s to %s</warning>', $from, $to));
 				}
 
@@ -125,6 +131,11 @@ abstract class InstallationScript
 
 			if ($type === 'url')
 			{
+				if ($strict)
+				{
+					throw new \RuntimeException('Package build only accepts local static asset sources');
+				}
+
 				$download = new Download($container);
 				$data     = $download->getFromURL($from);
 				$container->fileSystem->write($to, $data);
@@ -132,7 +143,10 @@ abstract class InstallationScript
 				continue;
 			}
 
-			self::copyFiles($from, $to, $names);
+			if (!self::copyFiles($from, $to, $names, strict: $strict))
+			{
+				$io->writeError(sprintf('<warning>Could not copy all static files from %s to %s</warning>', $from, $to));
+			}
 		}
 	}
 
@@ -191,6 +205,7 @@ abstract class InstallationScript
 	 */
 	public static function minifyJs(Event $event): void
 	{
+		$strict = getenv('PANOPTICON_PACKAGE_BUILD') === '1';
 		$io = $event->getIO();
 		$io->debug('Minifying JavaScript files');
 
@@ -235,7 +250,7 @@ abstract class InstallationScript
 				$mapFile = $outFile . '.map';
 				$mapUrl  = $file->getBasename('.js') . '.min.js.map';
 
-				if (file_exists($outFile) && filemtime($outFile) >= filemtime($inFile))
+				if (!$strict && file_exists($outFile) && filemtime($outFile) >= filemtime($inFile))
 				{
 					continue;
 				}
@@ -248,9 +263,14 @@ abstract class InstallationScript
 				           . ' --output ' . escapeshellarg($outFile)
 				           . ' --source-map ' . escapeshellarg('filename=' . $mapFile . ',url=' . $mapUrl);
 
-				passthru($command);
+				passthru($command, $status);
 
 				chdir($cwd);
+
+				if ($strict && ($status !== 0 || !is_file($outFile) || !is_file($mapFile)))
+				{
+					throw new \RuntimeException("Could not minify $inFile");
+				}
 			}
 		}
 	}
@@ -377,7 +397,7 @@ abstract class InstallationScript
 
 		defined('AKEEBA_PANOPTICON_VERSION') || define('AKEEBA_PANOPTICON_VERSION', '0.0.0-dev-installing');
 		defined('AKEEBA_PANOPTICON_DATE') || define('AKEEBA_PANOPTICON_DATE', gmdate('Y-m-d'));
-		defined('AKEEBA_PANOPTICON_CODENAME') || define('AKEEBA_PANOPTICON_CODENAME', 'Aphelion');
+		defined('AKEEBA_PANOPTICON_CODENAME') || define('AKEEBA_PANOPTICON_CODENAME', 'Dawn');
 		defined('AKEEBA_PANOPTICON_MINPHP') || define('AKEEBA_PANOPTICON_MINPHP', AKEEBA_PANOPTICON_MINPHP_FALLBACK);
 
 		return Factory::getContainer();
@@ -452,14 +472,16 @@ abstract class InstallationScript
 		}
 	}
 
-	private static function copyFiles(string $from, string $to, ?array $names = null, ?callable $customiser = null)
+	/**
+	 * @return  bool  False if no file matched or a file could not be copied; in strict mode these throw instead.
+	 */
+	private static function copyFiles(string $from, string $to, ?array $names = null, ?callable $customiser = null, bool $strict = false): bool
 	{
 		$container = self::getAWFContainer();
 
 		$finder = new Finder();
 		$finder->ignoreDotFiles(true)
 			->ignoreVCS(true)
-			->ignoreVCSIgnored(true)
 			->in($from)
 			->files();
 
@@ -475,8 +497,15 @@ abstract class InstallationScript
 
 		if (!$finder->hasResults())
 		{
-			return;
+			if ($strict)
+			{
+				throw new \RuntimeException("No static files found in $from");
+			}
+
+			return false;
 		}
+
+		$success = true;
 
 		foreach ($finder as $file)
 		{
@@ -489,8 +518,18 @@ abstract class InstallationScript
 				$container->fileSystem->mkdir($targetPath);
 			}
 
-			$container->fileSystem->copy($file->getPathname(), $target);
+			if (!$container->fileSystem->copy($file->getPathname(), $target))
+			{
+				if ($strict)
+				{
+					throw new \RuntimeException("Could not copy $file to $target");
+				}
+
+				$success = false;
+			}
 		}
+
+		return $success;
 	}
 
 	private static function getChangelogVersion(string $changeLogDirectory): ?string

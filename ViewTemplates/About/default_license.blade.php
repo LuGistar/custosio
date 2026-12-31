@@ -18,7 +18,7 @@ $copyrightYear = ($maxYear == 2023) ? "2023" : "2023–{$maxYear}";
 <p>
     @lang('PANOPTICON_APP_TITLE') - @lang('PANOPTICON_ABOUT_LBL_APP_SUBTITLE').
     <br>
-    @sprintf('PANOPTICON_ABOUT_LBL_COPYRIGHT', $copyrightYear)
+    @sprintf('PANOPTICON_ABOUT_LBL_COPYRIGHT', $this->escape($copyrightYear))
 </p>
 
 <div class="d-flex flex-column flex-md-row gap-2">
@@ -43,5 +43,5 @@ $copyrightYear = ($maxYear == 2023) ? "2023" : "2023–{$maxYear}";
 </div>
 
 <div class="text-body-tertiary my-3 mx-4">
-    @sprintf('PANOPTICON_ABOUT_LBL_PLEASE_READ_LICENSE', \Awf\Uri\Uri::base())
+    @sprintf('PANOPTICON_ABOUT_LBL_PLEASE_READ_LICENSE', $this->escape(\Awf\Uri\Uri::base()))
 </div>

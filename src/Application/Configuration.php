@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Application;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Application\Trait\DefaultConfigurationTrait;
 use Akeeba\Panopticon\Exception\Configuration\ReadOnlyRepository;
 use Awf\Application\Configuration as AWFConfiguration;
@@ -162,12 +163,48 @@ class Configuration extends AWFConfiguration
 				continue;
 			}
 
-			$this->set(strtolower(substr($k, 11)), $v);
+			$this->setFromEnvironment(strtolower(substr($k, 11)), $v);
 		}
 
 		$this->set('finished_setup', true);
 
 		return true;
+	}
+
+	/**
+	 * These switches accepted any value before they were validated, and anything which is not a "no" counted as "yes".
+	 */
+	private const LENIENT_SWITCHES = ['immediate_email', 'password_hibp', 'whois_lookups', 'mfa_counts_as_login_failure', 'eol_lookups'];
+
+	/**
+	 * An unusable checksum source from the environment must not stop the application from starting. It is ignored, so
+	 * the source counts as not configured. An unknown update channel is ignored the same way.
+	 */
+	private function setFromEnvironment(string $key, mixed $value): void
+	{
+		if ($key === 'checksums_base_url' && ChecksumSource::baseUrl($value) === null)
+		{
+			return;
+		}
+
+		try
+		{
+			$this->set($key, $value);
+		}
+		catch (\RuntimeException $e)
+		{
+			if ($key === 'update_channel')
+			{
+				return;
+			}
+
+			if (!in_array($key, self::LENIENT_SWITCHES, true))
+			{
+				throw $e;
+			}
+
+			$this->set($key, (bool) $value);
+		}
 	}
 
 	/**
@@ -225,7 +262,7 @@ class Configuration extends AWFConfiguration
 				$value = strtolower((string) $value ?: '') === 'true';
 			}
 
-			$this->set(substr($key, 11), $value);
+			$this->setFromEnvironment(substr($key, 11), $value);
 		}
 
 		return true;

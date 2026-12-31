@@ -25,7 +25,7 @@
  *
  * WHEN symfony/error-handler IS UPDATED: tests/Unit/Application/ErrorHandlerPatchesTest.php fails because the upstream
  * file hash changed. Re-copy the upstream class here, re-apply the marked modification, and update the hash in that
- * test. See patches/README.md. Or just run: phing fix-error-handling
+ * test. See patches/README.md. Or just run: bash build/fix-error-handling.sh
  * ---------------------------------------------------------------------------------------------------------------------
  */
 

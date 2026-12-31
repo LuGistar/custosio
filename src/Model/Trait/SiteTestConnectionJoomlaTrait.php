@@ -9,9 +9,11 @@ namespace Akeeba\Panopticon\Model\Trait;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteConnection\APIAccessRefused;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationHasPHPMessages;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBlocked;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBroken;
+use Akeeba\Panopticon\Exception\SiteConnection\APIEndpointNotFound;
 use Akeeba\Panopticon\Exception\SiteConnection\APIInvalidCredentials;
 use Akeeba\Panopticon\Exception\SiteConnection\cURLError;
 use Akeeba\Panopticon\Exception\SiteConnection\FrontendPasswordProtection;
@@ -24,6 +26,7 @@ use Awf\Uri\Uri;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\RequestOptions;
+use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 use stdClass;
 use Throwable;
@@ -61,6 +64,8 @@ trait SiteTestConnectionJoomlaTrait
 			$options[RequestOptions::HTTP_ERRORS]     = false;
 			$options[RequestOptions::CONNECT_TIMEOUT] = $connectTimeout;
 			$options[RequestOptions::TIMEOUT]         = $totalTimeout;
+			// The authenticated request would not be redirected elsewhere: say so before diagnosing another server.
+			$options[\Akeeba\Panopticon\Library\Http\HttpFactory::OPTION_SAME_ADDRESS] = true;
 
 			$session->set('testconnection.step', 'Unauthenticated access (can I even access the API at all?)');
 
@@ -121,9 +126,15 @@ trait SiteTestConnectionJoomlaTrait
 		}
 		elseif ($response->getStatusCode() === 404)
 		{
-			throw new WebServicesInstallerNotEnabled(
-				'Cannot list installed extensions. Web Services - Installer is not enabled.'
-			);
+			throw $this->notFoundDiagnosis((string) $bodyContent);
+		}
+		elseif ($this->isHttpAuthenticationChallenge($response))
+		{
+			throw $this->passwordProtectionDiagnosis();
+		}
+		elseif ($response->getStatusCode() === 401 && !$this->isJsonApiError((string) $bodyContent))
+		{
+			throw $this->accessRefusedDiagnosis();
 		}
 		elseif ($response->getStatusCode() !== 401)
 		{
@@ -140,7 +151,7 @@ trait SiteTestConnectionJoomlaTrait
 
 			if (!$canWorkAround)
 			{
-				throw new APIApplicationHasPHPMessages();
+				throw new APIApplicationHasPHPMessages('The API application prints PHP messages in front of its response');
 			}
 		}
 
@@ -175,33 +186,27 @@ trait SiteTestConnectionJoomlaTrait
 		}
 		elseif ($response->getStatusCode() === 404)
 		{
-			throw new WebServicesInstallerNotEnabled(
-				'Cannot list installed extensions. Web Services - Installer is not enabled.'
-			);
+			throw $this->notFoundDiagnosis((string) $bodyContent);
 		}
 		elseif ($response->getStatusCode() === 401)
 		{
-			try
+			/**
+			 * Joomla answers a wrong token with `{"errors":[{"title":"Forbidden"}]}` and no authentication challenge.
+			 * A web server which protects the site sends a challenge.
+			 */
+			if ($this->isHttpAuthenticationChallenge($response))
 			{
-				$temp = @json_decode($this->sanitizeJson($bodyContent), true);
-			}
-			catch (Exception)
-			{
-				$temp = null;
-			}
-
-			if (
-				is_array($temp) && isset($temp['errors']) && is_array($temp['errors'])
-				&& isset($temp['errors'][0])
-				&& is_array($temp['errors'][0])
-				&& isset($temp['errors'][0]['code'])
-				&& $temp['errors'][0]['code'] == 401
-			)
-			{
-				throw new APIInvalidCredentials('The API Token is invalid');
+				throw $this->passwordProtectionDiagnosis();
 			}
 
-			throw new FrontendPasswordProtection();
+			if (!$this->isJsonApiError((string) $bodyContent))
+			{
+				throw $this->accessRefusedDiagnosis();
+			}
+
+			throw new APIInvalidCredentials(
+				'The API Token is invalid, or the user it belongs to is not allowed to use the API (HTTP 401).'
+			);
 		}
 		elseif ($response->getStatusCode() !== 200)
 		{
@@ -221,29 +226,19 @@ trait SiteTestConnectionJoomlaTrait
 			$results = new stdClass();
 		}
 
-		if (empty($results?->data))
+		if (!isset($results->data))
+		{
+			throw new APIApplicationIsBroken('The API application does not work property (not a JSON:API document)');
+		}
+
+		if (empty($results->data))
 		{
 			throw new WebServicesInstallerNotEnabled(
 				'Cannot list installed extensions. Web Services - Installer is not enabled.'
 			);
 		}
 
-		// Check if Panopticon is enabled
-		$allEnabled = array_reduce(
-			array_filter(
-				$results->data,
-				fn(object $data) => str_contains($data->attributes?->name ?? '', 'Panopticon')
-			),
-			fn(bool $carry, object $data) => $carry
-			                                 && (($data->attributes?->status ?? null) == 1
-			                                     || $data->attributes?->enabled == 1),
-			true
-		);
-
-		if (!$allEnabled)
-		{
-			throw new PanopticonConnectorNotEnabled('The Panopticon Connector component or plugin is not enabled');
-		}
+		$this->ensureJoomlaConnectorEnabled($client);
 
 		if (!$getWarnings)
 		{
@@ -301,6 +296,122 @@ trait SiteTestConnectionJoomlaTrait
 		$this->updateDebugInfoInSession(null, null, null);
 
 		return $warnings;
+	}
+
+	/**
+	 * Is the connector installed and enabled? Display names play no part.
+	 *
+	 * Every `v1/panopticon/` route exists only while the web services plugin of the connector is enabled, and answers
+	 * only while its component is. The update sites list is the cheapest one: reading it only queries the database of
+	 * the site, whereas the extension routes make the site ask all its update servers.
+	 *
+	 * @param   \GuzzleHttp\Client  $client  The HTTP client of the connection test
+	 *
+	 * @return  void
+	 * @throws  PanopticonConnectorNotEnabled  When the connector is missing or disabled
+	 */
+	private function ensureJoomlaConnectorEnabled(\GuzzleHttp\Client $client): void
+	{
+		// The Joomla 3 connector is the API which has just answered.
+		if (str_ends_with(rtrim((string) $this->url, '/'), '/panopticon_api'))
+		{
+			return;
+		}
+
+		$this->getContainer()->segment->set('testconnection.step', 'Connector check (is the connector enabled?)');
+
+		[$url, $options] = $this->getRequestOptions($this, '/index.php/v1/panopticon/updatesites?page[limit]=1');
+		$options[RequestOptions::HTTP_ERRORS] = false;
+
+		try
+		{
+			$response    = $client->get($url, $options);
+			$bodyContent = (string) $response->getBody()->getContents();
+		}
+		catch (GuzzleException $e)
+		{
+			$this->updateDebugInfoInSession(null, null, $e);
+
+			throw $e;
+		}
+
+		// A successful answer can contain the download keys of update sites: do not keep it
+		$this->updateDebugInfoInSession($response, $response->getStatusCode() === 200 ? null : $bodyContent, null);
+
+		// No such route (plugin disabled or not installed) or no such component (disabled)
+		if ($response->getStatusCode() === 404)
+		{
+			throw new PanopticonConnectorNotEnabled(
+				'Custosio Connect is not installed, or its component or plugin is not enabled'
+			);
+		}
+
+		// The connector only serves Super Users
+		if (in_array($response->getStatusCode(), [401, 403], true))
+		{
+			throw new APIInvalidCredentials(
+				sprintf(
+					'Custosio Connect refuses the user of this API Token (HTTP %d); it must be a Super User.',
+					$response->getStatusCode()
+				)
+			);
+		}
+
+		$document = json_decode($this->sanitizeJson($bodyContent));
+
+		if ($response->getStatusCode() !== 200 || !isset($document->data))
+		{
+			$this->container->segment->setFlash('site_connection_http_code', $response->getStatusCode());
+
+			throw new APIApplicationIsBroken(
+				sprintf('The API application does not work property (HTTP %d)', $response->getStatusCode())
+			);
+		}
+	}
+
+	private function isJsonApiError(string $body): bool
+	{
+		$document = json_decode($this->sanitizeJson($body), true);
+
+		return is_array($document) && !empty($document['errors']) && is_array($document['errors']);
+	}
+
+	/**
+	 * Only a "not found" which the API application itself reports says anything about its plugins. Anything else means
+	 * the request never reached it. Joomla 3 sites keep the help about their own connector plugin.
+	 */
+	private function notFoundDiagnosis(string $body): RuntimeException
+	{
+		if ($this->isJsonApiError($body) || str_ends_with(rtrim((string) $this->url, '/'), '/panopticon_api'))
+		{
+			return new WebServicesInstallerNotEnabled(
+				'Cannot list installed extensions. Web Services - Installer is not enabled.'
+			);
+		}
+
+		return new APIEndpointNotFound(
+			'This address does not answer like a Joomla API endpoint (HTTP 404). Please check the URL of the site.'
+		);
+	}
+
+	private function accessRefusedDiagnosis(): APIAccessRefused
+	{
+		return new APIAccessRefused(
+			'The server refused the request (HTTP 401) without saying whether the token or an access restriction is the reason.'
+		);
+	}
+
+	private function isHttpAuthenticationChallenge(ResponseInterface $response): bool
+	{
+		return $response->getStatusCode() === 401
+			&& preg_match('/^\s*(Basic|Digest|Negotiate|NTLM)\b/i', $response->getHeaderLine('WWW-Authenticate')) === 1;
+	}
+
+	private function passwordProtectionDiagnosis(): FrontendPasswordProtection
+	{
+		return new FrontendPasswordProtection(
+			'The web server asks for a password before the API can be reached (HTTP 401).'
+		);
 	}
 
 }

@@ -27,51 +27,42 @@ class SelfUpdateFinder extends AbstractCallback
 
 	public function __invoke(object $task, Registry $storage): int
 	{
-		$this->logger->info('Checking for Panopticon updates');
+		$this->logger->info('Checking for Custosio updates');
 
 		/** @var Selfupdate $model */
 		$model = $this->container->mvcFactory->makeTempModel('Selfupdate');
 
-		if (!$model->hasUpdate())
+		$updateInfo = $model->getUpdateInformation();
+
+		if ($updateInfo->disabled)
+		{
+			$this->logger->debug('Update checks are switched off; not checking.');
+
+			return Status::OK->value;
+		}
+
+		if ($updateInfo->notConfigured)
+		{
+			$this->logger->debug('Self-update is not configured; not checking.');
+
+			return Status::OK->value;
+		}
+
+		if ($updateInfo->error !== null)
+		{
+			$this->logger->warning(sprintf('Cannot check for Custosio updates: %s', $updateInfo->error->value));
+
+			return Status::OK->value;
+		}
+
+		if (!$updateInfo->hasUpdate)
 		{
 			$this->logger->debug('No updates are available.');
 
 			return Status::OK->value;
 		}
 
-		try
-		{
-			$updateInfo = $model->getUpdateInformation();
-		}
-		catch (\Throwable)
-		{
-			$this->logger->debug('Could not retrieve update information.');
-
-			return Status::OK->value;
-		}
-
-		if ($updateInfo->stuck)
-		{
-			$this->logger->notice('Panopticon updates are stuck.');
-
-			return Status::OK->value;
-		}
-
-		if (!$updateInfo->loadedUpdate)
-		{
-			$this->logger->notice('Could not load Panopticon updates');
-
-			return Status::OK->value;
-		}
-
-		$latestVersion = $model->getLatestVersion();
-
-		if (empty($latestVersion))
-		{
-			$this->logger->notice('Could not find the latest Panopticon version');
-
-			return Status::OK->value;
-		}
+		$latestVersion = $updateInfo->latest;
 
 		// Check if this is the same as the last seen version. If so, no action will be taken.
 		$lastSeenVersion = $this->getLastSeenVersion();
@@ -84,7 +75,7 @@ class SelfUpdateFinder extends AbstractCallback
 		}
 
 		// Schedule a mail for all Super Users.
-		$this->logger->info(sprintf('Notifying Super Users about the new Panopticon version %s', $latestVersion->version));
+		$this->logger->info(sprintf('Notifying Super Users about the new Custosio version %s', $latestVersion->version));
 
 		$data      = (new Registry())
 			->loadArray(

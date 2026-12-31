@@ -73,7 +73,7 @@ final class BootstrapUtilities
 		if (defined('AKEEBA_PANOPTICON_CLI') || !@is_file(APATH_THEMES . '/system/incompatible.html'))
 		{
 			echo sprintf(
-				"Akeeba Panopticon requires PHP %s or later. Your server is using PHP %s." . PHP_EOL,
+				"Custosio requires PHP %s or later. Your server is using PHP %s." . PHP_EOL,
 				$minPHPVersion, PHP_VERSION
 			);
 
@@ -104,7 +104,7 @@ final class BootstrapUtilities
 
 		if (defined('AKEEBA_PANOPTICON_CLI') || !@is_file(APATH_THEMES . '/system/hhvm.html'))
 		{
-			echo "Akeeba Panopticon is not compatible with HHVM. Please use PHP proper." . PHP_EOL;
+			echo "Custosio is not compatible with HHVM. Please use PHP proper." . PHP_EOL;
 
 			exit(254);
 		}
@@ -127,7 +127,7 @@ final class BootstrapUtilities
 
 		if (defined('AKEEBA_PANOPTICON_CLI'))
 		{
-			echo "Akeeba Panopticon has not been installed correctly." . PHP_EOL;
+			echo "Custosio has not been installed correctly." . PHP_EOL;
 
 			exit(254);
 		}
@@ -193,7 +193,7 @@ final class BootstrapUtilities
 
 		if (!headers_sent())
 		{
-			http_response_code($flattened->getStatusCode());
+			http_response_code(self::getErrorStatus($exception, $flattened->getStatusCode()));
 
 			foreach ($flattened->getHeaders() as $name => $value)
 			{
@@ -202,6 +202,24 @@ final class BootstrapUtilities
 		}
 
 		echo $flattened->getAsString();
+	}
+
+	/**
+	 * The HTTP status for an uncaught exception.
+	 *
+	 * Symfony knows the status of its own HTTP exceptions only, so a refused or unknown page would count as a server
+	 * error. The code of the exception is used for the statuses the application throws on purpose.
+	 *
+	 * @param   Throwable  $exception  The uncaught exception.
+	 * @param   int        $rendered   The status determined by the renderer.
+	 *
+	 * @return  int
+	 */
+	public static function getErrorStatus(Throwable $exception, int $rendered): int
+	{
+		$code = $exception->getCode();
+
+		return $rendered === 500 && in_array($code, [400, 401, 403, 404, 503], true) ? $code : $rendered;
 	}
 
 	/**

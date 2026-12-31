@@ -12,12 +12,14 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Model\Trait\ApplyUserGroupsToSiteQueryTrait;
 use Akeeba\Panopticon\Model\Trait\CmsFamilyFilterSeparatorTrait;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Akeeba\Panopticon\Model\Trait\SecurityLevelFilterTrait;
 use Awf\Mvc\Model;
 use Awf\Utils\ArrayHelper;
 
 class Extupdates extends Model
 {
+	use SafeUserStateTrait;
 	use ApplyUserGroupsToSiteQueryTrait;
 	use CmsFamilyFilterSeparatorTrait;
 	use SecurityLevelFilterTrait;

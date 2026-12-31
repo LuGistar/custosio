@@ -17,7 +17,7 @@ if (empty($this->cronSecondsBehind)) return;
         @lang('PANOPTICON_MAIN_LBL_FALL_BEHIND')
     </h3>
     <div>
-        @sprintf('PANOPTICON_MAIN_LBL_FALL_BEHIND_MESSAGE', $this->cronSecondsBehind)
+        @sprintf('PANOPTICON_MAIN_LBL_FALL_BEHIND_MESSAGE', $this->escape($this->cronSecondsBehind))
     </div>
     <div>
         <a href="https://github.com/getpanopticon/panopticon/wiki/CRON-Jobs#busy-installations-will-need-more-than-one-cron-job"

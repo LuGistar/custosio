@@ -127,10 +127,10 @@ $isJoomla3       = str_ends_with(rtrim($this->item->url, '/'), '/panopticon_api'
     $body              = $session->get('testconnection.akeebabackup.body', null);
     $headers           = $session->get('testconnection.akeebabackup.headers', null);
     $exceptionType     = get_class($connectionError);
-    $exceptionMessage  = $connectionError->getMessage();
+    $exceptionMessage  = $this->item->redactSecrets($connectionError->getMessage());
     $exceptionFile     = $connectionError->getFile();
     $exceptionLine     = $connectionError->getLine();
-    $exceptionTrace    = $connectionError->getTraceAsString();
+    $exceptionTrace    = $this->item->redactTrace($connectionError->getTraceAsString());
     $hasRequestDebug   = is_int($http_status) || is_string($body)
                          || (is_array($headers)
                              && !empty($headers));

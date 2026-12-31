@@ -1,4 +1,4 @@
-### Akeeba Panopticon API — Self-update
+### Custosio API — Self-update
 ###
 ### Super-user only. Calls touch the local filesystem under APATH_ROOT and may replace
 ### running PHP files. DO NOT run against production without a fresh backup. The

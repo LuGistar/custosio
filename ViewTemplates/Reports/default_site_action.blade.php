@@ -22,7 +22,7 @@ $context = $item->context->get('context');
     @else
         <span class="fa fa-fw fa-xmark-circle text-danger" aria-hidden="true"></span>
     @endif
-    {{ $item->siteActionAsString() }}
+    {{{ $item->siteActionAsString() }}}
 </div>
 @if (!boolval($status))
     <div>

@@ -27,6 +27,8 @@ class Retriever
 {
 	use ContainerAwareTrait;
 
+	private const TIMEOUTS = ['connect_timeout' => 5, 'timeout' => 15];
+
 	/**
 	 * List of all possible icon definitions.
 	 *
@@ -154,7 +156,7 @@ class Retriever
 
 				try
 				{
-					$response = $client->get($def->url, $container->httpFactory->getDefaultRequestOptions());
+					$response = $client->get($def->url, self::TIMEOUTS + $container->httpFactory->getDefaultRequestOptions());
 					$data     = $response->getStatusCode() === 200 ? $response->getBody()->getContents() : null;
 				}
 				catch (GuzzleException)
@@ -234,7 +236,7 @@ class Retriever
 
 		try
 		{
-			$response   = $client->get($this->url, $container->httpFactory->getDefaultRequestOptions());
+			$response   = $client->get($this->url, self::TIMEOUTS + $container->httpFactory->getDefaultRequestOptions());
 			$this->html = $response->getStatusCode() === 200 ? $response->getBody()->getContents() : null;
 		}
 		catch (GuzzleException)

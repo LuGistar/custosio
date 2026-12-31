@@ -15,8 +15,14 @@ class UserAuthenticationPassword extends Authentication
 {
 	public function onAuthentication($params = []): bool
 	{
-		$password       = $params['password'] ?? '';
+		$password       = (string) ($params['password'] ?? '');
 		$hashedPassword = $this->user->getPassword();
+
+		// Far above any password which can be chosen. A NUL byte would cut the password off for bcrypt.
+		if (strlen($password) > 4096 || str_contains($password, "\0"))
+		{
+			return false;
+		}
 
 		if (str_starts_with($hashedPassword, '$2y$'))
 		{

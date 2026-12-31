@@ -12,7 +12,8 @@ defined('AKEEBA') || die;
 ?>
 
 <form action="@route('index.php?view=users&task=confirmreset')" method="post">
-    <input type="hidden" name="id" value="<?= intval($this->user->getId()) ?>">
+    <input type="hidden" name="{{{ $this->getContainer()->session->getCsrfToken()->getValue() }}}" value="1">
+    <input type="hidden" name="id" value="<?= intval($this->userId ?: $this->user->getId()) ?>">
 
     <div class="card card-body">
         <h2 class="card-title mb-4">
@@ -25,7 +26,7 @@ defined('AKEEBA') || die;
             </label>
             <div class="col-sm-9">
                 <input type="text" class="form-control" name="token" id="token"
-                       value="{{ $this->token ?? '' }}" required
+                       value="{{{ $this->token ?? '' }}}" required
                 >
             </div>
         </div>

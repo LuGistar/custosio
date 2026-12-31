@@ -31,7 +31,7 @@ use PhpMcp\Server\Server;
  */
 class McpServer
 {
-	private const SERVER_NAME = 'Akeeba Panopticon';
+	private const SERVER_NAME = 'Custosio';
 
 	public function __construct(private readonly Container $container) {}
 
@@ -111,7 +111,7 @@ class McpServer
 			->withCapabilities(ServerCapabilities::make(tools: true))
 			->withContainer(new ToolContainer($tools))
 			->withInstructions(
-				'Akeeba Panopticon monitors and manages Joomla and WordPress sites. Use these tools to inspect '
+				'Custosio monitors and manages Joomla and WordPress sites. Use these tools to inspect '
 				. 'sites, their updates, extensions, tasks, and overall health, and to trigger maintenance actions. '
 				. 'You can only see and act on the sites the authenticating user has access to.'
 			);

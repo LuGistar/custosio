@@ -20,7 +20,11 @@ defined('AKEEBA') || die;
             </h3>
         </div>
         <div class="card-body">
-            {{ $this->policyContent }}
+            @if (trim($this->policyContent) === '')
+                <p class="text-body-secondary mb-0">@lang('PANOPTICON_POLICIES_LBL_NO_CONTENT')</p>
+            @else
+                {{ \Akeeba\Panopticon\Library\Html\Purifier::purify($this->policyContent) }}
+            @endif
         </div>
     </div>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-docker compose down
-#docker compose build --no-cache php
-docker compose build php
-docker compose up -d
+docker compose --env-file .env.docker down
+#docker compose --env-file .env.docker build --no-cache php
+docker compose --env-file .env.docker build php
+docker compose --env-file .env.docker up -d

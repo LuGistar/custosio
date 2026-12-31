@@ -51,11 +51,11 @@ class ListSiteExtensions extends AbstractTool
 			'properties' => [
 				'site_id'      => [
 					'type'        => 'integer',
-					'description' => 'The numeric ID of the site in Panopticon.',
+					'description' => 'The numeric ID of the site in Custosio.',
 				],
 				'id'           => [
 					'type'        => 'integer',
-					'description' => 'Alias for site_id. The numeric ID of the site in Panopticon.',
+					'description' => 'Alias for site_id. The numeric ID of the site in Custosio.',
 				],
 				'updates_only' => [
 					'type'        => 'boolean',

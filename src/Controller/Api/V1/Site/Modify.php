@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Controller\Api\V1\Site;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
+use Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter;
 use Akeeba\Panopticon\Model\AuditLog;
 use Akeeba\Panopticon\Model\Site;
 use RuntimeException;
@@ -96,7 +97,7 @@ class Modify extends AbstractApiHandler
 				'enabled' => (bool) $site->enabled,
 				'cmsType' => $site->cmsType()->value,
 				'notes'   => $site->notes,
-				'config'  => $site->getConfig()->toObject(),
+				'config'  => SiteSecretsFilter::managerConfig($site->getConfig(), $this->container->userManager->getUser()),
 			],
 			200,
 			'Site updated successfully.'

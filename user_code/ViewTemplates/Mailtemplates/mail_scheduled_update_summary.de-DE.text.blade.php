@@ -54,7 +54,7 @@ Es wird aktuell {{ $cmsTypeHuman }} {{ $coreUpdates->current }} verwendet, was a
 ==============================================================================
 
 @if(empty($extensionUpdates))
-Keine {{{ $extensionNameHuman }}} Updates vorhanden.
+Keine {{ $extensionNameHuman }} Updates vorhanden.
 @else
 @if (count($extensionUpdates) == 1)
 Ein ausstehendes Erweiterungs-Update vorhanden.
@@ -63,7 +63,7 @@ Ein ausstehendes Erweiterungs-Update vorhanden.
 
 @endif
 @foreach($extensionUpdates as $item)
- * @if($site->cmsType() === CMSType::WORDPRESS)@if($item['type'] === 'plugin')[Plugin]@else[Theme]@endif@else#{{ $item['id'] }}@endif “{{{ strip_tags($item['name']) }}}” @if (!empty(trim($item['author_url'] ?? ''))) by {{{ strip_tags($item['author']) }}} @endif – from {{{ $item['current'] }}} to {{{ $item['new'] }}}
+ * @if($site->cmsType() === CMSType::WORDPRESS)@if($item['type'] === 'plugin')[Plugin]@else[Theme]@endif@else#{{ $item['id'] }}@endif “{{ strip_tags($item['name']) }}” @if (!empty(trim($item['author_url'] ?? ''))) by {{ strip_tags($item['author']) }} @endif – from {{ $item['current'] }} to {{ $item['new'] }}
 @endforeach
 @endif
 
@@ -71,11 +71,11 @@ Ein ausstehendes Erweiterungs-Update vorhanden.
 
 ******************************************************************************
 @if ($reportCoreUpdates && $reportExtensionUpdates)
-Vorhandener {{{ $cmsTypeHuman }}} und {{{ $extensionNameHuman }}} Update-Bericht für Site #{{ $site->id }} ({{{ $site->name }}})
+Vorhandener {{ $cmsTypeHuman }} und {{ $extensionNameHuman }} Update-Bericht für Site #{{ $site->id }} ({{ $site->name }})
 @elseif ($reportCoreUpdates)
-Vorhandener {{{ $cmsTypeHuman }}} Update-Bericht für Site #{{ $site->id }} ({{{ $site->name }}})
+Vorhandener {{ $cmsTypeHuman }} Update-Bericht für Site #{{ $site->id }} ({{ $site->name }})
 @elseif ($reportExtensionUpdates)
-Vorhandener {{{ $extensionNameHuman }}} Update-Bericht für Site #{{ $site->id }} ({{{ $site->name }}})
+Vorhandener {{ $extensionNameHuman }} Update-Bericht für Site #{{ $site->id }} ({{ $site->name }})
 @endif
 ******************************************************************************
 

@@ -52,7 +52,7 @@ defined('AKEEBA') || die;
                     </div>
                     <input type="text" class="form-control"
                            name="config[uptime.path]" id="config_uptime_path"
-                           value="{{ $site->getConfig()->get('uptime.path', '') }}"
+                           value="{{{ $site->getConfig()->get('uptime.path', '') }}}"
                     >
                 </div>
             </div>
@@ -65,7 +65,7 @@ defined('AKEEBA') || die;
             <div class="col-sm-9">
                 <input type="text" class="form-control"
                        name="config[uptime.string]" id="config_uptime_string"
-                       value="{{ $site->getConfig()->get('uptime.string', '') }}"
+                       value="{{{ $site->getConfig()->get('uptime.string', '') }}}"
                 >
                 <div class="form-text">@lang('PANOPTICON_SITES_FIELD_CONFIG_UPTIME_STRING_HELP')</div>
             </div>

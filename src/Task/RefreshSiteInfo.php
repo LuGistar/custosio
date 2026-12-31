@@ -9,13 +9,16 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Site;
 use Akeeba\Panopticon\Task\Trait\ApiRequestTrait;
+use Akeeba\Panopticon\Library\Task\RefreshOutcomeInterface;
 use Akeeba\Panopticon\Task\Trait\JsonSanitizerTrait;
+use Akeeba\Panopticon\Task\Trait\RefreshOutcomeTrait;
 use Akeeba\Panopticon\Task\Trait\SaveSiteTrait;
 use Awf\Database\Query;
 use Awf\Registry\Registry;
@@ -31,10 +34,11 @@ use function call_user_func_array as call_user_func_array1;
 	name: 'refreshsiteinfo',
 	description: 'PANOPTICON_TASKTYPE_REFRESHSITEINFO'
 )]
-class RefreshSiteInfo extends AbstractCallback
+class RefreshSiteInfo extends AbstractCallback implements RefreshOutcomeInterface
 {
 	use ApiRequestTrait;
 	use JsonSanitizerTrait;
+	use RefreshOutcomeTrait;
 	use SaveSiteTrait;
 
 	public function __invoke(object $task, Registry $storage): int
@@ -54,6 +58,11 @@ class RefreshSiteInfo extends AbstractCallback
 			onlyTheseIDs: $filterIDs,
 		);
 
+		if ($limitStart === 0)
+		{
+			$this->resetRefreshOutcome();
+		}
+
 		if (empty($siteIDs))
 		{
 			$this->logger->info('No sites in need to retrieve updated information for.');
@@ -66,6 +75,7 @@ class RefreshSiteInfo extends AbstractCallback
 			count($siteIDs)
 		));
 
+		$this->recordRefreshAttempts($siteIDs);
 		$this->fetchInfoForSiteIDs($siteIDs);
 
 		$storage->set('limitStart', $limitStart + $limit);
@@ -88,52 +98,50 @@ class RefreshSiteInfo extends AbstractCallback
 		 *
 		 * @see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
 		 */
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__sites');
+		return TableLock::transaction(
+			$db,
+			fn() => $db->lockTable('#__sites'),
+			function () use ($db, $force, $limit, $limitStart, $onlyTheseIDs): array {
+				$query = $this->buildSiteIDsForFetchInfoQuery($force, $onlyTheseIDs);
 
-		$query = $this->buildSiteIDsForFetchInfoQuery($force, $onlyTheseIDs);
+				$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
+				$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
 
-		$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
-		$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
+				/**
+				 * Update config.core.lastAttempt to avoid the same sites being fetched by another process.
+				 *
+				 * We may have more than one site information updater process executing simultaneously, e.g. the periodic task
+				 * and someone working on the CLI.
+				 *
+				 * Each process runs its own MySQL query which finds sites to fetch information for, based on each site's
+				 * config.core.lastAttempt value and the current date and time.
+				 *
+				 * By updating this value while the #__sites table is locked, as soon as we get a list of site IDs, before we
+				 * actually process the sites, we make sure that concurrent processes **cannot** select the sites we are going
+				 * to be processing in **this** process.
+				 *
+				 * The reason we do this instead of using a queue is that enqueueing sites ultimately suffers from a similar
+				 * problem. We can certainly lock the #__sites table to select all sites in need of an update and update the
+				 * queue. However, this is contingent upon having enough execution time to execute this atomically. On resource
+				 * constrained hosts with thousands of sites (and possibly a remote database) we might time out. This means we
+				 * would need to perform enqueueing in smaller batches, e.g. 100 sites at a time, which brings us back to the
+				 * issue of how do you enqueue sites without having more than one process try to enqueue the same site. This
+				 * becomes really hard to solve without using e.g. Redis, so it's better to fudge it with this trick than
+				 * implementing a semaphore system which would work on bottom-tier hosts. As always, there is method to my
+				 * madness.
+				 *
+				 * As a final note: if you use the --force flag in CLI you are bypassing this protection. The --force flag
+				 * really DOES FORCE things to happen, even if said things are utterly idiotic. You've been warned.
+				 */
+				if (!empty($siteIDs))
+				{
+					$updateQuery = $this->buildLastAttemptUpdateQuery($siteIDs);
+					$db->setQuery($updateQuery)->execute();
+				}
 
-		/**
-		 * Update config.core.lastAttempt to avoid the same sites being fetched by another process.
-		 *
-		 * We may have more than one site information updater process executing simultaneously, e.g. the periodic task
-		 * and someone working on the CLI.
-		 *
-		 * Each process runs its own MySQL query which finds sites to fetch information for, based on each site's
-		 * config.core.lastAttempt value and the current date and time.
-		 *
-		 * By updating this value while the #__sites table is locked, as soon as we get a list of site IDs, before we
-		 * actually process the sites, we make sure that concurrent processes **cannot** select the sites we are going
-		 * to be processing in **this** process.
-		 *
-		 * The reason we do this instead of using a queue is that enqueueing sites ultimately suffers from a similar
-		 * problem. We can certainly lock the #__sites table to select all sites in need of an update and update the
-		 * queue. However, this is contingent upon having enough execution time to execute this atomically. On resource
-		 * constrained hosts with thousands of sites (and possibly a remote database) we might time out. This means we
-		 * would need to perform enqueueing in smaller batches, e.g. 100 sites at a time, which brings us back to the
-		 * issue of how do you enqueue sites without having more than one process try to enqueue the same site. This
-		 * becomes really hard to solve without using e.g. Redis, so it's better to fudge it with this trick than
-		 * implementing a semaphore system which would work on bottom-tier hosts. As always, there is method to my
-		 * madness.
-		 *
-		 * As a final note: if you use the --force flag in CLI you are bypassing this protection. The --force flag
-		 * really DOES FORCE things to happen, even if said things are utterly idiotic. You've been warned.
-		 */
-		if (!empty($siteIDs))
-		{
-			$updateQuery = $this->buildLastAttemptUpdateQuery($siteIDs);
-			$db->setQuery($updateQuery)->execute();
-		}
-
-		// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-		$db->setQuery('COMMIT')->execute();
-		$db->unlockTables();
-		$db->setQuery('SET autocommit = 1')->execute();
-
-		return $siteIDs;
+				return $siteIDs;
+			}
+		);
 	}
 
 	/**
@@ -354,7 +362,7 @@ class RefreshSiteInfo extends AbstractCallback
 						)
 					);
 
-					$this->saveSite(
+					$saved = $this->saveSite(
 						$site,
 						function (Site $site) use ($rawData, $document, $attributes): void
 						{
@@ -442,9 +450,13 @@ class RefreshSiteInfo extends AbstractCallback
 						}
 					);
 
+					$this->recordRefreshResult((int) $site->id, $saved);
+
 					return $response;
 				},
 				function (Throwable $e) use ($site): void {
+					$this->recordRefreshError((int) $site->id, $e);
+
 					$this->logger->error(sprintf(
 						'Could not retrieve information for Joomla! site #%d (%s). The server replied with the following error: %s',
 						$site->id, $site->name, $e->getMessage()
@@ -509,7 +521,7 @@ class RefreshSiteInfo extends AbstractCallback
 						)
 					);
 
-					$this->saveSite(
+					$saved = $this->saveSite(
 						$site,
 						function (Site $site) use ($rawData, $document): void
 						{
@@ -600,9 +612,13 @@ class RefreshSiteInfo extends AbstractCallback
 						}
 					);
 
+					$this->recordRefreshResult((int) $site->id, $saved);
+
 					return $response;
 				},
 				function (Throwable $e) use ($site): void {
+					$this->recordRefreshError((int) $site->id, $e);
+
 					$this->logger->error(sprintf(
 						'Could not retrieve information for WordPress site #%d (%s). The server replied with the following error: %s',
 						$site->id, $site->name, $e->getMessage()
@@ -658,6 +674,12 @@ class RefreshSiteInfo extends AbstractCallback
 	{
 		try
 		{
+			// The connection is forgotten when the URL, token or CMS type changes; find it again
+			if (empty($site->getConfig()->get('akeebabackup.info')))
+			{
+				$site->testAkeebaBackupConnection(true);
+			}
+
 			$records = $site->akeebaBackupGetBackups(false, 0, 1, true);
 		}
 		catch (Throwable)

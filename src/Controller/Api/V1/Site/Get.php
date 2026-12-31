@@ -20,7 +20,7 @@ use Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter;
  *
  * NOTE on the `config` field: those who may manage the site (Superusers, its Managers, its Self-serve owner) get the full site configuration Registry
  * verbatim — including download keys, basic-auth credentials and any other secrets stored against the site (master
- * plan decision #8). Everyone else only gets the parts listed in {@see SiteSecretsFilter}. Keep
+ * plan decision #8). The exception is the connector token, which only Superusers get. Everyone else only gets the parts listed in {@see SiteSecretsFilter}. Keep
  * assets/api/docs/sites.md in step with this.
  *
  * @since  1.4.0
@@ -34,7 +34,8 @@ class Get extends AbstractApiHandler
 		$site = $this->getReadableSite($id);
 
 		$config  = $site->getConfig();
-		$isAdmin = $this->container->userManager->getUser()->canManageSite($site);
+		$user    = $this->container->userManager->getUser();
+		$isAdmin = $user->canManageSite($site);
 
 		$toIso = function ($value): ?string
 		{
@@ -70,7 +71,7 @@ class Get extends AbstractApiHandler
 			'modified_on' => $toIso($site->modified_on),
 			'modified_by' => $site->modified_by !== null ? (int) $site->modified_by : null,
 			'notes'       => $site->notes,
-			'config'      => $isAdmin ? $config->toObject() : SiteSecretsFilter::config($config),
+			'config'      => $isAdmin ? SiteSecretsFilter::managerConfig($config, $user) : SiteSecretsFilter::config($config),
 		]);
 	}
 }

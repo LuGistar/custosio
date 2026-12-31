@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Library\Database\SchemaVerifier;
 use Akeeba\Panopticon\Model\Setup;
 use Awf\Database\Installer;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -55,6 +56,21 @@ class DatabaseUpdate extends AbstractCommand
 		try
 		{
 			$installer->updateSchema();
+
+			// The installer ignores the errors of some actions: check that the changes are really there.
+			$verifier = new SchemaVerifier($container);
+			$verifier->setXmlDirectory(APATH_ROOT . '/src/schema');
+			$pending = $verifier->getPendingChanges();
+
+			if ($pending)
+			{
+				$this->ioStyle->error([
+					'The database update is incomplete. Missing: ' . implode(', ', $pending),
+					'Check the privileges of the database user (ALTER, CREATE) and the free space of the database server.',
+				]);
+
+				return Command::FAILURE;
+			}
 
 			Setup::runPostSchemaMigrations($container);
 		}

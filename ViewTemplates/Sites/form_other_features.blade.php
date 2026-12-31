@@ -22,7 +22,7 @@ $extra   = $this->getContainer()->eventDispatcher->trigger('onSiteDisplayAddEdit
         <div class="input-group">
             <input type="text" class="form-control"
                    name="config[config.ssl.warning]" id="config_ssl_warning"
-                   value="{{ $config->get('config.ssl.warning', 7) }}"
+                   value="{{{ $config->get('config.ssl.warning', 7) }}}"
             >
             <div class="input-group-text">
                 @lang('PANOPTICON_SYSCONFIG_LBL_UOM_DAYS')
@@ -42,7 +42,7 @@ $extra   = $this->getContainer()->eventDispatcher->trigger('onSiteDisplayAddEdit
         <div class="input-group">
             <input type="text" class="form-control"
                    name="config[config.domain.warning]" id="config_domain_warning"
-                   value="{{ $config->get('config.domain.warning', 180) }}"
+                   value="{{{ $config->get('config.domain.warning', 180) }}}"
             >
             <div class="input-group-text">
                 @lang('PANOPTICON_SYSCONFIG_LBL_UOM_DAYS')
@@ -62,7 +62,7 @@ $extra   = $this->getContainer()->eventDispatcher->trigger('onSiteDisplayAddEdit
         <div class="input-group">
             <input type="text" class="form-control"
                    name="config[config.backup.max_age]" id="config_backup_max_age"
-                   value="{{ $config->get('config.backup.max_age', 168) }}"
+                   value="{{{ $config->get('config.backup.max_age', 168) }}}"
             >
             <div class="input-group-text">
                 @lang('PANOPTICON_SYSCONFIG_LBL_UOM_HOURS')

@@ -45,9 +45,9 @@ class DatabaseBackup extends AbstractCallback
 
 		$backupObject->setLogger($this->logger);
 
-		$timer = new Timer(5, 75);
+		$timer = $this->getTimer();
 
-		while ($timer->getTimeLeft())
+		do
 		{
 			if (!$backupObject->execute())
 			{
@@ -58,9 +58,15 @@ class DatabaseBackup extends AbstractCallback
 				return Status::OK->value;
 			}
 
-			$storage->set('frozenState', json_encode($backupObject));
+			$storage->set('frozenState', json_encode($backupObject, JSON_THROW_ON_ERROR));
 		}
+		while ($timer->getTimeLeft() > 0);
 
 		return Status::WILL_RESUME->value;
+	}
+
+	protected function getTimer(): Timer
+	{
+		return new Timer(5, 75);
 	}
 }

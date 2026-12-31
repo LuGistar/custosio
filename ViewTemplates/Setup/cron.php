@@ -36,7 +36,7 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 	<p class="lead text-center fw-medium alert alert-info">
 		<?= $this->getLanguage()->text($ctaLangString) ?>
 	</p>
-	<p class="small text-muted text-center <?= $whatsNextClass ?>">
+	<p class="small text-muted text-center <?= $this->escape($whatsNextClass) ?>">
 		<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_SUBHEAD_BREATHE') ?>
 	</p>
 
@@ -68,7 +68,7 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_CLI_CREATE_A_JOB') ?>
 					</p>
 					<p>
-						<code><i><?= $displayPhpPath ?></i> <?= APATH_ROOT ?>/cli/panopticon.php task:run --loop >/dev/null 2>&1</code>
+						<code><i><?= $this->escape($displayPhpPath) ?></i> <?= $this->escape(APATH_ROOT) ?>/cli/panopticon.php task:run --loop >/dev/null 2>&1</code>
 					</p>
 					<?php if ($phpPath === null): ?>
 					<p>
@@ -201,7 +201,7 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WEB_IF_URL_CRON') ?>
 					</p>
 					<p>
-						<code><?= Uri::base() ?>index.php?view=cron&key=<?= $this->cronKey ?></code>
+						<code><?= $this->escape(Uri::base()) ?>index.php?view=cron&key=<?= $this->escape($this->cronKey) ?></code>
 					</p>
 					<p>
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WEB_IF_REGULAR_CRON') ?>
@@ -209,17 +209,17 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 					<p>
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WEB_WGET') ?>
 						<br>
-						<code>wget --no-check-certificate --max-redirect=20 "<?= Uri::base() ?>index.php?view=cron&key=<?= $this->cronKey ?>" -O - >/dev/null 2>&1</code>
+						<code>wget --no-check-certificate --max-redirect=20 "<?= $this->escape(Uri::base()) ?>index.php?view=cron&key=<?= $this->escape($this->cronKey) ?>" -O - >/dev/null 2>&1</code>
 					</p>
 					<p>
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WEB_CURL') ?>
 						<br>
-						<code>curl -k -L "<?= Uri::base() ?>index.php?view=cron&key=<?= $this->cronKey ?>" >/dev/null 2>&1</code>
+						<code>curl -k -L "<?= $this->escape(Uri::base()) ?>index.php?view=cron&key=<?= $this->escape($this->cronKey) ?>" >/dev/null 2>&1</code>
 					</p>
 					<p>
 						<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WEB_POWERSHELL') ?>
 						<br>
-						<code>Invoke-WebRequest -SkipCertificateCheck -URI <?= Uri::base() ?>index.php?view=cron&key=<?= $this->cronKey ?></code>
+						<code>Invoke-WebRequest -SkipCertificateCheck -URI <?= $this->escape(Uri::base()) ?>index.php?view=cron&key=<?= $this->escape($this->cronKey) ?></code>
 					</p>
 
 					<div class="alert alert-warning">
@@ -271,7 +271,7 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 		</div>
 	</div>
 
-	<div id="whatNextAfterCron" class="<?= $whatsNextClass ?>">
+	<div id="whatNextAfterCron" class="<?= $this->escape($whatsNextClass) ?>">
 		<h3><?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WHAT_NEXT') ?></h3>
 		<p>
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_WHAT_NEXT_BENCHMARK_INFO') ?>
@@ -331,7 +331,7 @@ $displayPhpPath     = $phpPath ?? (PHP_OS_FAMILY === 'Windows' ? 'C:\\path\\to\\
 		<p id="errorMessage" class="text-danger">
 		</p>
 		<div class="d-grid gap-2 d-sm-flex justify-content-sm-center align-items-center">
-			<a href="<?= Uri::current() ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
+			<a href="<?= $this->escape(Uri::current()) ?>" role="button" class="btn btn-warning btn-lg px-4 gap-3">
 				<span class="fa fa-refresh" aria-hidden="true"></span>
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_CRON_BENCHMARK_FAILED_BTN_RETRY') ?>
 			</a>

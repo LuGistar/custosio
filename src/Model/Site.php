@@ -9,12 +9,17 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteRefreshDisabled;
+use Akeeba\Panopticon\Exception\SiteRefreshFailed;
+use Akeeba\Panopticon\Library\Task\RefreshOutcomeInterface;
 use Akeeba\Panopticon\Library\Cache\CallbackController;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel;
 use Akeeba\Panopticon\Library\Enumerations\JoomlaUpdateRunState;
 use Akeeba\Panopticon\Library\Enumerations\WordPressUpdateRunState;
 use Akeeba\Panopticon\Library\Security\ForbiddenIpRanges;
+use Akeeba\Panopticon\Library\Whois\GuardedCurlLoader;
+use Akeeba\Panopticon\Library\Security\SiteConfigInput;
 use Akeeba\Panopticon\Library\SiteInfo\Retriever;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Trait\AdminToolsIntegrationTrait;
@@ -22,6 +27,7 @@ use Akeeba\Panopticon\Model\Trait\AkeebaBackupIntegrationTrait;
 use Akeeba\Panopticon\Model\Trait\CoreChecksumsIntegrationTrait;
 use Akeeba\Panopticon\Model\Trait\ApplyUserGroupsToSiteQueryTrait;
 use Akeeba\Panopticon\Model\Trait\CmsFamilyFilterSeparatorTrait;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Akeeba\Panopticon\Model\Trait\SiteJoomlaUpdateDoctorTrait;
 use Akeeba\Panopticon\Model\Trait\SiteTestConnectionJoomlaTrait;
 use Akeeba\Panopticon\Model\Trait\SiteTestConnectionWPTrait;
@@ -42,7 +48,6 @@ use Exception;
 use GuzzleHttp\Promise\Utils;
 use GuzzleHttp\RequestOptions;
 use Iodev\Whois\Factory as WhoisFactory;
-use Iodev\Whois\Loaders\CurlLoader;
 use Psr\Cache\CacheException;
 use Psr\Cache\InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
@@ -69,6 +74,7 @@ use Throwable;
  */
 class Site extends DataModel
 {
+	use SafeUserStateTrait;
 	use ApiRequestTrait;
 	use AkeebaBackupIntegrationTrait;
 	use AdminToolsIntegrationTrait;
@@ -89,6 +95,9 @@ class Site extends DataModel
 	 * @since 1.0.6
 	 */
 	private ?Registry $configAsRegistry = null;
+
+	/** @var   null|string The connection settings the Akeeba Backup connection was last detected with */
+	private ?string $akeebaBackupDetectedFor = null;
 
 	/**
 	 * Group ID to group names map (used as cache).
@@ -112,7 +121,8 @@ class Site extends DataModel
 
 	public function reset($useDefaults = true, $resetRelations = false)
 	{
-		$this->configAsRegistry = null;
+		$this->akeebaBackupDetectedFor = null;
+		$this->configAsRegistry        = null;
 		$this->groupMaps        = null;
 
 		return parent::reset($useDefaults, $resetRelations);
@@ -382,6 +392,12 @@ class Site extends DataModel
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_NO_URL'));
 		}
 
+		// Only a new address is checked, so that the records of existing sites can always be saved
+		if (!self::isAcceptableUrl((string) $this->url) && $this->url !== $this->getStoredRecord()?->url)
+		{
+			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_URL_INVALID'));
+		}
+
 		$cmsType = $this->getConfig()->get('cmsType', 'joomla');
 		$this->getConfig()->set(
 			'cmsType',
@@ -396,7 +412,128 @@ class Site extends DataModel
 
 		$this->checkUrlAgainstForbiddenIpRanges($this->url);
 
+		$this->discardOutdatedAkeebaBackupConnection();
+
 		return $this;
+	}
+
+	/**
+	 * Is this, as entered, a web address? The scheme may be left out, in which case HTTP is assumed.
+	 *
+	 * This must look at what was entered: cleanUrl() turns nearly anything into something which looks like an address.
+	 *
+	 * @param   string  $url  The address as entered
+	 *
+	 * @return  bool
+	 */
+	public static function isAcceptableUrl(string $url): bool
+	{
+		$url = trim($url);
+
+		if (preg_match('#^([a-z][a-z0-9+.\-]*)://#i', $url, $matches))
+		{
+			if (!in_array(strtolower($matches[1]), ['http', 'https']))
+			{
+				return false;
+			}
+
+			$url = substr($url, strlen($matches[0]));
+		}
+		elseif (preg_match('#^(data|file|javascript|mailto|tel|vbscript):#i', $url))
+		{
+			return false;
+		}
+		elseif (str_starts_with($url, '//'))
+		{
+			$url = substr($url, 2);
+		}
+
+		$authority = substr($url, 0, strcspn($url, '/?#'));
+
+		if (($at = strrpos($authority, '@')) !== false)
+		{
+			$authority = substr($authority, $at + 1);
+		}
+
+		if (preg_match('#^\[([0-9a-f:.]+)(%[0-9a-z_.\-]+)?](:\d{1,5})?$#i', $authority, $matches))
+		{
+			return filter_var($matches[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false;
+		}
+
+		return preg_match('#^[\p{L}\p{M}\p{N}_\-]+(\.[\p{L}\p{M}\p{N}_\-]+)*\.?(:\d{1,5})?$#u', $authority) === 1;
+	}
+
+	/**
+	 * Would saving this address leave the site where it was loaded from? The connector token goes to whatever is stored,
+	 * so those who do not get to see it may only change the address together with the token. Call this before anything
+	 * of the request is applied to the URL.
+	 *
+	 * @param   string   $url         The address as entered
+	 * @param   string   $cmsType     The CMS type the site is going to be saved with
+	 * @param   CMSType  $storedType  The CMS type the site has now
+	 *
+	 * @since   __DEPLOY_VERSION__
+	 */
+	public function keepsStoredAddress(string $url, string $cmsType, CMSType $storedType): bool
+	{
+		$type = CMSType::tryFrom($cmsType) ?? $storedType;
+
+		return $this->cleanUrl($url, $type) === $this->cleanUrl($this->url, $storedType);
+	}
+
+	private function getStoredRecord(): ?object
+	{
+		if (!$this->getId())
+		{
+			return null;
+		}
+
+		$db    = $this->getContainer()->db;
+		$query = $db->getQuery(true)
+			->select([$db->quoteName('url'), $db->quoteName('config')])
+			->from($db->quoteName('#__sites'))
+			->where($db->quoteName('id') . ' = ' . (int) $this->getId());
+
+		return $db->setQuery($query)->loadObject();
+	}
+
+	/**
+	 * The stored Akeeba Backup connection belongs to the URL, token and CMS type it was detected with. It is removed when
+	 * any of these changes, unless it has been detected anew for the new ones.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	private function discardOutdatedAkeebaBackupConnection(): void
+	{
+		$stored = $this->getStoredRecord();
+
+		if ($stored === null)
+		{
+			return;
+		}
+
+		$config  = new Registry($this->getFieldValue('config') ?: '{}');
+		$current = $this->connectionFingerprint($this->url, $config);
+
+		if (
+			$current === $this->akeebaBackupDetectedFor
+			|| $current === $this->connectionFingerprint($stored->url, new Registry($stored->config ?: '{}'))
+			|| ($config->get('akeebabackup.info') === null && $config->get('akeebabackup.endpoint') === null)
+		)
+		{
+			return;
+		}
+
+		$config->set('akeebabackup.info', null);
+		$config->set('akeebabackup.endpoint', null);
+		$this->setFieldValue('config', $config->toString());
+	}
+
+	private function connectionFingerprint(?string $url, Registry $config): string
+	{
+		$type = CMSType::tryFrom((string) $config->get('cmsType', 'joomla')) ?? CMSType::JOOMLA;
+
+		return json_encode([$this->cleanUrl($url, $type), (string) $config->get('config.apiKey', ''), $type->value]);
 	}
 
 	/**
@@ -422,7 +559,7 @@ class Site extends DataModel
 	{
 		$forbidden = ForbiddenIpRanges::fromConfig($this->getContainer());
 
-		// The policy is disabled by default. Do no work — and crucially, no DNS lookup — when there are no ranges.
+		// The operator has emptied the list: the policy is off. Do no work — and crucially, no DNS lookup — when there are no ranges.
 		if ($forbidden->isEmpty())
 		{
 			return;
@@ -455,6 +592,62 @@ class Site extends DataModel
 		 * time. The user only needs to know the URL is not usable.
 		 */
 		throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_URL_FORBIDDEN_IP'));
+	}
+
+	/**
+	 * Mask this site's credentials in text which the site may have written itself.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	public function redactSecrets(string $text): string
+	{
+		return \Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::response($text, $this->url, $this->getConfig());
+	}
+
+	/**
+	 * The same for structured data, e.g. the context of a log entry.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	public function redactData(mixed $data): array
+	{
+		return (array) $this->redactValues($data);
+	}
+
+	/**
+	 * Masks the text values of decoded data. Keys, types and structure stay as they are, so the result can still be
+	 * acted upon.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	public function redactValues(mixed $data): mixed
+	{
+		if (is_string($data))
+		{
+			return $this->redactSecrets($data);
+		}
+
+		if (is_array($data))
+		{
+			return array_map($this->redactValues(...), $data);
+		}
+
+		if (is_object($data))
+		{
+			return (object) array_map($this->redactValues(...), get_object_vars($data));
+		}
+
+		return $data;
+	}
+
+	/**
+	 * A stack trace without the string arguments, which are cut short and therefore cannot be masked reliably.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	public function redactTrace(string $trace): string
+	{
+		return $this->redactSecrets(\Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::trace($trace));
 	}
 
 	public function testConnection(bool $getWarnings = true): array
@@ -626,7 +819,10 @@ class Site extends DataModel
 		}
 
 		// Merge incoming config into the existing one (or an empty Registry on add).
-		$config = $isAdd ? new Registry() : $this->getConfig();
+		$config      = $isAdd ? new Registry() : $this->getConfig();
+		$storedToken = (string) $config->get('config.apiKey', '');
+		$storedType  = $isAdd ? CMSType::JOOMLA : $this->cmsType();
+		$newToken    = '';
 		$groups = (array) ($config->get('config.groups', []) ?: []);
 
 		// What the site had stored as groups which receive the log files, before the payload is applied
@@ -634,8 +830,27 @@ class Site extends DataModel
 
 		if (isset($payload['config']) && is_array($payload['config']))
 		{
-			foreach ($payload['config'] as $key => $value)
+			$extraKeys = array_merge(
+				[], ...array_filter(
+					$this->getContainer()->eventDispatcher->trigger('onSiteConfigKeys'), 'is_array'
+				)
+			);
+
+			// Only known keys with valid values are taken from the request; anything else stored stays as it is
+			foreach (SiteConfigInput::filterApi($payload['config'], $extraKeys) as $key => $value)
 			{
+				// NULL resets a stored value, like for every other key
+				if ($key === 'config.apiKey' && $value !== null)
+				{
+					$newToken = trim((string) $value);
+
+					// An empty token does not remove the stored one
+					if ($newToken === '' && !$isAdd)
+					{
+						continue;
+					}
+				}
+
 				$config->set($key, $value);
 			}
 		}
@@ -667,7 +882,7 @@ class Site extends DataModel
 			}
 		}
 
-		// Same rule as the site form, however the payload names the key (flat, or inside a node it replaces)
+		// Same rule as the site form, however the payload names the key (flat or nested)
 		$logGroups = self::filterEmailLogGroupsFor(
 			$apiUser, $config->get('config.core_update.email_log_groups'), $storedLogGroups, $groups
 		);
@@ -675,6 +890,17 @@ class Site extends DataModel
 		if ($logGroups !== null || $config->get('config.core_update.email_log_groups') !== null)
 		{
 			$config->set('config.core_update.email_log_groups', $logGroups);
+		}
+
+		if (
+			$storedToken !== '' && $newToken === '' && !$apiUser->isSuperUser()
+			&& !$this->keepsStoredAddress(
+				(string) (array_key_exists('url', $payload) ? $payload['url'] : $this->url),
+				(string) $config->get('cmsType', 'joomla'), $storedType
+			)
+		)
+		{
+			throw new RuntimeException('Send the API token (config.apiKey) along with a new address of the site.', 422);
 		}
 
 		$data = [];
@@ -731,11 +957,42 @@ class Site extends DataModel
 		$registry->set('force', true);
 		$registry->set('filter.ids', [$this->getId()]);
 
+		$this->assertRefreshable();
+
 		do
 		{
 			$return = $callback($dummy, $registry);
 		}
 		while ($return === Status::WILL_RESUME->value);
+
+		$this->assertRefreshed($callback);
+	}
+
+	/**
+	 * Disabled sites are skipped by the refresh tasks; do not let that look like a successful refresh.
+	 *
+	 * @throws  SiteRefreshDisabled
+	 */
+	private function assertRefreshable(): void
+	{
+		if (!$this->enabled)
+		{
+			throw new SiteRefreshDisabled('The site is disabled, therefore it was not refreshed.');
+		}
+	}
+
+	/**
+	 * The refresh tasks record errors instead of throwing them. Report them to whoever asked for this one site.
+	 *
+	 * @throws  SiteRefreshFailed
+	 */
+	private function assertRefreshed(object $callback): void
+	{
+		if ($callback instanceof RefreshOutcomeInterface && !$callback->hasRefreshed((int) $this->getId()))
+		{
+			throw $callback->getRefreshFailure((int) $this->getId())
+			      ?? new SiteRefreshFailed('The site did not return any usable data.');
+		}
 	}
 
 	/**
@@ -762,11 +1019,15 @@ class Site extends DataModel
 		$registry->set('forceUpdates', $forceUpdates);
 		$registry->set('filter.ids', [$this->getId()]);
 
+		$this->assertRefreshable();
+
 		do
 		{
 			$return = $callback($dummy, $registry);
 		}
 		while ($return === Status::WILL_RESUME->value);
+
+		$this->assertRefreshed($callback);
 	}
 
 	/**
@@ -775,6 +1036,14 @@ class Site extends DataModel
 	 * @return  string
 	 */
 	public function getBaseUrl(): string
+	{
+		return \Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::url($this->getConnectionBaseUrl());
+	}
+
+	/**
+	 * For outbound requests only. Use getBaseUrl() for presentation.
+	 */
+	public function getConnectionBaseUrl(): string
 	{
 		$url = rtrim($this->url, "/ \t\n\r\0\x0B");
 
@@ -1180,6 +1449,8 @@ class Site extends DataModel
 		{
 			$config                 = $this->getFieldValue('config');
 			$this->configAsRegistry = ($config instanceof Registry) ? $config : (new Registry($config));
+			// Also covers what was stored before it was masked
+			$this->maskDiagnostics($this->configAsRegistry);
 		}
 
 		return $this->configAsRegistry;
@@ -1255,7 +1526,12 @@ class Site extends DataModel
 							{
 								$message = array_shift($errors);
 
-								throw new RuntimeException($message);
+								// The new key is not stored yet, therefore it has to be named
+								throw new RuntimeException(
+									\Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::mask(
+										$this->redactSecrets((string) $message), [$key]
+									)
+								);
 							}
 
 							$data = $document?->data;
@@ -1278,10 +1554,13 @@ class Site extends DataModel
 							return true;
 						},
 						function (Throwable $e): void {
+							// The details can contain the site's URL; they belong in the log only.
+							$this->getContainer()->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+
 							throw new RuntimeException(
 								sprintf(
-									'Could not save the Download Key for site #%d (%s). The server replied with the following error: %s',
-									$this->id, $this->name, $e->getMessage()
+									'Could not save the Download Key for site #%d (%s). The request to the site failed.',
+									$this->id, $this->name
 								)
 							);
 						}
@@ -1644,8 +1923,10 @@ class Site extends DataModel
 
 		return $callbackController
 			->get(
-				fn($minSize, $type) => (new Retriever($this->getContainer(), $this->getBaseUrl(), true))
-					->getIconUrl($minSize, $type, true, $asDataUrl),
+				fn($minSize, $type) => \Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::url(
+					(new Retriever($this->getContainer(), $this->getConnectionBaseUrl(), true))
+						->getIconUrl($minSize, $type, true, $asDataUrl)
+				),
 				[$minSize, $type],
 				$cacheKey,
 				31536000
@@ -1688,6 +1969,13 @@ class Site extends DataModel
 	{
 		/** @var \Akeeba\Panopticon\Container $container */
 		$container          = $this->getContainer();
+
+		// The domain names of the managed sites must not leave this server when the lookups are switched off.
+		if (!$container->appConfig->get('whois_lookups', true))
+		{
+			return null;
+		}
+
 		$pool               = $container->cacheFactory->pool('whois');
 		$callbackController = new CallbackController(
 			$container,
@@ -1709,9 +1997,7 @@ class Site extends DataModel
 						       $parts              = explode('.', $hostname);
 						       $parts              = array_slice($parts, -2);
 						       $applicableHostname = implode('.', $parts);
-						       $info               = WhoisFactory::get()
-							       ->createWhois(new CurlLoader($timeout))
-							       ->loadDomainInfo($applicableHostname);
+						       $info               = $this->loadDomainInfo($applicableHostname, $timeout);
 					       }
 					       catch (Exception)
 					       {
@@ -1735,6 +2021,16 @@ class Site extends DataModel
 				       $cacheKey,
 				       86400
 			       );
+	}
+
+	/**
+	 * Ask the WHOIS server of the registry about a domain.
+	 */
+	protected function loadDomainInfo(string $domain, int $timeout): mixed
+	{
+		return WhoisFactory::get()
+			->createWhois(new GuardedCurlLoader($this->getContainer(), $timeout))
+			->loadDomainInfo($domain);
 	}
 
 	public function getDomainValidityStatus(): int
@@ -1867,50 +2163,92 @@ class Site extends DataModel
 		 */
 		$forbidden = ForbiddenIpRanges::fromConfig($this->getContainer());
 
-		// The policy is disabled by default. Do no work — and crucially, no DNS lookup — when there are no ranges.
-		if (!$forbidden->isEmpty() && $forbidden->isForbiddenHost($hostname))
-		{
-			$this->getContainer()->loggerFactory->get('panopticon')->notice(
-				sprintf(
-					'Refused to fetch TLS certificate information for site #%d: the URL host (%s) is inside a '
-					. 'forbidden IP range.',
-					$this->getId() ?: 0,
-					$hostname
-				)
-			);
+		// The operator has emptied the list: the policy is off. Do no work — and crucially, no DNS lookup — when there are no ranges.
+		$targets    = [$hostname];
+		$sslOptions = [];
 
-			return null;
+		if (!$forbidden->isEmpty())
+		{
+			// One lookup: the addresses which are checked are the only ones connected to.
+			$name      = ForbiddenIpRanges::canonicalHost($hostname);
+			$addresses = $forbidden->resolveForConnection($name);
+
+			foreach ($addresses as $address)
+			{
+				if (!$forbidden->isForbiddenIp($address))
+				{
+					continue;
+				}
+
+				$this->getContainer()->loggerFactory->get('panopticon')->notice(
+					sprintf(
+						'Refused to fetch TLS certificate information for site #%d: the URL host (%s) is inside a '
+						. 'forbidden IP range.',
+						$this->getId() ?: 0,
+						$hostname
+					)
+				);
+
+				return null;
+			}
+
+			$targets = array_map(fn(string $ip) => str_contains($ip, ':') ? '[' . $ip . ']' : $ip, $addresses);
+
+			// The certificate is still requested for the host name, not for the address.
+			if (filter_var(trim($name, '[]'), FILTER_VALIDATE_IP) === false)
+			{
+				$sslOptions = ['peer_name' => rtrim($name, '.'), 'SNI_enabled' => true];
+			}
 		}
 
 		// Open the raw SSL socket stream to fetch the remote server's certificate.
 
 		try
 		{
-			/**
-			 * Errors are suppressed because a failure here is an expected, non-exceptional condition: the site is down,
-			 * its DNS has gone away, or it is not speaking TLS on that port. The try/catch below cannot swallow those —
-			 * stream_socket_client() reports failure as a PHP warning, not as a Throwable — so without the suppression
-			 * every unreachable site writes a warning into the operator's log on every check.
-			 */
-			$socketResource = @stream_socket_client(
-				sprintf('ssl://%s:%d', $hostname, $port),
-				$errorNumber,
-				$errorString,
-				$timeout,
-				STREAM_CLIENT_CONNECT,
-				stream_context_create(
-					[
-						'ssl' => [
-							'verify_peer'             => false,
-							'verify_peer_name'        => false,
-							'allow_self_signed'       => true,
-							'security_level'          => 0,
-							'capture_peer_cert'       => true,
-							'capture_peer_cert_chain' => true,
-						],
-					]
-				)
-			);
+			$socketResource = null;
+			$deadline       = microtime(true) + $timeout;
+
+			foreach ($targets as $target)
+			{
+				// The time limit is for all addresses together.
+				$remaining = $deadline - microtime(true);
+
+				if ($remaining <= 0)
+				{
+					break;
+				}
+
+				/**
+				 * Errors are suppressed because a failure here is an expected, non-exceptional condition: the site is
+				 * down, its DNS has gone away, or it is not speaking TLS on that port. The try/catch below cannot
+				 * swallow those — stream_socket_client() reports failure as a PHP warning, not as a Throwable — so
+				 * without the suppression every unreachable site writes a warning into the operator's log.
+				 */
+				$socketResource = @stream_socket_client(
+					sprintf('ssl://%s:%d', $target, $port),
+					$errorNumber,
+					$errorString,
+					$remaining,
+					STREAM_CLIENT_CONNECT,
+					stream_context_create(
+						[
+							'ssl' => [
+								'verify_peer'             => false,
+								'verify_peer_name'        => false,
+								'allow_self_signed'       => true,
+								'security_level'          => 0,
+								'capture_peer_cert'       => true,
+								'capture_peer_cert_chain' => true,
+							] + $sslOptions,
+						]
+					)
+				);
+
+				if (is_resource($socketResource))
+				{
+					break;
+				}
+			}
 
 			if (!is_resource($socketResource))
 			{
@@ -2172,6 +2510,20 @@ class Site extends DataModel
 	 */
 	protected function setConfigAttribute(string|Registry|null $config): void
 	{
+		if (is_string($config) && preg_match('#lastErrorMessage|lastRefreshResponse|lastFailureReason#', $config))
+		{
+			$registry = new Registry($config);
+
+			if ($this->maskDiagnostics($registry))
+			{
+				$config = $registry->toString();
+			}
+		}
+		elseif ($config instanceof Registry)
+		{
+			$this->maskDiagnostics($config);
+		}
+
 		if (is_string($config) || $config === null)
 		{
 			$this->recordData['config'] = $config;
@@ -2190,6 +2542,42 @@ class Site extends DataModel
 		{
 			$this->configAsRegistry = null;
 		}
+	}
+
+	/**
+	 * Masks the credentials in the parts of the configuration which keep what the site said about a failure.
+	 *
+	 * @return  bool  True when something was masked.
+	 * @since   __DEPLOY_VERSION__
+	 */
+	private function maskDiagnostics(Registry $config): bool
+	{
+		$changed = false;
+
+		foreach ([
+			         'core.lastErrorMessage', 'extensions.lastErrorMessage', 'core.coreChecksums.lastFailureReason',
+			         'akeebabackup.lastRefreshResponse.reasonPhrase', 'akeebabackup.lastRefreshResponse.body',
+		         ] as $path)
+		{
+			$value = $config->get($path);
+
+			if (!is_string($value) || $value === '')
+			{
+				continue;
+			}
+
+			$masked = \Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter::response(
+				$value, $this->getFieldValue('url'), $config
+			);
+
+			if ($masked !== $value)
+			{
+				$config->set($path, $masked);
+				$changed = true;
+			}
+		}
+
+		return $changed;
 	}
 
 	protected function getSiteSpecificTask(string $type): ?Task
@@ -2385,7 +2773,7 @@ class Site extends DataModel
 		$taskModel->get(true)->delete();
 	}
 
-	private function cleanUrl(?string $url): string
+	private function cleanUrl(?string $url, ?CMSType $cmsType = null): string
 	{
 		$url = trim($url ?? '');
 
@@ -2410,7 +2798,7 @@ class Site extends DataModel
 		$uri->setFragment('');
 		$path = rtrim($uri->getPath() ?? '', '/');
 
-		switch ($this->cmsType())
+		switch ($cmsType ?? $this->cmsType())
 		{
 			case CMSType::JOOMLA:
 				if (!str_ends_with($path, '/panopticon_api'))
@@ -2477,10 +2865,10 @@ class Site extends DataModel
 		if ($e instanceof Throwable)
 		{
 			$session->set($prefix . 'exception.type', $e::class);
-			$session->set($prefix . 'exception.message', $e->getMessage());
+			$session->set($prefix . 'exception.message', $this->redactSecrets($e->getMessage()));
 			$session->set($prefix . 'exception.file', $e->getFile());
 			$session->set($prefix . 'exception.line', $e->getLine());
-			$session->set($prefix . 'exception.trace', $e->getTraceAsString());
+			$session->set($prefix . 'exception.trace', $this->redactTrace($e->getTraceAsString()));
 		}
 
 		if ($response instanceof ResponseInterface)
@@ -2496,7 +2884,7 @@ class Site extends DataModel
 
 			try
 			{
-				$session->set($prefix . 'body', $responseBody);
+				$session->set($prefix . 'body', $responseBody === null ? null : $this->redactSecrets($responseBody));
 			}
 			catch (Throwable)
 			{
@@ -2505,7 +2893,18 @@ class Site extends DataModel
 
 			try
 			{
-				$session->set($prefix . 'headers', $response->getHeaders());
+				$headers = [];
+
+				foreach ($response->getHeaders() as $name => $values)
+				{
+					$isCredential = preg_match('#^(?:Proxy-)?Authorization$|^X-(?:Joomla-Token|Panopticon-Token|Akeeba-Auth)$#i', (string) $name) === 1;
+
+					$headers[$this->redactSecrets((string) $name)] = array_map(
+						fn($value) => $isCredential ? '***' : $this->redactSecrets((string) $value), (array) $values
+					);
+				}
+
+				$session->set($prefix . 'headers', $headers);
 			}
 			catch (Throwable)
 			{

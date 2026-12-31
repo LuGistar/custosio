@@ -11,10 +11,13 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Model\Policies;
 use Akeeba\Panopticon\Model\Users;
+use Akeeba\Panopticon\View\Trait\CrudTasksTrait;
 use Awf\Mvc\View;
 
 class Html extends View
 {
+	use CrudTasksTrait;
+
 	public string $tosContent = '';
 
 	public string $privacyContent = '';
@@ -23,7 +26,8 @@ class Html extends View
 
 	public string $username = '';
 
-	public function onBeforeDefault(): bool
+	/** The default task of the controller is "main". */
+	public function onBeforeMain(): bool
 	{
 		$this->setTitle($this->getLanguage()->text('PANOPTICON_USERCONSENT_TITLE'));
 

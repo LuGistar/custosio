@@ -32,11 +32,11 @@ $hasError            = !empty($lastError);
         <sup>
                     <span class="badge {{ $extensionsQuickInfo->security > 0 ? 'text-bg-danger' : 'text-bg-warning' }}"
                           data-bs-toggle="tooltip" data-bs-placement="bottom"
-                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATES_N', $extensionsQuickInfo->update)"
+                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATES_N', $this->escape($extensionsQuickInfo->update))"
                     >
                         <span class="fa fa-box-open" aria-hidden="true"></span>
                         <span aria-hidden="true">{{{ $extensionsQuickInfo->update  }}}</span>
-                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATES_N', $extensionsQuickInfo->update)</span>
+                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATES_N', $this->escape($extensionsQuickInfo->update))</span>
                     </span>
         </sup>
     @endif
@@ -47,11 +47,11 @@ $hasError            = !empty($lastError);
         <sup>
                     <span class="badge text-bg-warning"
                           data-bs-toggle="tooltip" data-bs-placement="bottom"
-                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATESITES_N', $extensionsQuickInfo->site)"
+                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATESITES_N', $this->escape($extensionsQuickInfo->site))"
                     >
                         <span class="fa fa-globe" aria-hidden="true"></span>
                         <span aria-hidden="true">{{{ $extensionsQuickInfo->site }}}</span>
-                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATESITES_N', $extensionsQuickInfo->site)</span>
+                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_UPDATESITES_N', $this->escape($extensionsQuickInfo->site))</span>
                     </span>
         </sup>
     @endif
@@ -62,11 +62,11 @@ $hasError            = !empty($lastError);
         <sup>
                     <span class="badge bg-danger"
                           data-bs-toggle="tooltip" data-bs-placement="bottom"
-                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_NOKEY_N', $extensionsQuickInfo->key)"
+                          data-bs-title="@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_NOKEY_N', $this->escape($extensionsQuickInfo->key))"
                     >
                         <span class="fa fa-key" aria-hidden="true"></span>
                         <span aria-hidden="true">{{{ $extensionsQuickInfo->key }}}</span>
-                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_NOKEY_N', $extensionsQuickInfo->key)</span>
+                        <span class="visually-hidden">@plural('PANOPTICON_SITE_LBL_EXTENSIONS_HEAD_NOKEY_N', $this->escape($extensionsQuickInfo->key))</span>
                     </span>
         </sup>
     @endif
@@ -76,7 +76,7 @@ $hasError            = !empty($lastError);
     @if ($lastError)
             <?php $extensionsLastErrorModalID = 'exlem-' . hash('md5', 'extensions-' . $this->item->id); ?>
         <div class="btn btn-danger btn-sm px-1 py-0" aria-hidden="true"
-             data-bs-toggle="modal" data-bs-target="#{{ $extensionsLastErrorModalID }}"
+             data-bs-toggle="modal" data-bs-target="#{{{ $extensionsLastErrorModalID }}}"
         >
                     <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"
                           data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -84,13 +84,13 @@ $hasError            = !empty($lastError);
                           data-bs-content="{{{ $lastError }}}"></span>
         </div>
 
-        <div class="modal fade" id="{{ $extensionsLastErrorModalID }}"
-             tabindex="-1" aria-labelledby="{{ $extensionsLastErrorModalID }}_label" aria-hidden="true">
+        <div class="modal fade" id="{{{ $extensionsLastErrorModalID }}}"
+             tabindex="-1" aria-labelledby="{{{ $extensionsLastErrorModalID }}}_label" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h1 class="modal-title fs-5"
-                            id="{{ $extensionsLastErrorModalID }}_label">
+                            id="{{{ $extensionsLastErrorModalID }}}_label">
                             @lang('PANOPTICON_MAIN_SITES_LBL_ERROR_EXTENSIONS')
                         </h1>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -153,10 +153,10 @@ $hasError            = !empty($lastError);
                     <button type="button"
                             class="btn btn-outline-secondary extensionFilter"
                             data-bs-toggle="button"
-                            data-ext-filter="{{ $filterName }}"
+                            data-ext-filter="{{{ $filterName }}}"
                     >
-                        <span class="fa {{ $icon }}" aria-hidden="true"></span>
-                        <span class="visually-hidden">@lang('PANOPTICON_SITE_LBL_EXTENSIONS_' . str_replace('-', '_', $filterName))</span>
+                        <span class="fa {{{ $icon }}}" aria-hidden="true"></span>
+                        <span class="visually-hidden">{{{ $this->getLanguage()->text('PANOPTICON_SITE_LBL_EXTENSIONS_' . str_replace('-', '_', $filterName)) }}}</span>
                     </button>
                 </span>
 
@@ -425,7 +425,7 @@ $hasError            = !empty($lastError);
                     $cssClasses .= $hasUpdate && ($isScheduled || (!$error && $this->willExtensionAutoUpdate($item, $this->item))) ? ' filter-scheduled' :
                         ($hasUpdate ? ' filter-unscheduled' : '');
                     ?>
-                <tr class="{{ $cssClasses }}">
+                <tr class="{{{ $cssClasses }}}">
                     <td data-label="@lang('PANOPTICON_SITE_LBL_EXTENSIONS_NAME')">
                         <div>
                             <span class="text-body-tertiary">
@@ -567,7 +567,7 @@ $hasError            = !empty($lastError);
                                     @if ($this->canRun)
                                         <a class="btn btn-sm btn-outline-primary" role="button"
                                            title="@sprintf('PANOPTICON_SITE_LBL_EXTENSION_UPDATE_SCHEDULE_UPDATE', $this->escape($item->version->new))"
-                                           data-pnp-ajax="action" href="@route(sprintf('index.php?view=site&task=schedulePluginUpdate&site_id=%d&id=%s&%s=1', $this->item->id, $pluginKey, $token))">
+                                           data-pnp-ajax="action" href="{{{ $this->container->router->route(sprintf('index.php?view=site&task=schedulePluginUpdate&site_id=%d&id=%s&%s=1', $this->item->id, $pluginKey, $token)) }}}">
                                             <span class="fa fa-bolt" aria-hidden="true"></span>
                                             <span class="visually-hidden">@sprintf('PANOPTICON_SITE_LBL_EXTENSION_UPDATE_SCHEDULE_UPDATE', $this->escape($item->version->new))</span>
                                         </a>

@@ -134,7 +134,7 @@ $groups = array_values((array) ($notice['groups'] ?? []));
                             <td>
                                 @foreach ($actions as $action)
                                     @if (isset($todoKeys[$action]))
-                                        <div>@lang($todoKeys[$action])</div>
+                                        <div>{{{ $this->getLanguage()->text($todoKeys[$action]) }}}</div>
                                     @endif
                                 @endforeach
                             </td>

@@ -14,6 +14,7 @@ use Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel;
 use Akeeba\Panopticon\Library\Enumerations\ReportAction;
 use Akeeba\Panopticon\Library\Permissions\SiteRole;
 use Akeeba\Panopticon\Library\User\User;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Container\Container;
 use Awf\Database\Query;
 use Awf\Date\Date;
@@ -50,6 +51,8 @@ use UnitEnum;
  */
 class Reports extends DataModel
 {
+	use SafeUserStateTrait;
+
 	protected static $siteActionStrings = [
 		'jooomla.fixCoreUpdateSite'  => 'PANOPTICON_REPORTS_LBL_SITEACTION_JOOMLA_FIX_CORE_UPDATE_SITE',
 		'admintools.htaccessDisable' => 'PANOPTICON_REPORTS_LBL_SITEACTION_ADMINTOOLS_HTACCESS_DISABLE',
@@ -60,6 +63,9 @@ class Reports extends DataModel
 		'akeebabackup.delete'        => 'PANOPTICON_REPORTS_LBL_SITEACTION_AKEEBABACKUP_DELETE',
 		'akeebabackup.deleteFiles'   => 'PANOPTICON_REPORTS_LBL_SITEACTION_AKEEBABACKUP_DELETEFILES',
 	];
+
+	/** @var array|null The stored context last masked, and the result */
+	private ?array $maskedContext = null;
 
 	/** @inheritdoc */
 	public function __construct(?Container $container = null)
@@ -902,7 +908,26 @@ class Reports extends DataModel
 	 */
 	protected function getContextAttribute(): Registry
 	{
-		return new Registry($this->recordData['context'] ?? null);
+		$raw     = $this->recordData['context'] ?? null;
+		$context = new Registry($raw);
+		$details = $context->get('context');
+
+		if (empty($details))
+		{
+			return $context;
+		}
+
+		// Entries written before there was any masking may repeat what a site said, credentials included. The lists
+		// ask for the context several times per row, therefore the site is only loaded once.
+		if ($this->maskedContext === null || $this->maskedContext[0] !== $raw)
+		{
+			$site                = $this->site_id;
+			$this->maskedContext = [$raw, $site === null ? $details : $site->redactValues($details)];
+		}
+
+		$context->set('context', $this->maskedContext[1]);
+
+		return $context;
 	}
 
 	/**

@@ -28,6 +28,8 @@ class Html extends BaseHtmlView
 
 	public bool $canRun = false;
 
+	public bool $sourceConfigured = false;
+
 	public function onBeforeBrowse()
 	{
 		$this->addButton(
@@ -52,6 +54,10 @@ class Html extends BaseHtmlView
 		$this->modifiedFiles = $model->getModifiedFiles();
 		$this->lastCheck     = $model->getLastCheck();
 		$this->lastStatus    = $model->getLastStatus();
+
+		$this->sourceConfigured = \Akeeba\Panopticon\Library\SiteInfo\ChecksumSource::fromConfig(
+				$this->container->appConfig
+			) !== null;
 
 		return true;
 	}

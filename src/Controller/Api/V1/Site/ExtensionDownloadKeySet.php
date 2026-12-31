@@ -75,7 +75,8 @@ class ExtensionDownloadKeySet extends AbstractApiHandler
 		}
 		catch (\Throwable $e)
 		{
-			$this->sendJsonError(500, 'Failed to save download key: ' . $e->getMessage());
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+			$this->sendJsonError(500, 'Failed to save download key.');
 		}
 
 		AuditLog::record(

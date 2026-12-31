@@ -39,6 +39,12 @@ class Login extends Model
 			return true;
 		}
 
+		// Passkey-only accounts would be locked out while passkeys are not available at all.
+		if (!$this->getContainer()->mvcFactory->makeTempModel('Passkeys')->isEnabled())
+		{
+			return true;
+		}
+
 		// This only applies if the user has passkeys on their account.
 		$hasPasskeys = count((new CredentialRepository())->getAll($user->getId())) > 0;
 
@@ -74,8 +80,12 @@ class Login extends Model
 			return;
 		}
 
+		if (!$user->getParameters()->get('pwreset.timestamp') && !$user->getParameters()->get('pwreset.secret'))
+		{
+			return;
+		}
+
 		$user->getParameters()->set('pwreset.timestamp', 0);
-		$user->getParameters()->set('pwreset.count', 0);
 		$user->getParameters()->set('pwreset.secret', '');
 
 		$userManager->saveUser($user);

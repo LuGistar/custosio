@@ -76,10 +76,10 @@ $token = $container->session->getCsrfToken()->getValue();
                     $defaultClass = $this->defaultMethod == $methodName ? 'border-2 border-warning bg-light-subtle' : '';
                     $defaultClass = $methodName === 'backupcodes' ? 'border-danger' : $defaultClass;
                     ?>
-                <div class="border rounded-2 py-2 px-3 {{ $defaultClass }} mb-3">
+                <div class="border rounded-2 py-2 px-3 {{{ $defaultClass }}} mb-3">
                     {{-- MFA method header --}}
                     <div class="d-flex flex-row gap-2 align-items-center mb-3">
-                        <img src="{{ Uri::root() . $method['image'] }}" alt="{{{ $method['name'] }}}"
+                        <img src="{{{ Uri::root() . $method['image'] }}}" alt="{{{ $method['name'] }}}"
                              class="img-fluid bg-light p-2 rounded-2">
 
                         <h4 class="m-0 p-0 flex-grow-1 fs-5">
@@ -193,12 +193,12 @@ $token = $container->session->getCsrfToken()->getValue();
 
                     @if (empty($method['active']) || $method['allowMultiple'])
                         <div class="my-2">
-                            <a href="@route(sprintf(
+                            <a href="{{{ $this->container->router->route(sprintf(
                             'index.php?view=mfamethod&task=add&method=%s&returnurl=%s&user_id=%d',
                             urlencode($method['name']),
                             base64_encode(Uri::getInstance()->toString()),
                             $user->getId()
-                        ))"
+                        )) }}}"
                                role="button" class="btn btn-primary">
                                 <span class="fa fa-plus-square" aria-hidden="true"></span>
                                 @sprintf('PANOPTICON_MFA_LBL_LIST_ADD_A', $this->escape($method['display']))

@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Factory;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Date\Date;
 use Awf\Mvc\DataModel;
 
@@ -30,6 +31,8 @@ use Awf\Mvc\DataModel;
  */
 class AuditLog extends DataModel
 {
+	use SafeUserStateTrait;
+
 	public function __construct(?Container $container = null)
 	{
 		$this->tableName   = '#__audit_log';

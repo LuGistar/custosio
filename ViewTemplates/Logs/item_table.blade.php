@@ -72,19 +72,19 @@ $hasFacility = array_reduce($this->logLines, fn(bool $carry, object $item) => $c
 			};
 			?>
         <tr>
-            <td class="{{ $timeClass }} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_TIME')">
+            <td class="{{{ $timeClass }}} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_TIME')">
                 @html('basic.date', $item->timestamp->format(DATE_RSS), $timeFormat, false)
             </td>
-            <td class="{{ $textClass }} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_LEVEL')">
-                <span class="fa fa-fw {{ $icon }}" aria-hidden="true"></span>
-                @lang('PANOPTICON_LOGS_LBL_PRIORITY_' . $item->loglevel)
+            <td class="{{{ $textClass }}} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_LEVEL')">
+                <span class="fa fa-fw {{{ $icon }}}" aria-hidden="true"></span>
+                {{{ $this->getLanguage()->text('PANOPTICON_LOGS_LBL_PRIORITY_' . $item->loglevel) }}}
             </td>
             @if ($hasFacility)
-                <td class="{{ $textClass }} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_FACILITY')">
+                <td class="{{{ $textClass }}} text-nowrap" data-label="@lang('PANOPTICON_LOGS_LBL_FACILITY')">
                     {{{ $item->facility }}}
                 </td>
             @endif
-            <td class="{{ $textClass }}" data-label="@lang('PANOPTICON_LOGS_LBL_MESSAGE')">
+            <td class="{{{ $textClass }}}" data-label="@lang('PANOPTICON_LOGS_LBL_MESSAGE')">
                 <div>
                     {{{ $item->message }}}
                 </div>

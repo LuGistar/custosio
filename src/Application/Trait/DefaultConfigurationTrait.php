@@ -41,7 +41,6 @@ trait DefaultConfigurationTrait
 			'live_site'                => '',
 			'session_token_algorithm'  => 'sha512',
 			'behind_load_balancer'     => false,
-			'stats_collection'         => true,
 			'proxy_enabled'            => false,
 			'proxy_host'               => 'localhost',
 			'proxy_port'               => 3128,
@@ -63,6 +62,7 @@ trait DefaultConfigurationTrait
 			'tasks_extupdate_install'  => 'none',
 			'tasks_extupdate_security' => 'none',
 			'checksums_base_url'       => '',
+			'update_channel'           => '',
 			'caching_time'             => 60,
 			'cache_adapter'            => 'filesystem',
 			'caching_redis_dsn'        => '',
@@ -93,7 +93,7 @@ trait DefaultConfigurationTrait
 			'mail_multi_recipient'     => 'undisclosed',
 			'mailer'                   => 'mail',
 			'mailfrom'                 => '',
-			'fromname'                 => 'Panopticon',
+			'fromname'                 => 'Custosio',
 			'smtphost'                 => 'localhost',
 			'smtpport'                 => 25,
 			'smtpsecure'               => 'none',
@@ -124,7 +124,12 @@ trait DefaultConfigurationTrait
 			'captcha_recaptcha_secret_key'               => '',
 			'captcha_hcaptcha_site_key'                  => '',
 			'captcha_hcaptcha_secret_key'                => '',
-			'forbidden_ip_ranges'                        => [],
+			'forbidden_ip_ranges'                        => ForbiddenIpRanges::DEFAULT_RANGES,
+			'password_hibp'                              => true,
+			'whois_lookups'                              => true,
+			'eol_lookups'                                => true,
+			'mfa_counts_as_login_failure'                => false,
+			'mfa_max_tries'                              => 3,
 			'connection_doctor_access'                   => 'manager',
 		];
 	}
@@ -133,11 +138,12 @@ trait DefaultConfigurationTrait
 	{
 		$values = match ($key)
 		{
-			'finished_setup', 'debug', 'behind_load_balancer', 'stats_collection', 'proxy_enabled', 'phpwarnings',
+			'finished_setup', 'debug', 'behind_load_balancer', 'proxy_enabled', 'phpwarnings',
 			'accurate_php_cli', 'log_rotate_compress', 'dbencryption', 'dbsslverifyservercert', 'dbbackup_auto',
 			'dbbackup_compress', 'mail_online', 'mail_inline_images', 'smtpauth', 'session_encrypt',
 			'login_lockout_extend', 'login_failure_enable', 'session_use_default_path',
-			'user_registration_block_usernames', 'mcp_enabled', 'sticky_chrome', 'superuser_site_emails' => [
+			'user_registration_block_usernames', 'mcp_enabled', 'sticky_chrome', 'superuser_site_emails',
+			'immediate_email', 'password_hibp', 'whois_lookups', 'mfa_counts_as_login_failure', 'eol_lookups' => [
 				'true',
 				'yes',
 				'1',
@@ -160,6 +166,7 @@ trait DefaultConfigurationTrait
 			'dbhost' => array_filter(['localhost', '127.0.0.1', $this->get('dbhost')]),
 			'user_registration' => ['disabled', 'admin', 'self'],
 			'captcha_provider' => ['altcha', 'none', 'recaptcha_invisible', 'hcaptcha'],
+			'update_channel' => ['off', 'stable', 'beta'],
 			'mail_multi_recipient' => ['undisclosed', 'individual'],
 			'user_registration_activation_days' => [1, 3, 5, 7, 14, 30],
 			'user_registration_activation_tries' => [1, 3, 5, 10],
@@ -183,21 +190,25 @@ trait DefaultConfigurationTrait
 	{
 		return match ($key)
 		{
-			'finished_setup', 'debug', 'behind_load_balancer', 'stats_collection', 'proxy_enabled', 'phpwarnings',
+			'finished_setup', 'debug', 'behind_load_balancer', 'proxy_enabled', 'phpwarnings',
 			'accurate_php_cli', 'log_rotate_compress', 'dbencryption', 'dbsslverifyservercert', 'dbbackup_auto',
 			'dbbackup_compress', 'mail_online', 'mail_inline_images', 'smtpauth', 'session_encrypt',
 			'login_lockout_extend', 'login_failure_enable', 'session_use_default_path',
 			'user_registration_block_usernames', 'mcp_enabled', 'sticky_chrome', 'superuser_site_emails'
 			=> [$this, 'validateBool'],
+			'immediate_email', 'password_hibp', 'whois_lookups', 'mfa_counts_as_login_failure', 'eol_lookups'
+			=> fn($x) => $this->validateSwitch($x, $this->getDefaultConfiguration()[$key]),
 			'mcp_disallowed_tools' => [$this, 'validateMcpToolList'],
 			'forbidden_ip_ranges' => [$this, 'validateIpRangeList'],
 			'connection_doctor_access' => fn($x) => $this->validatePresetValues(
 				$x, 'manager', ['super', 'manager', 'selfserve', 'admin', 'own']
 			),
+			'mfa_max_tries' => fn($x) => $this->validateInteger($x, 3, 1, 1000),
 			'session_timeout' => fn($x) => $this->validateInteger($x, 1440, 3, 535600),
 			'session_save_levels' => fn($x) => $this->validateInteger($x, 0, 0, 5),
 			'login_max_failures' => fn($x) => $this->validateInteger($x, 5, 1, PHP_INT_MAX),
-			'login_failure_window', 'login_lockout' => fn($x) => $this->validateInteger($x, 60, 1, PHP_INT_MAX),
+			'login_failure_window' => fn($x) => $this->validateInteger($x, 60, 1, PHP_INT_MAX),
+			'login_lockout' => fn($x) => $this->validateInteger($x, 900, 1, PHP_INT_MAX),
 			'log_level' => fn($x) => $this->validatePresetValues(
 				$x, LogLevel::WARNING, [
 					LogLevel::DEBUG,
@@ -237,6 +248,7 @@ trait DefaultConfigurationTrait
 				)
 			),
 			'checksums_base_url' => [$this, 'validateOptionalUrl'],
+			'update_channel' => [$this, 'validateUpdateChannel'],
 			'caching_time' => fn($x) => $this->validateInteger($x, 60, 1, 1440),
 			'cache_adapter' => fn($x) => $this->validatePresetValues(
 				$x, 'filesystem', ['filesystem', 'linuxfs', 'db', 'memcached', 'redis',]
@@ -261,6 +273,19 @@ trait DefaultConfigurationTrait
 			),
 			default => fn($x) => $x,
 		};
+	}
+
+	/**
+	 * A yes/no option which may be left empty (meaning: the default), written in any letter case.
+	 */
+	private function validateSwitch($x, bool $default): bool
+	{
+		if (is_string($x))
+		{
+			$x = strtolower(trim($x));
+		}
+
+		return $x === null || $x === '' ? $default : $this->validateBool($x);
 	}
 
 	private function validateBool($x): bool
@@ -404,6 +429,41 @@ trait DefaultConfigurationTrait
 		return $ranges;
 	}
 
+	/**
+	 * The self-update channel. Empty follows the installed version; anything unknown is rejected.
+	 *
+	 * The Docker environment turns `false` into a boolean, which has to mean `off` and never "not set".
+	 */
+	private function validateUpdateChannel($x): string
+	{
+		if ($x === false)
+		{
+			return 'off';
+		}
+
+		if ($x === null)
+		{
+			return '';
+		}
+
+		if (is_string($x))
+		{
+			$x = strtolower(trim($x));
+
+			if ($x === 'false')
+			{
+				return 'off';
+			}
+
+			if (in_array($x, ['', 'off', 'stable', 'beta'], true))
+			{
+				return $x;
+			}
+		}
+
+		throw new RuntimeException('Invalid update channel. Use off, stable or beta, or leave it empty.');
+	}
+
 	private function validateOptionalUrl($x): string
 	{
 		$x = trim((string) $x);
@@ -413,11 +473,13 @@ trait DefaultConfigurationTrait
 			return '';
 		}
 
-		if (filter_var($x, FILTER_VALIDATE_URL) === false || !preg_match('#^https?://#i', $x))
+		$url = \Akeeba\Panopticon\Library\SiteInfo\ChecksumSource::baseUrl($x);
+
+		if ($url === null)
 		{
-			throw new RuntimeException('Not a valid http(s) URL.');
+			throw new RuntimeException('Not a valid https URL (user name, query and fragment are not allowed).');
 		}
 
-		return rtrim($x, '/');
+		return $url;
 	}
 }

@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
@@ -16,7 +17,9 @@ use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Site;
 use Akeeba\Panopticon\Task\Trait\ApiRequestTrait;
+use Akeeba\Panopticon\Library\Task\RefreshOutcomeInterface;
 use Akeeba\Panopticon\Task\Trait\JsonSanitizerTrait;
+use Akeeba\Panopticon\Task\Trait\RefreshOutcomeTrait;
 use Akeeba\Panopticon\Task\Trait\SaveSiteTrait;
 use Awf\Database\Query;
 use Awf\Registry\Registry;
@@ -29,10 +32,11 @@ use Psr\Http\Message\ResponseInterface;
 	name: 'refreshinstalledextensions',
 	description: 'PANOPTICON_TASKTYPE_REFRESHINSTALLEDEXTENSIONS'
 )]
-class RefreshInstalledExtensions extends AbstractCallback
+class RefreshInstalledExtensions extends AbstractCallback implements RefreshOutcomeInterface
 {
 	use ApiRequestTrait;
 	use JsonSanitizerTrait;
+	use RefreshOutcomeTrait;
 	use SaveSiteTrait;
 
 	public function __invoke(object $task, Registry $storage): int
@@ -53,6 +57,11 @@ class RefreshInstalledExtensions extends AbstractCallback
 			onlyTheseIDs: $filterIDs,
 		);
 
+		if ($limitStart === 0)
+		{
+			$this->resetRefreshOutcome();
+		}
+
 		if (empty($siteIDs))
 		{
 			$this->logger->info('No sites in need to retrieve updated extensions information for.');
@@ -67,6 +76,7 @@ class RefreshInstalledExtensions extends AbstractCallback
 			)
 		);
 
+		$this->recordRefreshAttempts($siteIDs);
 		$this->fetchExtensionsForSiteIDs($siteIDs, $forceUpdates);
 
 		$storage->set('limitStart', $limitStart + $limit);
@@ -91,52 +101,50 @@ class RefreshInstalledExtensions extends AbstractCallback
 		 *
 		 * @see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
 		 */
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__sites');
+		return TableLock::transaction(
+			$db,
+			fn() => $db->lockTable('#__sites'),
+			function () use ($db, $force, $limit, $limitStart, $onlyTheseIDs): array {
+				$query = $this->buildSiteIDsForExtensionsRefreshQuery($force, $onlyTheseIDs);
 
-		$query = $this->buildSiteIDsForExtensionsRefreshQuery($force, $onlyTheseIDs);
+				$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
+				$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
 
-		$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
-		$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
+				/**
+				 * Update config.extensions.lastAttempt to avoid the same sites being fetched by another process.
+				 *
+				 * We may have more than one site information updater process executing simultaneously, e.g. the periodic task
+				 * and someone working on the CLI.
+				 *
+				 * Each process runs its own MySQL query which finds sites to fetch information for, based on each site's
+				 * config.extensions.lastAttempt value and the current date and time.
+				 *
+				 * By updating this value while the #__sites table is locked, as soon as we get a list of site IDs, before we
+				 * actually process the sites, we make sure that concurrent processes **cannot** select the sites we are going
+				 * to be processing in **this** process.
+				 *
+				 * The reason we do this instead of using a queue is that enqueueing sites ultimately suffers from a similar
+				 * problem. We can certainly lock the #__sites table to select all sites in need of an update and update the
+				 * queue. However, this is contingent upon having enough execution time to execute this atomically. On resource
+				 * constrained hosts with thousands of sites (and possibly a remote database) we might time out. This means we
+				 * would need to perform enqueueing in smaller batches, e.g. 100 sites at a time, which brings us back to the
+				 * issue of how do you enqueue sites without having more than one process try to enqueue the same site. This
+				 * becomes really hard to solve without using e.g. Redis, so it's better to fudge it with this trick than
+				 * implementing a semaphore system which would work on bottom-tier hosts. As always, there is method to my
+				 * madness.
+				 *
+				 * As a final note: if you use the --force flag in CLI you are bypassing this protection. The --force flag
+				 * really DOES FORCE things to happen, even if said things are utterly idiotic. You've been warned.
+				 */
+				if (!empty($siteIDs))
+				{
+					$updateQuery = $this->buildLastAttemptUpdateQuery($siteIDs);
+					$db->setQuery($updateQuery)->execute();
+				}
 
-		/**
-		 * Update config.extensions.lastAttempt to avoid the same sites being fetched by another process.
-		 *
-		 * We may have more than one site information updater process executing simultaneously, e.g. the periodic task
-		 * and someone working on the CLI.
-		 *
-		 * Each process runs its own MySQL query which finds sites to fetch information for, based on each site's
-		 * config.extensions.lastAttempt value and the current date and time.
-		 *
-		 * By updating this value while the #__sites table is locked, as soon as we get a list of site IDs, before we
-		 * actually process the sites, we make sure that concurrent processes **cannot** select the sites we are going
-		 * to be processing in **this** process.
-		 *
-		 * The reason we do this instead of using a queue is that enqueueing sites ultimately suffers from a similar
-		 * problem. We can certainly lock the #__sites table to select all sites in need of an update and update the
-		 * queue. However, this is contingent upon having enough execution time to execute this atomically. On resource
-		 * constrained hosts with thousands of sites (and possibly a remote database) we might time out. This means we
-		 * would need to perform enqueueing in smaller batches, e.g. 100 sites at a time, which brings us back to the
-		 * issue of how do you enqueue sites without having more than one process try to enqueue the same site. This
-		 * becomes really hard to solve without using e.g. Redis, so it's better to fudge it with this trick than
-		 * implementing a semaphore system which would work on bottom-tier hosts. As always, there is method to my
-		 * madness.
-		 *
-		 * As a final note: if you use the --force flag in CLI you are bypassing this protection. The --force flag
-		 * really DOES FORCE things to happen, even if said things are utterly idiotic. You've been warned.
-		 */
-		if (!empty($siteIDs))
-		{
-			$updateQuery = $this->buildLastAttemptUpdateQuery($siteIDs);
-			$db->setQuery($updateQuery)->execute();
-		}
-
-		// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-		$db->setQuery('COMMIT')->execute();
-		$db->unlockTables();
-		$db->setQuery('SET autocommit = 1')->execute();
-
-		return $siteIDs;
+				return $siteIDs;
+			}
+		);
 	}
 
 	/**
@@ -323,9 +331,11 @@ class RefreshInstalledExtensions extends AbstractCallback
 
 					$data = $document?->data;
 
-					$this->saveSite(
+					$valid = false;
+
+					$saved = $this->saveSite(
 						$site,
-						function (Site $site) use ($data, $rawData): void {
+						function (Site $site) use ($data, $rawData, &$valid): void {
 							$config = $site->getConfig();
 							$config->set('extensions.lastErrorMessage', null);
 
@@ -384,11 +394,17 @@ class RefreshInstalledExtensions extends AbstractCallback
 								);
 
 								$config->set('extensions.hasUpdates', $hasUpdates);
+								$valid = true;
 							}
 
 							$site->config = $config->toString();
 						}
 					);
+
+					if ($valid)
+					{
+						$this->recordRefreshResult((int) $site->id, $saved);
+					}
 
 					// Finally, clear the cache of known extensions for the specific site
 					$cacheKey = 'site.' . $site->id;
@@ -402,6 +418,8 @@ class RefreshInstalledExtensions extends AbstractCallback
 					$this->container->cacheFactory->pool('extensions')->delete($cacheKey);
 				},
 				function (\Throwable $e) use ($site): void {
+					$this->recordRefreshError((int) $site->id, $e);
+
 					$this->saveSite(
 						$site,
 						function (Site $site) use ($e): void {
@@ -436,9 +454,11 @@ class RefreshInstalledExtensions extends AbstractCallback
 						$document = null;
 					}
 
-					$this->saveSite(
+					$valid = false;
+
+					$saved = $this->saveSite(
 						$site,
-						function (Site $site) use ($document, $rawData): void {
+						function (Site $site) use ($document, $rawData, &$valid): void {
 							$config = $site->getConfig();
 							$config->set('extensions.lastErrorMessage', null);
 
@@ -501,11 +521,17 @@ class RefreshInstalledExtensions extends AbstractCallback
 								);
 
 								$config->set('extensions.hasUpdates', $hasUpdates);
+								$valid = true;
 							}
 
 							$site->config = $config->toString();
 						}
 					);
+
+					if ($valid)
+					{
+						$this->recordRefreshResult((int) $site->id, $saved);
+					}
 
 					// Finally, clear the cache of known extensions for the specific site
 					$cacheKey = 'site.' . $site->id;
@@ -519,6 +545,8 @@ class RefreshInstalledExtensions extends AbstractCallback
 					$this->container->cacheFactory->pool('extensions')->delete($cacheKey);
 				},
 				function (\Throwable $e) use ($site): void {
+					$this->recordRefreshError((int) $site->id, $e);
+
 					$this->saveSite(
 						$site,
 						function (Site $site) use ($e): void {

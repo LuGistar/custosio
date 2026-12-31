@@ -36,11 +36,11 @@ $svg = str_replace('<?xml version="1.0" encoding="UTF-8"?>', '', $svg);
 						@lang('PANOPTICON_MFA_TOTP_QR_LBL_INSTRUCTIONS_OPT1')
 					</li>
 					<li>
-						@sprintf('PANOPTICON_MFA_TOTP_QR_LBL_INSTRUCTIONS_OPT2', $uri)
+						@sprintf('PANOPTICON_MFA_TOTP_QR_LBL_INSTRUCTIONS_OPT2', $this->escape($uri))
 					</li>
 					<li>
 						@lang('PANOPTICON_MFA_TOTP_QR_LBL_INSTRUCTIONS_OPT3')
-						<code>{{ $secret }}</code>
+						<code>{{{ $secret }}}</code>
 					</li>
 				</ul>
 				<p>

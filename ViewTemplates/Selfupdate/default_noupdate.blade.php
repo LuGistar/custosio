@@ -23,6 +23,12 @@ $version       = Version::create(AKEEBA_PANOPTICON_VERSION);
     </h3>
 </div>
 
+@if ($this->staysOnPrerelease)
+    <div class="alert alert-info" id="selfupdate-stays-on-prerelease">
+        @lang('PANOPTICON_SELFUPDATE_LBL_STAYS_ON_PRERELEASE')
+    </div>
+@endif
+
 <p class="text-center fs-5">
 	@lang('PANOPTICON_APP_TITLE') {{ AKEEBA_PANOPTICON_VERSION }}
 	<span class="text-body-tertiary">({{ AKEEBA_PANOPTICON_CODENAME }})</span>
@@ -50,7 +56,7 @@ $version       = Version::create(AKEEBA_PANOPTICON_VERSION);
         @sprintf(
             'PANOPTICON_SELFUPDATE_LBL_LAST_CHECK_AND_VERSION',
             $this->getContainer()->html->basic->date('@' . $this->updateInformation->lastCheckTimestamp, $this->getLanguage()->text('DATE_FORMAT_LC7')),
-            $this->latestversion->version
+            $this->escape($this->latestversion?->version ?? AKEEBA_PANOPTICON_VERSION)
            )
     </div>
 @endif

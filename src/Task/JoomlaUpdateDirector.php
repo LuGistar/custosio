@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
 use Akeeba\Panopticon\Library\Task\Status;
@@ -60,125 +61,128 @@ class JoomlaUpdateDirector extends AbstractCallback
 		 */
 		// Lock the #__sites and #__tasks tables
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
 		$sql = 'LOCK TABLES ' . $db->quoteName('#__sites') . ' WRITE, '
 		       . $db->quoteName('#__tasks') . ' WRITE, '
 		       . $db->quoteName('#__queue') . ' WRITE';
-		$db->setQuery($sql)->execute();
 
-		$siteIDs = $this->getSiteIDs($limitStart, $limit, $force, $filterIDs);
+		$siteIDs = TableLock::transaction(
+			$db,
+			fn() => $db->setQuery($sql)->execute(),
+			function () use ($db, $limitStart, $limit, $force, $filterIDs): ?array {
+				$siteIDs = $this->getSiteIDs($limitStart, $limit, $force, $filterIDs);
 
-		if (empty($siteIDs))
-		{
-			$this->logger->info('No more sites in need of automatic Joomla! core updates / update notifications.');
-
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
-
-			return Status::OK->value;
-		}
-
-		$this->logger->info(
-			sprintf(
-				'Found a further %d site(s) to process for automatic Joomla! core updates / update notifications.',
-				count($siteIDs)
-			)
-		);
-
-		// Filter site IDs so that those with manually enabled, or currently executing, update tasks are not disrupted
-		$siteIDs = array_filter(
-			$siteIDs,
-			function (int $siteId) {
-				/** @var Site $site */
-				$site = $this->container->mvcFactory->makeTempModel('Site');
-
-				try
+				if (empty($siteIDs))
 				{
-					$site->findOrFail($siteId);
-				}
-				catch (Exception)
-				{
-					$this->logger->debug(
-						sprintf(
-							'Site #%d does not exist.',
-							$siteId
-						)
-					);
-
-					return false;
+					return null;
 				}
 
-				/** @var Task|null $updateTask */
-				$updateTask = $site->getJoomlaUpdateTask();
+				$this->logger->info(
+					sprintf(
+						'Found a further %d site(s) to process for automatic Joomla! core updates / update notifications.',
+						count($siteIDs)
+					)
+				);
 
-				if (empty($updateTask))
+				// Filter site IDs so that those with manually enabled, or currently executing, update tasks are not disrupted
+				$siteIDs = array_filter(
+					$siteIDs,
+					function (int $siteId) {
+						/** @var Site $site */
+						$site = $this->container->mvcFactory->makeTempModel('Site');
+
+						try
+						{
+							$site->findOrFail($siteId);
+						}
+						catch (Exception)
+						{
+							$this->logger->debug(
+								sprintf(
+									'Site #%d does not exist.',
+									$siteId
+								)
+							);
+
+							return false;
+						}
+
+						/** @var Task|null $updateTask */
+						$updateTask = $site->getJoomlaUpdateTask();
+
+						if (empty($updateTask))
+						{
+							return true;
+						}
+
+						if (in_array(
+							$updateTask->last_exit_code, [
+								Status::WILL_RESUME->value,
+								Status::INITIAL_SCHEDULE->value,
+								Status::RUNNING->value,
+							]
+						))
+						{
+							$this->logger->debug(
+								sprintf(
+									'Site #%d: Joomla! Update is currently running; skipping over.',
+									$siteId
+								)
+							);
+
+							return false;
+						}
+
+						$actualLatestVersion = $site->getConfig()->get('core.latest.version');
+						$taskLatestVersion   = $updateTask->getParams()->get('toVersion');
+
+						if ($actualLatestVersion === $taskLatestVersion)
+						{
+							$this->logger->debug(
+								sprintf(
+									'Site #%d: Joomla! Update to version %s is already scheduled.',
+									$siteId,
+									$actualLatestVersion
+								)
+							);
+						}
+
+						return true;
+					}
+				);
+
+				if (count($siteIDs))
 				{
-					return true;
+					// Set `core.lastAutoUpdateVersion` to `core.latest.version` for all sites to be processed
+					$query = $db->getQuery(true)
+						->update($db->quoteName('#__sites'));
+					$query->set(
+						$db->quoteName('config') . '= JSON_SET(' . $db->quoteName('config') . ',' .
+						$db->quote('$.core.lastAutoUpdateVersion') . ',' . $query->jsonExtract(
+							$db->quoteName('config'), '$.core.latest.version'
+						) . ')'
+					)
+						->where($db->quoteName('id') . ' IN(' . implode(',', $siteIDs) . ')');
+					$db->setQuery($query)->execute();
+
+					// Disable all pending 'joomlaupdate' tasks for these sites.
+					$query = $db->getQuery(true)
+						->update($db->quoteName('#__tasks'))
+						->set($db->quoteName('enabled') . ' = 0')
+		                ->where($db->quoteName('type').' like '.$db->quote('joomlaupdate'))
+						->where($db->quoteName('site_id') . ' IN(' . implode(',', $siteIDs) . ')');
+					$db->setQuery($query)->execute();
 				}
 
-				if (in_array(
-					$updateTask->last_exit_code, [
-						Status::WILL_RESUME->value,
-						Status::INITIAL_SCHEDULE->value,
-						Status::RUNNING->value,
-					]
-				))
-				{
-					$this->logger->debug(
-						sprintf(
-							'Site #%d: Joomla! Update is currently running; skipping over.',
-							$siteId
-						)
-					);
-
-					return false;
-				}
-
-				$actualLatestVersion = $site->getConfig()->get('core.latest.version');
-				$taskLatestVersion   = $updateTask->getParams()->get('toVersion');
-
-				if ($actualLatestVersion === $taskLatestVersion)
-				{
-					$this->logger->debug(
-						sprintf(
-							'Site #%d: Joomla! Update to version %s is already scheduled.',
-							$siteId,
-							$actualLatestVersion
-						)
-					);
-				}
-
-				return true;
+				return $siteIDs;
 			}
 		);
 
-		if (count($siteIDs))
+		if ($siteIDs === null)
 		{
-			// Set `core.lastAutoUpdateVersion` to `core.latest.version` for all sites to be processed
-			$query = $db->getQuery(true)
-				->update($db->quoteName('#__sites'));
-			$query->set(
-				$db->quoteName('config') . '= JSON_SET(' . $db->quoteName('config') . ',' .
-				$db->quote('$.core.lastAutoUpdateVersion') . ',' . $query->jsonExtract(
-					$db->quoteName('config'), '$.core.latest.version'
-				) . ')'
-			)
-				->where($db->quoteName('id') . ' IN(' . implode(',', $siteIDs) . ')');
-			$db->setQuery($query)->execute();
+			$this->logger->info('No more sites in need of automatic Joomla! core updates / update notifications.');
 
-			// Disable all pending 'joomlaupdate' tasks for these sites.
-			$query = $db->getQuery(true)
-				->update($db->quoteName('#__tasks'))
-				->set($db->quoteName('enabled') . ' = 0')
-                ->where($db->quoteName('type').' like '.$db->quote('joomlaupdate'))
-				->where($db->quoteName('site_id') . ' IN(' . implode(',', $siteIDs) . ')');
-			$db->setQuery($query)->execute();
+			return Status::OK->value;
 		}
-
-		// End the transaction
-		$db->setQuery('COMMIT')->execute();
-		$db->unlockTables();
-		$db->setQuery('SET autocommit = 1')->execute();
 
 		/** @var Site $site */
 		$site = $this->container->mvcFactory->makeTempModel('Site');
@@ -296,16 +300,17 @@ class JoomlaUpdateDirector extends AbstractCallback
 			[
 				// `enabled` = 1
 				$db->quoteName('enabled') . ' = 1',
-				// `config` -> '$.core.canUpgrade'
-				$query->jsonExtract($db->quoteName('config'), '$.core.canUpgrade'),
+				// `config` -> '$.core.canUpgrade'. NB! MySQL treats a bare JSON false as true.
+				'JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.core.canUpgrade') . ') IN ('
+				. $db->quote('true') . ', ' . $db->quote('1') . ')',
 			]
 		);
 
-		// Only fetch Joomla! sites. NB! Legacy records do not have a cmsType.
-		$query->andWhere([
-			$query->jsonExtract($db->quoteName('config'), '$.cmsType') . ' = ' . $db->quote('joomla'),
-			$query->jsonExtract($db->quoteName('config'), '$.cmsType') . ' IS NULL'
-		]);
+		// Only fetch Joomla! sites. NB! Legacy records have no cmsType; like Site::cmsType(), so do null and "".
+		$cmsType = 'JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.cmsType') . ')';
+		$query->where(
+			'IFNULL(' . $cmsType . ", '') IN (" . $db->quote('joomla') . ", 'null', '')"
+		);
 
 		if (!$force)
 		{
@@ -314,10 +319,9 @@ class JoomlaUpdateDirector extends AbstractCallback
 					// `config` -> '$.core.current.version' != `config` -> '$.core.latest.version'
 					'JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.core.current.version') . ') != ' .
 					'JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.core.latest.version') . ')',
-					// `config` -> '$.config.core_update.install' != 'none'
-					$query->jsonExtract($db->quoteName('config'), '$.config.core_update.install') . ' != ' . $db->quote(
-						'none'
-					),
+					// `config` -> '$.config.core_update.install' != 'none'. A missing key means "use the global setting".
+					'IFNULL(JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.config.core_update.install')
+					. "), '') != " . $db->quote('none'),
 				]
 			);
 			//   AND (

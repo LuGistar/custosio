@@ -37,7 +37,7 @@ defined('AKEEBA') || die;
                                     @if (!$uptimeStatus->up && !$uptimeStatus->isScheduled)
                                         <div class="d-inline-block bg-danger rounded-pill px-1 text-bg-dark">
                                             @if ($uptimeStatus->detailsUrl)
-                                                <a href="{{ $uptimeStatus->detailsUrl }}">
+                                                <a href="{{{ $uptimeStatus->detailsUrl }}}">
                                                     <span class="fa fa-fw fa-arrow-down" aria-hidden="true"></span>
                                                     <span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_UPTIME_DOWN')</span>
                                                 </a>
@@ -49,7 +49,7 @@ defined('AKEEBA') || die;
                                     @elseif (!$uptimeStatus->up)
                                         <div class="d-inline-block bg-warning rounded-pill px-1 text-bg-light">
                                             @if ($uptimeStatus->detailsUrl)
-                                                <a href="{{ $uptimeStatus->detailsUrl }}">
+                                                <a href="{{{ $uptimeStatus->detailsUrl }}}">
                                                     <span class="fa fa-fw fa-hammer" aria-hidden="true"></span>
                                                     <span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_UPTIME_MAINTENANCE')</span>
                                                 </a>

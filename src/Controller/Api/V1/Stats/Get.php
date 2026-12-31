@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Controller\Api\V1\Stats;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
 use Akeeba\Panopticon\Library\Enumerations\ApiScope;
 use Akeeba\Panopticon\Library\Task\Status;
@@ -74,6 +75,8 @@ class Get extends AbstractApiHandler
 					'SUM(CASE WHEN ' . $db->quoteName('enabled') . ' = 1 AND '
 					. $query->jsonExtract($db->quoteName('config'), '$.core.coreChecksums.lastCheck') . ' IS NOT NULL AND '
 					. $query->jsonExtract($db->quoteName('config'), '$.core.coreChecksums.lastStatus') . ' = TRUE '
+					// Without a checksum source no earlier result counts as current
+					. (ChecksumSource::fromConfig($this->container->appConfig) === null ? 'AND 1 = 0 ' : '')
 					. 'THEN 1 ELSE 0 END) AS ' . $db->quoteName('core_checksums_ok'),
 
 					// Core checksums fail: lastCheck is not null AND lastStatus = false

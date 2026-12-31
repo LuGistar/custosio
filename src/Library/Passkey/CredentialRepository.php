@@ -234,20 +234,21 @@ class CredentialRepository
 	 */
 	public function getAll(int $userId): array
 	{
-		$db         = $this->getDatabase();
-		$userHandle = $this->getHandleFromUserId($userId);
-		$query      = $db->getQuery(true)
-			->select('*')
-			->from($db->quoteName('#__passkeys'))
-			->where($db->quoteName('user_id') . ' = ' . $db->quote($userHandle));
-
 		try
 		{
+			$db         = $this->getDatabase();
+			$userHandle = $this->getHandleFromUserId($userId);
+			$query      = $db->getQuery(true)
+				->select('*')
+				->from($db->quoteName('#__passkeys'))
+				->where($db->quoteName('user_id') . ' = ' . $db->quote($userHandle));
+
+			// Errors are passed on: "no passkeys" would allow password logins which passkey-only accounts refuse.
 			$results = $db->setQuery($query)->loadAssocList();
 		}
-		catch (Exception)
+		catch (Throwable)
 		{
-			return [];
+			throw new \RuntimeException(Factory::getContainer()->language->text('PANOPTICON_APP_ERR_TEMPORARY'), 503);
 		}
 
 		if (empty($results))

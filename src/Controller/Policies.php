@@ -15,10 +15,30 @@ use Awf\Mvc\Controller;
 class Policies extends Controller
 {
 	use ACLTrait;
+	use \Akeeba\Panopticon\Controller\Trait\MfaPassedTrait;
 
 	public function execute($task)
 	{
-		$this->aclCheck($task);
+		// The legal texts are for everyone. The '#' rule would refuse them to users who are not Super Users.
+		if (!in_array(strtolower((string) $task), ['', 'default', 'tos', 'privacy'], true))
+		{
+			$this->aclCheck($task);
+		}
+
+		// The public pages are reachable before the second factor, the editor must not be.
+		if (in_array(strtolower((string) $task), ['edit', 'save', 'cancel'], true))
+		{
+			$this->assertMfaPassed();
+		}
+
+		// Each task has its template; the request must not choose one, the editor in particular.
+		$this->layout = match (strtolower((string) $task))
+		{
+			'privacy' => 'privacy',
+			'edit' => 'edit',
+			default => 'default',
+		};
+		$this->input->set('layout', $this->layout);
 
 		return parent::execute($task);
 	}

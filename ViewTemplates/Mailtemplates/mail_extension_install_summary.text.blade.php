@@ -37,7 +37,7 @@ $label    = match($status) {
     default    => strtoupper($status),
 };
 ?>
-[{{ $label }}] {{{ $siteName }}}
+[{{ $label }}] {{ $siteName }}
 @if (!empty($message))
   {{ $message }}
 @endif

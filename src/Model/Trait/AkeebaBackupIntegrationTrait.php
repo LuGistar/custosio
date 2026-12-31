@@ -11,9 +11,9 @@ defined('AKEEBA') || die;
 
 use Akeeba\BackupJsonApi\Connector;
 use Akeeba\BackupJsonApi\Exception\RemoteError;
-use Akeeba\BackupJsonApi\HttpAbstraction\HttpClientGuzzle;
 use Akeeba\BackupJsonApi\HttpAbstraction\HttpClientInterface;
 use Akeeba\BackupJsonApi\Options as JsonApiOptions;
+use Akeeba\Panopticon\Library\Http\GuardedBackupApiClient;
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Exception\AkeebaBackup\AkeebaBackupInvalidBody;
 use Akeeba\Panopticon\Exception\AkeebaBackup\AkeebaBackupNoCredentials;
@@ -22,6 +22,7 @@ use Akeeba\Panopticon\Exception\AkeebaBackup\AkeebaBackupNotInstalled;
 use Akeeba\Panopticon\Library\Cache\CallbackController;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Logger\MemoryLogger;
+use Akeeba\Panopticon\Library\Logger\RedactingLogger;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Exception\AkeebaBackupCannotConnectException;
 use Akeeba\Panopticon\Model\Exception\AkeebaBackupIsNotPro;
@@ -35,6 +36,8 @@ use Composer\CaBundle\CaBundle;
 use DateTimeZone;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Psr7\Uri as PsrUri;
+use GuzzleHttp\Psr7\UriComparator;
 use GuzzleHttp\RequestOptions;
 use Psr\Cache\CacheException;
 use Psr\Cache\InvalidArgumentException;
@@ -181,7 +184,13 @@ trait AkeebaBackupIntegrationTrait
 		if ($hasUpdatedInfo || empty($info))
 		{
 			$config->set('akeebabackup.info', $info);
-			$config->set('akeebabackup.lastRefreshResponse', $refreshResponse);
+			$config->set(
+				'akeebabackup.lastRefreshResponse', (object) [
+					'statusCode'   => $refreshResponse->statusCode,
+					'reasonPhrase' => $this->redactSecrets((string) $refreshResponse->reasonPhrase),
+					'body'         => $this->redactSecrets((string) $refreshResponse->body),
+				]
+			);
 
 			$dirtyFlag = true;
 		}
@@ -191,7 +200,7 @@ trait AkeebaBackupIntegrationTrait
 			$firstError = reset($results->errors);
 
 			$throwThis ??= new \RuntimeException(
-				$firstError->title ?? 'Unknown API error',
+				$this->redactSecrets((string) ($firstError->title ?? 'Unknown API error')),
 				$firstError->code ?? 500
 			);
 		}
@@ -256,7 +265,7 @@ trait AkeebaBackupIntegrationTrait
 					continue;
 				}
 
-				$httpClient = new HttpClientGuzzle($options);
+				$httpClient = new GuardedBackupApiClient($this->getContainer()->httpFactory, $options);
 				$apiClient  = new Connector($httpClient);
 				$foundConfig = false;
 
@@ -317,6 +326,12 @@ trait AkeebaBackupIntegrationTrait
 					$response ?? null, $bodyContent, $throwThis, 'testconnection.akeebabackup.'
 				);
 			}
+		}
+
+		// What was just found out is valid for the current URL, token and CMS type, even before these are saved
+		if ($withEndpoints)
+		{
+			$this->akeebaBackupDetectedFor = $this->connectionFingerprint($this->url, $config);
 		}
 
 		// Commit any detected changes to the site object
@@ -447,11 +462,13 @@ trait AkeebaBackupIntegrationTrait
 	 * @throws  InvalidArgumentException
 	 * @since   1.0.0
 	 */
-	public function akeebaBackupGetBackups(bool $cache = true, int $from = 0, int $limit = 200, bool $skipConnectionCheck = false): array
+	public function akeebaBackupGetBackups(
+		bool $cache = true, int $from = 0, int $limit = 200, bool $skipConnectionCheck = false, bool $persist = true
+	): array
 	{
 		if (!$skipConnectionCheck)
 		{
-			$this->ensureAkeebaBackupConnectionOptions();
+			$this->ensureAkeebaBackupConnectionOptions($persist, $cache);
 		}
 
 		return $this->getAkeebaBackupCacheController()->get(
@@ -476,9 +493,9 @@ trait AkeebaBackupIntegrationTrait
 	 * @throws  InvalidArgumentException
 	 * @since   1.0.0
 	 */
-	public function akeebaBackupGetProfiles(bool $cache = true): array
+	public function akeebaBackupGetProfiles(bool $cache = true, bool $persist = true): array
 	{
-		$this->ensureAkeebaBackupConnectionOptions();
+		$this->ensureAkeebaBackupConnectionOptions($persist, $cache);
 
 		return $this->getAkeebaBackupCacheController()->get(
 			fn(Connector $connector): array => $connector->getProfiles(),
@@ -524,15 +541,21 @@ trait AkeebaBackupIntegrationTrait
 				'Akeeba Backup API request',
 				[
 					'task'         => 'startBackup',
-					'request_url'  => $this->sanitizeAkeebaBackupUrl($httpClient->makeURL('startBackup', $params)),
-					'request_body' => $params,
+					'request_url'  => $this->redactSecrets($this->sanitizeAkeebaBackupUrl($httpClient->makeURL('startBackup', $params))),
+					'request_body' => $this->redactData($params),
 				]
 			);
 		}
 
-		$data = $httpClient->doQuery('startBackup', $params);
-
-		$info = $this->akeebaBackupHandleAPIResponse($data);
+		try
+		{
+			$data = $httpClient->doQuery('startBackup', $params);
+			$info = $this->akeebaBackupHandleAPIResponse($data);
+		}
+		catch (Throwable $e)
+		{
+			$this->throwMasked($e);
+		}
 
 		$info->data = $data;
 
@@ -566,14 +589,21 @@ trait AkeebaBackupIntegrationTrait
 				'Akeeba Backup API request',
 				[
 					'task'         => 'stepBackup',
-					'request_url'  => $this->sanitizeAkeebaBackupUrl($httpClient->makeURL('stepBackup', $parameters)),
-					'request_body' => $parameters,
+					'request_url'  => $this->redactSecrets($this->sanitizeAkeebaBackupUrl($httpClient->makeURL('stepBackup', $parameters))),
+					'request_body' => $this->redactData($parameters),
 				]
 			);
 		}
 
-		$data = $httpClient->doQuery('stepBackup', $parameters);
-		$info = $this->akeebaBackupHandleAPIResponse($data);
+		try
+		{
+			$data = $httpClient->doQuery('stepBackup', $parameters);
+			$info = $this->akeebaBackupHandleAPIResponse($data);
+		}
+		catch (Throwable $e)
+		{
+			$this->throwMasked($e);
+		}
 
 		$info->data = $data;
 
@@ -745,13 +775,31 @@ trait AkeebaBackupIntegrationTrait
 	 * @return  void
 	 * @since   1.0.0
 	 */
-	public function ensureAkeebaBackupConnectionOptions(): void
+	public function ensureAkeebaBackupConnectionOptions(bool $persist = true, bool $cache = true): void
 	{
 		$config          = $this->getConfig();
 		$info            = $config->get('akeebabackup.info');
 		$endpointOptions = $config->get('akeebabackup.endpoint');
 
-		if (empty($info) || (!empty($info?->api) && empty($endpointOptions)))
+		$mustDetect = empty($info) || (!empty($info?->api) && empty($endpointOptions))
+			|| (!empty($endpointOptions) && !$this->mayUseAkeebaBackupEndpoint((array) $endpointOptions));
+
+		if ($mustDetect && !$persist)
+		{
+			try
+			{
+				$this->detectAkeebaBackupConnectionWithoutSaving($cache);
+			}
+			catch (GuzzleException $e)
+			{
+				throw new AkeebaBackupNoInfoException(previous: $e);
+			}
+
+			$config          = $this->getConfig();
+			$info            = $config->get('akeebabackup.info');
+			$endpointOptions = $config->get('akeebabackup.endpoint');
+		}
+		elseif ($mustDetect)
 		{
 			$this->getDbo()->lockTable('#__sites');
 			$this->find($this->getId());
@@ -779,6 +827,8 @@ trait AkeebaBackupIntegrationTrait
 					}
 				);
 
+				// Saving replaced the configuration object
+				$config          = $this->getConfig();
 				$info            = $config->get('akeebabackup.info');
 				$endpointOptions = $config->get('akeebabackup.endpoint');
 			}
@@ -806,6 +856,43 @@ trait AkeebaBackupIntegrationTrait
 		{
 			throw new AkeebaBackupCannotConnectException();
 		}
+	}
+
+	/**
+	 * Find out how to talk to Akeeba Backup for a request which must not change anything. The result is only set on
+	 * this object, and remembered in the cache for a while so that the site is not asked again on every page view.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	private function detectAkeebaBackupConnectionWithoutSaving(bool $cache = true): void
+	{
+		// Work on what is stored, like the path which saves does
+		$this->find($this->getId());
+
+		$key = sprintf('connection-%d-%s', $this->id, md5($this->url . '|' . $this->getConfig()->get('config.apiKey', '')));
+
+		// A request for fresh data asks the site again. Forcing it through get() would lose the short lifetime.
+		if (!$cache)
+		{
+			$this->container->cacheFactory->pool('akeebabackup')->delete($key);
+		}
+
+		$detected = $this->getAkeebaBackupCacheController()->get(
+			function (): array {
+				$this->testAkeebaBackupConnection(true);
+				$config = $this->getConfig();
+
+				return [$config->get('akeebabackup.info'), $config->get('akeebabackup.endpoint')];
+			},
+			[],
+			$key,
+			900
+		);
+
+		$config = $this->getConfig();
+		$config->set('akeebabackup.info', $detected[0]);
+		$config->set('akeebabackup.endpoint', $detected[1]);
+		$this->setFieldValue('config', $config->toString());
 	}
 
 	/**
@@ -942,6 +1029,24 @@ trait AkeebaBackupIntegrationTrait
 		 * application relative to it. The client joins them back together with the API route itself, so handing it the
 		 * whole URL as the host would have it ask the site for the API application's path twice over.
 		 */
+		$target = $this->getAkeebaBackupV3Target();
+
+		return $target === null ? null : $target + ['apiVersion' => 3];
+	}
+
+	/**
+	 * Where the Akeeba Backup JSON API v3 of this site is, according to the site's own URL.
+	 *
+	 * @return  array{host: string, apiEndpoint: string}|null
+	 * @since   __DEPLOY_VERSION__
+	 */
+	private function getAkeebaBackupV3Target(): ?array
+	{
+		if ($this->cmsType() !== CMSType::JOOMLA)
+		{
+			return null;
+		}
+
 		$uri         = new Uri(rtrim($this->getAPIEndpointURL(), '/') . '/index.php');
 		$host        = $uri->toString(['scheme', 'user', 'pass', 'host', 'port']);
 		$apiEndpoint = trim($uri->getPath() ?? '', '/');
@@ -954,8 +1059,51 @@ trait AkeebaBackupIntegrationTrait
 		return [
 			'host'        => $host,
 			'apiEndpoint' => $apiEndpoint,
-			'apiVersion'  => 3,
 		];
+	}
+
+	/**
+	 * May these stored connection options be used? Options which carry the connector token must lead to the site itself:
+	 * the same scheme, host and port, and the API application of the site URL. Stored options may be older than it.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	private function mayUseAkeebaBackupEndpoint(array $options): bool
+	{
+		if (empty($options['token']))
+		{
+			return true;
+		}
+
+		$target = $this->getAkeebaBackupV3Target();
+
+		if ($target === null)
+		{
+			return false;
+		}
+
+		try
+		{
+			$host = new PsrUri((string) ($options['host'] ?? ''));
+
+			if (UriComparator::isCrossOrigin(new PsrUri($target['host']), $host) || trim($host->getPath(), '/') !== '')
+			{
+				return false;
+			}
+		}
+		catch (\InvalidArgumentException)
+		{
+			return false;
+		}
+
+		$apiEndpoint = trim((string) ($options['apiEndpoint'] ?? '') ?: JsonApiOptions::DEFAULT_API_ENDPOINT, '/');
+
+		// Auto-detection may drop the index.php from the path
+		return in_array(
+			$apiEndpoint,
+			[$target['apiEndpoint'], preg_replace('#/index\.php$#', '', $target['apiEndpoint'])],
+			true
+		);
 	}
 
 	/**
@@ -1005,33 +1153,61 @@ trait AkeebaBackupIntegrationTrait
 			throw new AkeebaBackupCannotConnectException();
 		}
 
+		if (!$this->mayUseAkeebaBackupEndpoint($connectionOptions))
+		{
+			throw new AkeebaBackupCannotConnectException();
+		}
+
 		$connectionOptions['capath'] = defined('AKEEBA_CACERT_PEM') ? AKEEBA_CACERT_PEM : null;
 
 		/**
 		 * Refresh the Joomla! API token.
 		 *
 		 * The token stored alongside the connection options is a copy of the site's own API token, taken when the
-		 * connection was last auto-detected. Rotating the site's token would otherwise leave the backup integration
-		 * presenting a dead credential until something triggers auto-detection again.
+		 * connection was last auto-detected. Only the current token of the site is ever presented, so that a rotated or
+		 * removed token is not used again.
 		 *
 		 * We only refresh a token which is already there. Auto-detection blanks it when it settled on the Secret Word
 		 * instead, and putting one back would flip every request to an authentication mode we already know this site
 		 * rejects — the server ignores the Secret Word whenever a token accompanies it.
 		 */
-		if (!empty($connectionOptions['token'] ?? null) && $this->cmsType() === CMSType::JOOMLA)
+		if (!empty($connectionOptions['token'] ?? null))
 		{
-			$connectionOptions['token'] = $config->get('config.apiKey', '') ?: $connectionOptions['token'];
+			$connectionOptions['token'] = (string) $config->get('config.apiKey', '');
+
+			if ($connectionOptions['token'] === '' && empty($connectionOptions['secret'] ?? null))
+			{
+				throw new AkeebaBackupCannotConnectException();
+			}
 		}
 
 		if ($logger)
 		{
-			$connectionOptions['logger']  = $logger;
+			// The library logs the replies of the site as they are
+			$connectionOptions['logger']  = new RedactingLogger($logger, $this);
 			$connectionOptions['verbose'] = $verbose;
 		}
 
 		$options = new JsonApiOptions($connectionOptions);
 
-		return new HttpClientGuzzle($options);
+		return new GuardedBackupApiClient($this->getContainer()->httpFactory, $options);
+	}
+
+	/**
+	 * The message of a failed request repeats what the site said, and ends up in the task's log and storage.
+	 *
+	 * @since  __DEPLOY_VERSION__
+	 */
+	private function throwMasked(Throwable $e): never
+	{
+		$message = $this->redactSecrets($e->getMessage());
+
+		if ($message === $e->getMessage())
+		{
+			throw $e;
+		}
+
+		throw new \RuntimeException($message, (int) $e->getCode());
 	}
 
 	/**

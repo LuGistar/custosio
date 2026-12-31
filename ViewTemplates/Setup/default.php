@@ -15,9 +15,9 @@ use Awf\Uri\Uri;
 $headAndFootHeight = (defined('AKEEBADEBUG') && AKEEBADEBUG) ? '13em' : '11em';
 ?>
 
-<div class="d-flex flex-column justify-content-center" style="min-height: calc(100vh - <?= $headAndFootHeight ?>)">
+<div class="d-flex flex-column justify-content-center" style="min-height: calc(100vh - <?= $this->escape($headAndFootHeight) ?>)">
 	<div class="px-4 py-5 my-5 text-center">
-		<img class="d-block mx-auto mb-4" src="<?= Uri::base() ?>media/images/logo_colour.svg" alt="" aria-hidden="true" style="height: 4em">
+		<img class="d-block mx-auto mb-4" src="<?= $this->escape(Uri::base()) ?>media/images/logo_colour.svg" alt="" aria-hidden="true" style="height: 4em">
 		<h3 class="display-5 fw-bold">
 			<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_LBL_HEAD_WELCOME', $this->getLanguage()->text('PANOPTICON_APP_TITLE_SHORT')) ?>
 		</h3>

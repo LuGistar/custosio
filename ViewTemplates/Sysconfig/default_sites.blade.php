@@ -37,6 +37,36 @@ $config = $this->container->appConfig;
                 </div>
             </div>
         </div>
+        <div class="row mb-3">
+            <div class="col-sm-9 offset-sm-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="options[eol_lookups]" id="eol_lookups" value="1"
+                            {{ $config->get('eol_lookups', true) ? 'checked' : '' }}
+                    >
+                    <label class="form-check-label" for="eol_lookups">
+                        @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_EOL_LOOKUPS')
+                    </label>
+                </div>
+                <div class="form-text">
+                    @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_EOL_LOOKUPS_HELP')
+                </div>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-sm-9 offset-sm-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="options[whois_lookups]" id="whois_lookups" value="1"
+                            {{ $config->get('whois_lookups', true) ? 'checked' : '' }}
+                    >
+                    <label class="form-check-label" for="whois_lookups">
+                        @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_WHOIS_LOOKUPS')
+                    </label>
+                </div>
+                <div class="form-text">
+                    @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_WHOIS_LOOKUPS_HELP')
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 

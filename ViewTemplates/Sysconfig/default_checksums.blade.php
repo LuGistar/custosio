@@ -26,7 +26,7 @@ $config = $this->container->appConfig;
                 <input type="url" class="form-control" id="checksums_base_url"
                        name="options[checksums_base_url]"
                        value="{{{ $config->get('checksums_base_url', '') }}}"
-                       placeholder="https://getpanopticon.com/checksums">
+                       placeholder="https://">
                 <div class="form-text">
                     @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_CHECKSUMS_BASE_URL_HELP')
                 </div>

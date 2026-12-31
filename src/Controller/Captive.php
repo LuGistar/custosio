@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
+use Akeeba\Panopticon\Library\MultiFactorAuth\AttemptLimiter;
 use Akeeba\Panopticon\Model\Backupcodes;
 use Awf\Container\Container;
 use Awf\Mvc\Controller;
@@ -99,9 +100,19 @@ class Captive extends Controller
 
 		$this->container->application->getDocument()->getMenu()->disableMenu('main');
 
+		// The form was sent twice, e.g. with a double click: the first request has already used up the code.
+		if ($this->container->segment->get('panopticon.mfa_checked', 0) == 1)
+		{
+			$this->setRedirect($this->container->router->route('index.php'));
+
+			return true;
+		}
+
 		// Get the MFA parameters from the request
 		$record_id  = $this->input->getInt('record_id', null);
 		$code       = $this->input->getRaw('code', null);
+		// A missing code, or a list, is simply a wrong one.
+		$code       = is_string($code) ? $code : '';
 
 		/** @var \Akeeba\Panopticon\Model\Captive $model */
 		$model = $this->getModel();
@@ -118,6 +129,24 @@ class Captive extends Controller
 		// Validate the code
 		$user = $this->container->userManager->getUser();
 
+		// Count the attempt before looking at the code, which may also use up a backup code.
+		$limiter = new AttemptLimiter($this->container);
+
+		if (!$limiter->register((int) $user->getId()))
+		{
+			$this->container->loggerFactory->get('login')->warning(
+				'Logged out (too many MFA attempts for this account)', ['username' => $user->getUsername()]
+			);
+			$this->container->userManager->logoutUser();
+			$this->setRedirect(
+				$this->container->router->route('index.php?view=login'),
+				$this->getLanguage()->text('PANOPTICON_MFA_ERR_TOO_MANY_ATTEMPTS'),
+				'error'
+			);
+
+			return true;
+		}
+
 		$results = $this->container->eventDispatcher->trigger('onMfaValidate', [$record, $user, $code]);
 		$isValidCode = false;
 
@@ -126,28 +155,17 @@ class Captive extends Controller
 			/** @var Backupcodes $codesModel */
 			$codesModel = $this->getModel('Backupcodes');
 			$results    = [$codesModel->isBackupCode($code, $user)];
-			/**
-			 * This is required! Do not remove!
-			 *
-			 * There is a store() call below. It saves the in-memory MFA record to the database. That includes the
-			 * options key which contains the configuration of the Method. For backup codes, these are the actual codes
-			 * you can use. When we check for a backup code validity we also "burn" it, i.e. we remove it from the
-			 * options table and save that to the database. However, this DOES NOT update the $record here. Therefore,
-			 * the call to save() would overwrite the database contents with a record which _includes_ the backup code
-			 * we just burnt. As a result the single use backup codes end up being multiple use.
-			 *
-			 * By doing a getRecord() here, right after we have "burned" any correct backup codes, we resolve this
-			 * issue. The loaded record will reflect the database contents where the options DO NOT include the code we
-			 * just used. Therefore, the call to save() will result in the correct database state, i.e. the used backup
-			 * code being removed.
-			 */
-			$record = $model->getRecord();
 		}
 
 		$isValidCode = in_array(true, $results ?: []);
 
 		if (!$isValidCode)
 		{
+			// Never log what was entered.
+			$this->container->loggerFactory->get('login')->error(
+				'Failed second factor', ['username' => $user->getUsername(), 'method' => $record->method]
+			);
+
 			// The code is wrong. Display an error and go back.
 			$captiveURL = $this->container->router->route(
 				sprintf(
@@ -195,7 +213,17 @@ class Captive extends Controller
 		$jNow = $this->container->dateFactory();
 
 		$record->last_used = $jNow->toSql();
-		$record->save();
+
+		// Only this column. The options may have changed since the record was loaded (used backup codes, the
+		// signature counter of a passkey); writing the record back would undo that.
+		$db    = $this->container->db;
+		$query = $db->getQuery(true)
+			->update($db->quoteName('#__mfa'))
+			->set($db->quoteName('last_used') . ' = ' . $db->quote($record->last_used))
+			->where($db->quoteName('id') . ' = ' . (int) $record->getId());
+		$db->setQuery($query)->execute();
+
+		$limiter->reset((int) $user->getId());
 
 		// Flag the user as fully logged in
 		$sessionSegment = $this->container->segment;
@@ -203,6 +231,7 @@ class Captive extends Controller
 
 		// Get the return URL stored by the plugin in the session
 		$return_url = $sessionSegment->get('com_loginguard.return_url', '');
+		$sessionSegment->remove('com_loginguard.return_url');
 
 		// If the return URL is not set or not inside this site redirect to the site's front page
 		if (empty($return_url) || !ReturnUrl::isSafe((string) $return_url))

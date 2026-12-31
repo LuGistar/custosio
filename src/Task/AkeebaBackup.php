@@ -72,6 +72,9 @@ class AkeebaBackup extends AbstractCallback
 				$archive        = $storage->get('archive');
 	
 			// Run the backup start or step, depending on our state
+			// For logs, email and reports only: what is sent back to the site has to stay as it was received
+			$shown = static fn(mixed $value): mixed => is_string($value) ? $site->redactSecrets($value) : $value;
+
 			if ($state === 'init')
 			{
 				$this->logger->info(
@@ -111,12 +114,12 @@ class AkeebaBackup extends AbstractCallback
 					$site->getId(),
 					$site->name,
 					$profile
-				), (array) ($result?->data ?? [])
+				), $site->redactData($result?->data ?? [])
 			);
 	
 			if (empty($backupId) && !empty($result?->backupID))
 			{
-				$this->logger->debug(sprintf('Got BackupID: %s', $result?->backupID));
+				$this->logger->debug(sprintf('Got BackupID: %s', $shown($result?->backupID)));
 			}
 			elseif (!empty($backupId) && !empty($result?->backupID) && ($backupId != $result?->backupID))
 			{
@@ -126,8 +129,8 @@ class AkeebaBackup extends AbstractCallback
 						$site->getId(),
 						$site->name,
 						$profile,
-						$backupId,
-						$result?->backupID
+						$shown($backupId),
+						$shown($result?->backupID)
 					)
 				);
 	
@@ -146,9 +149,9 @@ class AkeebaBackup extends AbstractCallback
 						$profile,
 						false,
 						[
-							'backupId'     => $backupId,
-							'backupRecord' => $backupRecordId,
-							'archive'      => $archive,
+							'backupId'     => $shown($backupId),
+							'backupRecord' => $shown($backupRecordId),
+							'archive'      => $shown($archive),
 							'message'      => $errorMessage,
 						]
 					);
@@ -171,9 +174,9 @@ class AkeebaBackup extends AbstractCallback
 					$site,
 					[
 						'PROFILE_ID'    => $profile,
-						'BACKUPID'      => $backupId,
-						'BACKUP_RECORD' => $backupRecordId,
-						'ARCHIVE_NAME'  => $archive,
+						'BACKUPID'      => $shown($backupId),
+						'BACKUP_RECORD' => $shown($backupRecordId),
+						'ARCHIVE_NAME'  => $shown($archive),
 						'MESSAGE'       => $errorMessage,
 					],
 					$params
@@ -188,19 +191,31 @@ class AkeebaBackup extends AbstractCallback
 	
 			if (empty($backupRecordId) && !empty($result?->backupRecordID))
 			{
-				$this->logger->debug(sprintf('Got the new backup record ID: %s', $result?->backupRecordID));
+				$this->logger->debug(sprintf('Got the new backup record ID: %s', $shown($result?->backupRecordID)));
 			}
 	
 			if (empty($archive) && !empty($result?->archive))
 			{
-				$this->logger->debug(sprintf('Got the new archive name: %s', $result?->archive));
+				$this->logger->debug(sprintf('Got the new archive name: %s', $shown($result?->archive)));
 			}
 	
 			$rawData = $result?->data?->body?->data;
+			// Both come from the site and end up in logs, reports and email
+			if (is_string($rawData?->Error ?? null))
+			{
+				$rawData->Error = $site->redactSecrets($rawData->Error);
+			}
+
+			if (is_array($rawData?->Warnings ?? null))
+			{
+				$rawData->Warnings = array_map(
+					fn($warning) => is_string($warning) ? $site->redactSecrets($warning) : $warning, $rawData->Warnings
+				);
+			}
 	
-			$this->logger->debug(sprintf('Domain: %s', $rawData?->Domain ?? '(unknown)'));
-			$this->logger->debug(sprintf('Step: %s', $rawData?->Step ?? '(unknown)'));
-			$this->logger->debug(sprintf('Sub-step: %s', $rawData?->Substep ?? '(unknown)'));
+			$this->logger->debug(sprintf('Domain: %s', $shown($rawData?->Domain ?? '(unknown)')));
+			$this->logger->debug(sprintf('Step: %s', $shown($rawData?->Step ?? '(unknown)')));
+			$this->logger->debug(sprintf('Sub-step: %s', $shown($rawData?->Substep ?? '(unknown)')));
 			$this->logger->debug(sprintf('Progress: %0.2f%%', $rawData?->Progress ?? '(unknown)'));
 	
 			if (!empty($rawData?->Warnings) && is_array($rawData?->Warnings))
@@ -223,9 +238,9 @@ class AkeebaBackup extends AbstractCallback
 						$profile,
 						true,
 						[
-							'backupId'     => $backupId,
-							'backupRecord' => $backupRecordId,
-							'archive'      => $archive,
+							'backupId'     => $shown($backupId),
+							'backupRecord' => $shown($backupRecordId),
+							'archive'      => $shown($archive),
 						]
 					);
 	
@@ -247,9 +262,9 @@ class AkeebaBackup extends AbstractCallback
 					$site,
 					[
 						'PROFILE_ID'    => $profile,
-						'BACKUPID'      => $backupId,
-						'BACKUP_RECORD' => $backupRecordId,
-						'ARCHIVE_NAME'  => $archive,
+						'BACKUPID'      => $shown($backupId),
+						'BACKUP_RECORD' => $shown($backupRecordId),
+						'ARCHIVE_NAME'  => $shown($archive),
 					],
 					$params
 				);
@@ -266,9 +281,9 @@ class AkeebaBackup extends AbstractCallback
 						$profile,
 						false,
 						[
-							'backupId'     => $backupId,
-							'backupRecord' => $backupRecordId,
-							'archive'      => $archive,
+							'backupId'     => $shown($backupId),
+							'backupRecord' => $shown($backupRecordId),
+							'archive'      => $shown($archive),
 							'message'      => $rawData?->Error,
 						]
 					);
@@ -291,9 +306,9 @@ class AkeebaBackup extends AbstractCallback
 					$site,
 					[
 						'PROFILE_ID'    => $profile,
-						'BACKUPID'      => $backupId,
-						'BACKUP_RECORD' => $backupRecordId,
-						'ARCHIVE_NAME'  => $archive,
+						'BACKUPID'      => $shown($backupId),
+						'BACKUP_RECORD' => $shown($backupRecordId),
+						'ARCHIVE_NAME'  => $shown($archive),
 						'MESSAGE'       => $rawData?->Error,
 					],
 					$params
@@ -339,7 +354,7 @@ class AkeebaBackup extends AbstractCallback
 	
 			if (!$params->get($checkKey, 1))
 			{
-				$this->logger->debug("Will NOT send email $type ($whichType) -- This email type has been disabled in the site's options in Panopticon");
+				$this->logger->debug("Will NOT send email $type ($whichType) -- This email type has been disabled in the site's options in Custosio");
 	
 				return;
 			}

@@ -54,7 +54,7 @@ You are currently using {{ $cmsTypeHuman }} {{ $coreUpdates->current }} which ca
 ==============================================================================
 
 @if(empty($extensionUpdates))
-There are no pending {{{ $extensionNameHuman }}} updates to report.
+There are no pending {{ $extensionNameHuman }} updates to report.
 @else
 @if (count($extensionUpdates) == 1)
 There is one pending extension update.
@@ -63,7 +63,7 @@ There are {{ count($extensionUpdates) }} pending extension updates.
 
 @endif
 @foreach($extensionUpdates as $item)
- * @if($site->cmsType() === CMSType::WORDPRESS)@if($item['type'] === 'plugin')[Plugin]@else[Theme]@endif@else#{{ $item['id'] }}@endif “{{{ strip_tags($item['name']) }}}” @if (!empty(trim($item['author_url'] ?? ''))) by {{{ strip_tags($item['author']) }}} @endif – from {{{ $item['current'] }}} to {{{ $item['new'] }}}@if (\Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel::fromMixed($item['security'] ?? null) !== null) – {{{ sprintf($this->getLanguage()->text('PANOPTICON_EXTSECURITY_LBL_BADGE'), $this->getLanguage()->text(\Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel::fromMixed($item['security'])->languageKey())) }}}@endif
+ * @if($site->cmsType() === CMSType::WORDPRESS)@if($item['type'] === 'plugin')[Plugin]@else[Theme]@endif@else#{{ $item['id'] }}@endif “{{ strip_tags($item['name']) }}” @if (!empty(trim($item['author_url'] ?? ''))) by {{ strip_tags($item['author']) }} @endif – from {{ $item['current'] }} to {{ $item['new'] }}@if (\Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel::fromMixed($item['security'] ?? null) !== null) – {{ sprintf($this->getLanguage()->text('PANOPTICON_EXTSECURITY_LBL_BADGE'), $this->getLanguage()->text(\Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel::fromMixed($item['security'])->languageKey())) }}@endif
 @endforeach
 @endif
 
@@ -71,11 +71,11 @@ There are {{ count($extensionUpdates) }} pending extension updates.
 
 ******************************************************************************
 @if ($reportCoreUpdates && $reportExtensionUpdates)
-Available {{{ $cmsTypeHuman }}} and {{{ $extensionNameHuman }}} updates report for site #{{ $site->id }} ({{{ $site->name }}})
+Available {{ $cmsTypeHuman }} and {{ $extensionNameHuman }} updates report for site #{{ $site->id }} ({{ $site->name }})
 @elseif ($reportCoreUpdates)
-Available {{{ $cmsTypeHuman }}} Updates report for site #{{ $site->id }} ({{{ $site->name }}})
+Available {{ $cmsTypeHuman }} Updates report for site #{{ $site->id }} ({{ $site->name }})
 @elseif ($reportExtensionUpdates)
-Available {{{ $extensionNameHuman }}} updates report for site #{{ $site->id }} ({{{ $site->name }}})
+Available {{ $extensionNameHuman }} updates report for site #{{ $site->id }} ({{ $site->name }})
 @endif
 ******************************************************************************
 

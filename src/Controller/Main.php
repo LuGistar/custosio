@@ -13,6 +13,7 @@ use Akeeba\Panopticon\Application;
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
 use Akeeba\Panopticon\Library\Permissions\LegacyPermissionsMigration;
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
+use Akeeba\Panopticon\Library\Database\SchemaIncompleteException;
 use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Model\Main as MainModel;
 use Awf\Container\Container;
@@ -81,10 +82,7 @@ class Main extends Controller
 
 	public function onBeforeDefault(): bool
 	{
-		if ($this->getTasksPausedFlag())
-		{
-			$this->setTasksPausedFlag(false);
-		}
+		$this->liftTemporaryTasksPause();
 
 		if ($this->input->get('savestate', -999, 'int') == -999)
 		{
@@ -99,7 +97,35 @@ class Main extends Controller
 			// Check the installed default tasks
 			$model->checkDefaultTasks();
 			// Make sure the DB tables are installed correctly
-			$model->installDatabase();
+			try
+			{
+				$model->installDatabase();
+			}
+			catch (SchemaIncompleteException $e)
+			{
+				// The dashboard must stay usable: warn instead of failing.
+				$this->container->logger->error($e->getMessage());
+				$this->container->application->enqueueMessage(
+					$this->getLanguage()->sprintf(
+						'PANOPTICON_ERR_SCHEMA_INCOMPLETE', implode(', ', $e->getPending())
+					),
+					'warning'
+				);
+			}
+			catch (\Throwable $e)
+			{
+				$this->container->logger->error($e->getMessage());
+				$this->container->application->enqueueMessage(
+					$this->getLanguage()->text('PANOPTICON_ERR_SCHEMA_UPDATE_FAILED'), 'warning'
+				);
+			}
+
+			if ($this->isUpdatePending())
+			{
+				$this->container->application->enqueueMessage(
+					$this->getLanguage()->text('PANOPTICON_MAIN_WARN_TASKS_PAUSED_BY_UPDATE'), 'warning'
+				);
+			}
 		}
 
 		// Pass the Selfupdate model to the view

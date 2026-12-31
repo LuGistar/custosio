@@ -9,63 +9,25 @@ namespace Akeeba\Panopticon\Library\SelfUpdate;
 
 defined('AKEEBA') || die;
 
+/**
+ * The result of one check for updates.
+ */
 class UpdateInformation
 {
-	public bool $loadedUpdate = false;
+	/** True when there is no update information URL or public key, e.g. in this fork as shipped. Not an error. */
+	public bool $notConfigured = false;
 
-	public bool $stuck = true;
+	/** True when update checks are switched off (`update_channel` is `off`); $notConfigured is true as well */
+	public bool $disabled = false;
 
-	public ?string $error = null;
+	/** Why the update information cannot be used, or why the offered release cannot be installed */
+	public ?UpdateError $error = null;
 
-	public ?string $errorLocation = null;
+	/** The highest release offered to this installation, which may be the installed one or older */
+	public ?VersionInformation $latest = null;
 
-	public ?string $errorTraceString = null;
+	/** Is $latest newer than the installed version and installable on this server? */
+	public bool $hasUpdate = false;
 
 	public ?int $lastCheckTimestamp = null;
-
-	/** @var VersionInformation[] Array of found versions */
-	public array $versions = [];
-
-	public function __construct()
-	{
-		$this->lastCheckTimestamp = time();
-	}
-
-	public function populateVersionFromUpdateJson(array $data): void
-	{
-		$this->versions = [];
-
-		$version = VersionInformation::fromUpdateJson($data);
-
-		if (empty($version->version))
-		{
-			return;
-		}
-
-		$this->versions[$version->version] = $version;
-	}
-
-	public function populateVersionsFromGitHubReleases(array $releases): void
-	{
-		$this->versions = [];
-
-		foreach ($releases as $release)
-		{
-			if (!is_object($release))
-			{
-				continue;
-			}
-
-			$version = VersionInformation::fromGitHubRelease($release);
-
-			if (empty($version->version))
-			{
-				continue;
-			}
-
-			$this->versions[$version->version] = $version;
-		}
-
-		uksort($this->versions, fn($a, $b) => -1 * version_compare($a, $b));
-	}
 }

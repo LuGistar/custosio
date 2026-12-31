@@ -201,6 +201,9 @@ window.addEventListener('DOMContentLoaded', () => {
 JS;
 		$document->addScriptDeclaration($js);
 
+		// The content is text inside the textarea; the editor gets the decoded value back from it.
+		$content = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
 		return <<<HTML
 <textarea class="tinyMceEditor" name="$name" id="$id">$content</textarea><a href="https://www.tiny.cloud/powered-by-tiny/?utm_campaign=editor_referral&utm_medium=poweredby&utm_source=tinymce&utm_content=v6" class="text-muted text-decoration-none" style="font-size: 6pt">Powered by TinyMCE</a>
 HTML;

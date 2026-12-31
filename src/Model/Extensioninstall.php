@@ -10,12 +10,14 @@ namespace Akeeba\Panopticon\Model;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Permissions\SiteRole;
 use Akeeba\Panopticon\Model\Trait\ApplyUserGroupsToSiteQueryTrait;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Mvc\Model;
 
 defined('AKEEBA') || die;
 
 class Extensioninstall extends Model
 {
+	use SafeUserStateTrait;
 	use ApplyUserGroupsToSiteQueryTrait;
 
 	/**

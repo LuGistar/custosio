@@ -241,11 +241,11 @@ $formatUserRef = function (?int $userId) use ($userManager): string {
                         <div class="form-check mb-0">
                             <input class="form-check-input scope-group-toggle"
                                    type="checkbox"
-                                   id="{{ $groupHtmlId }}"
-                                   data-scope-group="{{ $group }}"
+                                   id="{{{ $groupHtmlId }}}"
+                                   data-scope-group="{{{ $group }}}"
                                    {{ $groupChecked ? 'checked' : '' }}>
-                            <label class="form-check-label fw-semibold" for="{{ $groupHtmlId }}">
-                                @lang('PANOPTICON_APITOKENS_SCOPE_GROUP_' . strtoupper($group))
+                            <label class="form-check-label fw-semibold" for="{{{ $groupHtmlId }}}">
+                                {{{ $this->getLanguage()->text('PANOPTICON_APITOKENS_SCOPE_GROUP_' . strtoupper($group)) }}}
                             </label>
                         </div>
                     </div>
@@ -256,17 +256,17 @@ $formatUserRef = function (?int $userId) use ($userManager): string {
                                 <input class="form-check-input scope-item"
                                        type="checkbox"
                                        name="scopes[]"
-                                       id="{{ $scopeHtmlId }}"
-                                       value="{{ $scope->value }}"
-                                       data-scope-group="{{ $group }}"
+                                       id="{{{ $scopeHtmlId }}}"
+                                       value="{{{ $scope->value }}}"
+                                       data-scope-group="{{{ $group }}}"
                                     {{ in_array($scope->value, $currentScopeValues, true) ? 'checked' : '' }}>
-                                <label class="form-check-label" for="{{ $scopeHtmlId }}">
+                                <label class="form-check-label" for="{{{ $scopeHtmlId }}}">
                                     <?php $scopeLangKey = strtoupper(str_replace([':', '-'], '_', $scope->value)); ?>
-                                    <span class="fw-medium">@lang('PANOPTICON_APITOKENS_SCOPE_' . $scopeLangKey)</span>
+                                    <span class="fw-medium">{{{ $this->getLanguage()->text('PANOPTICON_APITOKENS_SCOPE_' . $scopeLangKey) }}}</span>
                                     <span class="text-muted small ms-1 font-monospace">{{ $scope->value }}</span>
                                 </label>
                                 <div class="form-text mt-0">
-                                    @lang('PANOPTICON_APITOKENS_SCOPE_' . $scopeLangKey . '_DESC')
+                                    {{{ $this->getLanguage()->text('PANOPTICON_APITOKENS_SCOPE_' . $scopeLangKey . '_DESC') }}}
                                 </div>
                             </div>
                         @endforeach
@@ -398,7 +398,7 @@ $formatUserRef = function (?int $userId) use ($userManager): string {
 
     // Initialise indeterminate state for any partially-selected groups on page load.
     @foreach ($scopesByGroup as $group => $groupScopes)
-    syncGroupToggle('{{ $group }}');
+    syncGroupToggle({{ json_encode($group, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) }});
     @endforeach
 }());
 </script>

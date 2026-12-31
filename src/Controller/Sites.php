@@ -9,6 +9,8 @@ namespace Akeeba\Panopticon\Controller;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteRefreshDisabled;
+use Akeeba\Panopticon\Exception\SiteRefreshFailed;
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
 use Akeeba\Panopticon\Controller\Trait\SafeReturnUrlTrait;
 use Akeeba\Panopticon\Controller\Trait\AdminToolsIntegrationTrait;
@@ -21,6 +23,7 @@ use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Queue\QueueInterface;
 use Akeeba\Panopticon\Library\Queue\QueueTypeEnum;
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
+use Akeeba\Panopticon\Library\Security\SiteConfigInput;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Exception\AkeebaBackupCannotConnectException;
 use Akeeba\Panopticon\Model\Exception\AkeebaBackupIsNotPro;
@@ -37,6 +40,7 @@ use Akeeba\Panopticon\Task\Trait\SaveSiteTrait;
 use Akeeba\Panopticon\View\Sites\Html;
 use Awf\Inflector\Inflector;
 use Awf\Mvc\DataController;
+use Awf\Mvc\DataModel;
 use Awf\Registry\Registry;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
@@ -69,6 +73,44 @@ class Sites extends DataController
 		$this->aclCheck($task);
 
 		return parent::execute($task);
+	}
+
+	/**
+	 * A missing or outdated anti-CSRF token is a refused request, not a server error.
+	 */
+	protected function csrfProtection($useCMS = false)
+	{
+		try
+		{
+			parent::csrfProtection($useCMS);
+		}
+		catch (Exception $e)
+		{
+			throw new AccessDenied($e->getMessage(), $e);
+		}
+	}
+
+	/**
+	 * The IDs of the sites the request names.
+	 *
+	 * Blank and zero entries name no site, and the access check skips them. The model would however load the site
+	 * remembered in its state for them, so they must never reach an action.
+	 *
+	 * @param   DataModel  $model       The model to load the first site into
+	 * @param   bool       $loadRecord  Should I load it?
+	 *
+	 * @return  array
+	 */
+	public function getIDsFromRequest(DataModel &$model, $loadRecord = true)
+	{
+		$ids = array_values(array_filter(parent::getIDsFromRequest($model, false)));
+
+		if ($loadRecord && !empty($ids))
+		{
+			$model->find(['id' => reset($ids)]);
+		}
+
+		return $ids;
 	}
 
     /**
@@ -445,7 +487,7 @@ class Sites extends DataController
 		catch (Throwable $e)
 		{
 			$type    = 'error';
-			$message = $this->getLanguage()->sprintf('PANOPTICON_SITE_ERR_REFRESHED_FAILED', $e->getMessage());
+			$message = $this->getLanguage()->sprintf('PANOPTICON_SITE_ERR_REFRESHED_FAILED', $this->getRefreshErrorText($e));
 		}
 
 		$returnUri = ReturnUrl::fromBase64((string) $this->input->get->getBase64('return', ''), '');
@@ -487,7 +529,7 @@ class Sites extends DataController
 		{
 			$type    = 'error';
 			$message = $this->getLanguage()->sprintf(
-				'PANOPTICON_SITE_ERR_EXTENSIONS_REFRESHED_FAILED', $e->getMessage()
+				'PANOPTICON_SITE_ERR_EXTENSIONS_REFRESHED_FAILED', $this->getRefreshErrorText($e)
 			);
 		}
 
@@ -1523,23 +1565,7 @@ class Sites extends DataController
 
 		if (!$this->canAddEditOrSave($model))
 		{
-			// Redirect on error
-			$customURL = (string) $this->input->getBase64('returnurl', '');
-
-			// Never redirect to another site, e.g. a phishing page.
-			$customURL = ReturnUrl::fromBase64($customURL, '');
-
-			$router = $this->container->router;
-			$url    = !empty($customURL)
-				? $customURL
-				: $router->route(
-					'index.php?view=' . Inflector::pluralize($this->view)
-				);
-			$this->setRedirect($url, $this->getLanguage()->text('AWF_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 'error');
-
-			$this->redirect();
-
-			return false;
+			throw new AccessDenied();
 		}
 
 		$sysconfigModel = $this->getModel('Sysconfig');
@@ -1801,6 +1827,34 @@ class Sites extends DataController
 		}
 	}
 
+	/**
+	 * The token of a site which is saved without entering one. Call this before anything of the request is applied.
+	 *
+	 * @throws  RuntimeException  If there is no token which can be kept
+	 */
+	private function keptApiToken(SiteModel $model, string $storedToken): string
+	{
+		// Entering something which is not a token is a mistake, not a request to keep the stored one
+		if ($storedToken === '' || trim((string) $this->input->get('apiToken', '', 'raw')) !== '')
+		{
+			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_NO_TOKEN'));
+		}
+
+		$data    = $this->input->getData();
+		$url     = $data['url'] ?? $model->url;
+		$cmsType = $data['config']['cmsType'] ?? null;
+
+		if (
+			!$this->container->userManager->getUser()->isSuperUser()
+			&& !$model->keepsStoredAddress((string) $url, is_string($cmsType) ? $cmsType : '', $model->cmsType())
+		)
+		{
+			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_TOKEN_FOR_NEW_URL'));
+		}
+
+		return $storedToken;
+	}
+
 	protected function applySave()
 	{
 		/** @var SiteModel $model */
@@ -1823,16 +1877,18 @@ class Sites extends DataController
 
 		try
 		{
+			$config = $model->getConfig() ?? new Registry();
+			$groups = (array) ($config->get('config.groups', []) ?: []);
+
 			// Handle the API token
 			$token = $this->input->getBase64('apiToken', null);
 
 			if (empty($token))
 			{
-				throw new RuntimeException($this->getLanguage()->text('PANOPTICON_SITES_ERR_NO_TOKEN'));
+				$token = $this->keptApiToken($model, $id ? (string) $config->get('config.apiKey', '') : '');
 			}
 
-			$config = $model->getConfig() ?? new Registry();
-			$groups = (array) ($config->get('config.groups', []) ?: []);
+			$isNewToken = $token !== (string) $config->get('config.apiKey', '');
 			$config->set('config.apiKey', $token);
 
 			// What the site had stored as groups which receive the log files, before the form data is applied
@@ -1864,7 +1920,12 @@ class Sites extends DataController
 			// Handle all the config keys
 			if (isset($data['config']) && is_array($data['config']) && !empty($data['config']))
 			{
-				foreach ($data['config'] ?? [] as $key => $value)
+				$extraKeys = array_merge(
+					[], ...array_filter($this->container->eventDispatcher->trigger('onSiteConfigKeys'), 'is_array')
+				);
+
+				// Only known keys with valid values are taken from the request; anything else stored stays as it is
+				foreach (SiteConfigInput::filterForm($data['config'], $extraKeys) as $key => $value)
 				{
 					if (in_array($key, self::CHECKBOX_KEYS))
 					{
@@ -1983,6 +2044,11 @@ class Sites extends DataController
 					$model->testAkeebaBackupConnection();
 				}
 			}
+			// Saving a new token forgets the backup connection: find it again, without making the save depend on it
+			elseif ($isNewToken && $id && $model->enabled && $model->hasAkeebaBackup())
+			{
+				$model->testAkeebaBackupConnection();
+			}
 
 			// Save the data, but only ever the site whose access we checked
 			if ((int) $model->getId() !== (int) $id)
@@ -2017,14 +2083,30 @@ class Sites extends DataController
 				// Update core information, update extensions information as necessary
 				$config = $model->getConfig();
 
-				if (empty($config->get('core.php')))
+				// The site is already saved: a failed refresh is a warning, not a failed save.
+				// Disabled sites are not refreshed at all.
+				if ($model->enabled && empty($config->get('core.php')))
 				{
-					$this->doRefreshSiteInformation($model);
+					try
+					{
+						$this->doRefreshSiteInformation($model);
+					}
+					catch (SiteRefreshFailed $e)
+					{
+						$this->warnAboutRefresh('PANOPTICON_SITE_ERR_REFRESHED_FAILED', $e);
+					}
 				}
 
-				if (empty($config->get('extensions.list')))
+				if ($model->enabled && empty($config->get('extensions.list')))
 				{
-					$this->doRefreshExtensionsInformation($model);
+					try
+					{
+						$this->doRefreshExtensionsInformation($model);
+					}
+					catch (SiteRefreshFailed $e)
+					{
+						$this->warnAboutRefresh('PANOPTICON_SITE_ERR_EXTENSIONS_REFRESHED_FAILED', $e);
+					}
 				}
 			}
 
@@ -2094,6 +2176,28 @@ class Sites extends DataController
 		$this->setRedirect($url, $error ?? '', 'error');
 
 		return false;
+	}
+
+	private function warnAboutRefresh(string $languageKey, Throwable $e): void
+	{
+		$this->container->application->enqueueMessage(
+			$this->getLanguage()->sprintf($languageKey, $this->getRefreshErrorText($e)), 'warning'
+		);
+	}
+
+	private function getRefreshErrorText(Throwable $e): string
+	{
+		return match (true)
+		{
+			$e instanceof SiteRefreshDisabled => $this->getLanguage()->text('PANOPTICON_SITE_ERR_REFRESH_DISABLED'),
+			$e instanceof SiteRefreshFailed => match ($e->getCode())
+			{
+				SiteRefreshFailed::NOT_SAVED => $this->getLanguage()->text('PANOPTICON_SITE_ERR_REFRESH_NOT_SAVED'),
+				SiteRefreshFailed::EXPLAINED => $e->getMessage(),
+				default => $this->getLanguage()->text('PANOPTICON_SITE_ERR_REFRESH_NO_DATA'),
+			},
+			default => $e->getMessage(),
+		};
 	}
 
 	private function doRefreshExtensionsInformation(Site $site, bool $force = true, bool $forceUpdates = true)

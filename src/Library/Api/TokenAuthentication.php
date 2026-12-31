@@ -12,7 +12,6 @@ defined('AKEEBA') || die;
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Model\Apitoken;
 use Akeeba\Panopticon\Model\AuditLog;
-use Akeeba\Panopticon\Model\Loginfailures;
 use Awf\Utils\Ip;
 
 /**
@@ -322,18 +321,6 @@ class TokenAuthentication
 				['reason' => $reason ?? 'invalid_token']
 			);
 
-			// Hit the existing login-failures table so IP lockout machinery kicks in.
-			try
-			{
-				/** @var Loginfailures $loginFailures */
-				$loginFailures = $this->container->mvcFactory->makeTempModel('Loginfailures');
-				$loginFailures->logFailure();
-			}
-			catch (\Throwable)
-			{
-				// Best effort; never break the response.
-			}
-
 			return null;
 		}
 
@@ -352,6 +339,21 @@ class TokenAuthentication
 				'apitoken',
 				(int) $matchedRow->id,
 				['reason' => 'user_missing']
+			);
+
+			return null;
+		}
+
+		// A blocked account keeps its tokens, but they do not work while it is blocked.
+		if ($user->getParameters()->get('block', false))
+		{
+			AuditLog::record(
+				'apitoken.auth_failure',
+				$userId,
+				$ipBinary,
+				'apitoken',
+				(int) $matchedRow->id,
+				['reason' => 'user_blocked']
 			);
 
 			return null;

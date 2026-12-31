@@ -9,12 +9,12 @@ namespace Akeeba\Panopticon\CliCommand;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\CliCommand\Trait\RunTaskTrait;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\CliCommand\Trait\ConsoleLoggerTrait;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\CallbackInterface;
-use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Task\LogRotate as LogRotateTask;
 use Awf\Registry\Registry;
@@ -32,6 +32,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[ConfigAssertion(false)]
 class SiteBackup extends AbstractCommand
 {
+	use RunTaskTrait;
 	use ConsoleLoggerTrait;
 	use TasksPausedTrait;
 
@@ -74,13 +75,7 @@ class SiteBackup extends AbstractCommand
 		$dummyTask->params  = $params;
 		$dummyTask->storage = $storage;
 
-		do
-		{
-			$return = $callback($dummyTask, $storage);
-		} while ($return === Status::WILL_RESUME->value);
-
-		return Command::SUCCESS;
-
+		return $this->runTaskToCompletion($callback, $dummyTask, $storage);
 	}
 
 	protected function configure(): void

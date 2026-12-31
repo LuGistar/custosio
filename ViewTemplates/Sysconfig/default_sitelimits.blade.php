@@ -14,7 +14,7 @@ defined('AKEEBA') || die;
 $config = $this->container->appConfig;
 
 $forbiddenRanges = \Akeeba\Panopticon\Library\Security\ForbiddenIpRanges::normaliseList(
-	$config->get('forbidden_ip_ranges', [])
+	$config->get('forbidden_ip_ranges', \Akeeba\Panopticon\Library\Security\ForbiddenIpRanges::DEFAULT_RANGES)
 );
 
 // Always render at least one row, so there is something to type into on a fresh installation.

@@ -99,7 +99,19 @@ class SendMail extends AbstractCallback
 				$site = null;
 			}
 
-			if ($recipientId)
+			// An explicit address is used as it is, for an account which no longer exists when the email is sent.
+			$address = (array) $sendingParams->get('recipient', []);
+
+			if (!empty($address['email']))
+			{
+				$recipients = [
+					[
+						(string) $address['email'], (string) ($address['name'] ?? ''),
+						json_encode(array_filter(['language' => $address['language'] ?? ''])) ?: '{}', 0,
+					],
+				];
+			}
+			elseif ($recipientId)
 			{
 				$user = Factory::getContainer()->userManager->getUser($recipientId);
 
@@ -342,7 +354,7 @@ class SendMail extends AbstractCallback
 
 			if (empty($mailer->Body))
 			{
-				$this->logger->debug(
+				$this->logger->error(
 					sprintf(
 						'Not sending email template %s for site %d; mail template empty',
 						$template, $siteId

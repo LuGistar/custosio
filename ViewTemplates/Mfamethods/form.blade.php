@@ -20,7 +20,7 @@ $userId   = $this->user->getId() ?? 0;
 
 ?>
 
-<form action="@route(sprintf('index.php?view=mfamethod&task=save&id=%d&method=%s&user_id=%d', $recordId, $method, $userId))"
+<form action="{{{ $this->container->router->route(sprintf('index.php?view=mfamethod&task=save&id=%d&method=%s&user_id=%d', $recordId, $method, $userId)) }}}"
       id="mfa-method-edit" name="mfa-method-edit"
       method="post">
 
@@ -90,9 +90,9 @@ $userId   = $this->user->getId() ?? 0;
             </label>
             @endif
             <div class="col-sm-9 {{ $this->renderOptions['label'] ? '' : 'offset-sm-3' }}">
-                <input type="{{ $this->renderOptions['input_type'] }}"
+                <input type="{{{ $this->renderOptions['input_type'] }}}"
                        class="form-control" id="method-edit-code"
-                       <?= ($this->renderOptions['autocomplete'] ?? null) ? sprintf('autocomplete="%s"', $this->renderOptions['autocomplete']) : '' ?>
+                       @if($this->renderOptions['autocomplete'] ?? null) autocomplete="{{{ $this->renderOptions['autocomplete'] }}}" @endif
                        name="code"
                        value="{{{ $this->renderOptions['input_value'] }}}"
                        placeholder="{{{ $this->renderOptions['placeholder'] }}}">

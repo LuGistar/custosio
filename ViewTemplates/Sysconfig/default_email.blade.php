@@ -165,7 +165,7 @@ $user   = $this->container->userManager->getUser();
             </label>
             <div class="col-sm-9">
                 <input type="text" class="form-control" id="fromname" name="options[fromname]"
-                       value="{{{ $config->get('fromname', 'Panopticon') }}}"
+                       value="{{{ $config->get('fromname', 'Custosio') }}}"
                 >
             </div>
         </div>

@@ -30,7 +30,7 @@ self.addEventListener("push", (event) =>
     catch (e)
     {
         data = {
-            title: "Panopticon",
+            title: "Custosio",
             body: event.data.text(),
         };
     }
@@ -45,7 +45,7 @@ self.addEventListener("push", (event) =>
     };
 
     event.waitUntil(
-        self.registration.showNotification(data.title || "Panopticon", options)
+        self.registration.showNotification(data.title || "Custosio", options)
     );
 });
 

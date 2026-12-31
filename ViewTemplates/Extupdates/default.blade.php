@@ -279,7 +279,7 @@ JS;
             <tr>
                 <td>
                     <label for="cb{{{ $i }}}" class="visually-hidden">
-                        @sprintf('PANOPTICON_EXTUPDATES_LBL_SELECT_EXTENSION', strip_tags($item->name), $site->name)
+                        @sprintf('PANOPTICON_EXTUPDATES_LBL_SELECT_EXTENSION', $this->escape(strip_tags($item->name)), $this->escape($site->name))
                     </label>
                     <input type="checkbox" id="cb{{{ $i }}}" name="eid[]"
                            value="{{{ (int)$item->site_id . '_' . $extIdForUpdate  }}}"

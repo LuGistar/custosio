@@ -66,11 +66,11 @@ $moreThanOne = count($updateStatus) > 1;
                 $type = is_array($item) ? ($item['type'] ?? 'info') : $item['type'];
                 $type = is_string($type) ? $type : 'info';
 
-                return sprintf('[%s] %s', strtoupper($type), strip_tags($message));
+                return htmlspecialchars(sprintf('[%s] %s', strtoupper($type), strip_tags($message)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             }, $info['messages']);
             ?>
             <p>
-                <strong>@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{{ strip_tags($info['name']) }}}”</strong>.
+                <strong>{{{ $this->getLanguage()->text('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) }}} “{{{ strip_tags($info['name']) }}}”</strong>.
                 @if (!empty($info['messages']))
                     <br>
                     &nbsp;&nbsp;Update-Hinweise:
@@ -94,11 +94,11 @@ $moreThanOne = count($updateStatus) > 1;
                 $type = is_array($item) ? ($item['type'] ?? 'info') : $item['type'];
                 $type = is_string($type) ? $type : 'info';
 
-                return sprintf('[%s] %s', strtoupper($type), strip_tags($message));
+                return htmlspecialchars(sprintf('[%s] %s', strtoupper($type), strip_tags($message)), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
             }, $info['messages']);
             ?>
             <p>
-                <strong>@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) “{{{ strip_tags($info['name']) }}}”</strong>.
+                <strong>{{{ $this->getLanguage()->text('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_' . $info['type']) }}} “{{{ strip_tags($info['name']) }}}”</strong>.
                 @if ($info['status'] === 'exception')
                     Ein Anwendungs- oder Netzwerkfehler ist aufgetreten.
                 @elseif ($info['status'] === 'invalid_json')

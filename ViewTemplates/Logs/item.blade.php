@@ -23,7 +23,7 @@ $hasFacility = array_reduce($this->logLines, fn(bool $carry, object $item) => $c
         {{{ $logFileName }}}
     </span>
     <span class="fs-5 font-monospace text-success-emphasis">{{{ $this->filesize($logFileName) }}}</span>
-    <a href="@route(sprintf('index.php?view=log&task=download&logfile=%s&%s=1', urlencode($logFileName), $this->container->session->getCsrfToken()->getValue()))"
+    <a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=download&logfile=%s&%s=1', urlencode($logFileName), $this->container->session->getCsrfToken()->getValue())) }}}"
        class="btn btn-sm btn-secondary ms-md-3 mt-2 mt-md-0">
         <span class="fa fa-fw fa-download" aria-hidden="true"></span>
         @lang('PANOPTICON_LOGS_LBL_DOWNLOAD')

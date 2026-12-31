@@ -465,11 +465,8 @@ class Credentials implements ContainerAwareInterface, LanguageAwareInterface
 			$response, $publicKeyCredentialCreationOptions, $host
 		);
 
-		// Persist the credential record
-		$publicKeyCredentialSource = PublicKeyCredentialSource::fromCredentialRecord($credentialRecord);
-		$this->repository->saveCredentialSource($publicKeyCredentialSource);
-
-		return $publicKeyCredentialSource;
+		// The caller stores it, in the record being set up.
+		return PublicKeyCredentialSource::fromCredentialRecord($credentialRecord);
 	}
 
 	/**

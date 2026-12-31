@@ -570,7 +570,7 @@ class JoomlaUpdate extends AbstractCallback
 
 					$this->logger->debug(
 						'Received response for forced update check',
-						$this->formatResponseLog($response)
+						$this->formatResponseLog($response, null, $site)
 					);
 				}
 
@@ -653,7 +653,7 @@ class JoomlaUpdate extends AbstractCallback
 							$site->id,
 							$site->name
 						),
-						[empty($raw) ? $json : $raw]
+						$site->redactData([empty($raw) ? $json : $raw])
 					);
 
 					$storage->set('update.mode', 'single');
@@ -667,14 +667,14 @@ class JoomlaUpdate extends AbstractCallback
 				$storage->set('update.offset', $raw->data?->attributes?->offset);
 				$storage->set('update.chunk_index', $raw->data?->attributes?->chunk_index);
 
-				$this->logger->debug('Received chunked download response', (array) ($raw->data?->attributes ?? []));
+				$this->logger->debug('Received chunked download response', $site->redactData($raw->data?->attributes ?? []));
 
 				$error = $raw->data?->attributes?->error;
 				$done  = $raw->data?->attributes?->done;
 
 				if (!empty($error))
 				{
-					$this->logger->notice($error);
+					$this->logger->notice($site->redactSecrets((string) $error));
 					$this->logger->notice(
 						$this->getLanguage()->sprintf(
 							'PANOPTICON_TASK_JOOMLAUPDATE_LOG_DOWNLOADING_CHUNK_FAILED',
@@ -691,11 +691,12 @@ class JoomlaUpdate extends AbstractCallback
 				if ($done)
 				{
 					/**
-					 * Connector 1.2.0 and later verify the finished package against the size and hashes of the update
-					 * source. Older connectors send no `check`; we can't verify anything in that case.
+					 * `check` is true when the connector compared the finished package with hashes of the update source,
+					 * false when the package failed that comparison, and null when there was nothing to compare with.
+					 * Upstream connector releases up to 1.2.2 send no `check` at all.
 					 *
-					 * A failed check is treated like a failed chunked download: start over with a single part download,
-					 * which replaces the package and does its own check.
+					 * A failed check starts over with a single part download. There Joomla fetches the package and
+					 * compares it with whatever hashes the update source states, and only a `check` of true is accepted.
 					 */
 					$check = $raw->data?->attributes?->check ?? null;
 
@@ -715,6 +716,17 @@ class JoomlaUpdate extends AbstractCallback
 						$storage->set('update.mode', 'single');
 
 						return;
+					}
+
+					if ($check !== true)
+					{
+						$this->logger->notice(
+							sprintf(
+								'The update package on site %d (%s) was not verified against checksums; the site\'s connector reported no verification result.',
+								$site->id,
+								$site->name
+							)
+						);
 					}
 
 					$this->logger->debug('Done with the download');
@@ -959,7 +971,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		if (empty($raw) || empty($raw->data?->attributes?->password))
 		{
-			$this->logger->debug($this->redactActivationResponse($raw));
+			$this->logger->debug($site->redactSecrets($this->redactActivationResponse($raw)));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_ENABLE_FAILED'));
 		}
@@ -970,7 +982,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		if (basename((string) $baseName) != $storage->get('update.basename') || $filesize <= 0)
 		{
-			$this->logger->debug($this->redactActivationResponse($raw));
+			$this->logger->debug($site->redactSecrets($this->redactActivationResponse($raw)));
 
 			throw new RuntimeException(
 				$this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_UPDATE_DISAPPEARED')
@@ -979,7 +991,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		if (empty($password))
 		{
-			$this->logger->debug($this->redactActivationResponse($raw));
+			$this->logger->debug($site->redactSecrets($this->redactActivationResponse($raw)));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_NO_PASSWORD'));
 		}
@@ -987,7 +999,10 @@ class JoomlaUpdate extends AbstractCallback
 		$storage->set('update.password', $password);
 		$storage->set('update.filesize', $filesize);
 
-		$this->logger->debug('Received activation response', ['file' => $baseName, 'filesize' => $filesize]);
+		$this->logger->debug(
+			'Received activation response',
+			['file' => $site->redactSecrets((string) $baseName), 'filesize' => $filesize]
+		);
 
 		$this->advanceState();
 	}
@@ -1104,7 +1119,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		$currentVersion = $config?->core?->current?->version ?? '4.0.4';
 		$endpoint       = version_compare($currentVersion, '4.0.3', 'gt') ? 'extract.php' : 'restore.php';
-		$url            = $site->getBaseUrl();
+		$url            = $site->getConnectionBaseUrl();
 
 		return $url . '/administrator/components/com_joomlaupdate/' . $endpoint;
 	}
@@ -1130,7 +1145,7 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException(
 				$this->getLanguage()->sprintf(
 					'PANOPTICON_TASK_JOOMLAUPDATE_ERR_EXTRACTION_FAILED',
-					$data?->message ?? 'Unknown error'
+					$site->redactSecrets((string) ($data?->message ?? 'Unknown error'))
 				)
 			);
 		}
@@ -1145,7 +1160,7 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException(
 				$this->getLanguage()->sprintf(
 					'PANOPTICON_TASK_JOOMLAUPDATE_ERR_EXTRACTION_FAILED',
-					$data?->message ?? 'Unknown error'
+					$site->redactSecrets((string) ($data?->message ?? 'Unknown error'))
 				)
 			);
 		}
@@ -1219,7 +1234,7 @@ class JoomlaUpdate extends AbstractCallback
 		if ($firstHashes === false)
 		{
 			$this->logger->debug('Invalid JSON response:');
-			$this->logger->debug($json);
+			$this->logger->debug($site->redactSecrets($json));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_INVALID_JSON'));
 		}
@@ -1231,7 +1246,7 @@ class JoomlaUpdate extends AbstractCallback
 		if ($secondHashes === false)
 		{
 			$this->logger->debug('Invalid JSON response:');
-			$this->logger->debug($json);
+			$this->logger->debug($site->redactSecrets($json));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_INVALID_JSON'));
 		}
@@ -1265,7 +1280,7 @@ class JoomlaUpdate extends AbstractCallback
 		if ($raw === null)
 		{
 			$this->logger->debug('Invalid JSON response:');
-			$this->logger->debug($json);
+			$this->logger->debug($site->redactSecrets($json));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_INVALID_JSON'));
 		}
@@ -1310,7 +1325,7 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException(
 				$this->getLanguage()->sprintf(
 					'PANOPTICON_TASK_JOOMLAUPDATE_ERR_EXTRACTION_FAILED',
-					$data?->message ?? 'Unknown error'
+					$site->redactSecrets((string) ($data?->message ?? 'Unknown error'))
 				)
 			);
 		}
@@ -1455,7 +1470,7 @@ class JoomlaUpdate extends AbstractCallback
 		if ($raw === null)
 		{
 			$this->logger->debug('Invalid JSON response:');
-			$this->logger->debug($json);
+			$this->logger->debug($site->redactSecrets($json));
 
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_INVALID_JSON'));
 		}
@@ -1486,7 +1501,7 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException(
 				$this->getLanguage()->sprintf(
 					'PANOPTICON_TASK_JOOMLAUPDATE_ERR_EXTRACTION_FAILED',
-					$data?->message ?? 'Unknown error'
+					$site->redactSecrets((string) ($data?->message ?? 'Unknown error'))
 				)
 			);
 		}
@@ -1644,7 +1659,7 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException(
 				$this->getLanguage()->sprintf(
 					'PANOPTICON_TASK_JOOMLAUPDATE_ERR_EXTRACTION_FAILED',
-					$data?->message ?? 'Unknown error'
+					$site->redactSecrets((string) ($data?->message ?? 'Unknown error'))
 				)
 			);
 		}
@@ -1691,7 +1706,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		$this->logger->debug(
 			'Received post-update finalisation response',
-			$this->formatResponseLog($response)
+			$this->formatResponseLog($response, null, $site)
 		);
 
 		$this->advanceState();
@@ -1736,7 +1751,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		$this->logger->debug(
 			'Received reload updates response',
-			$this->formatResponseLog($response)
+			$this->formatResponseLog($response, null, $site)
 		);
 
 		$this->advanceState();
@@ -1882,7 +1897,7 @@ class JoomlaUpdate extends AbstractCallback
 
 		$this->logger->debug(
 			'Received response for forced update check',
-			$this->formatResponseLog($response)
+			$this->formatResponseLog($response, null, $site)
 		);
 
 		// Then, download the update
@@ -1904,12 +1919,12 @@ class JoomlaUpdate extends AbstractCallback
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_DOWNLOAD_FAILED'));
 		}
 
-		$this->logger->debug('Received download response', (array) ($raw->data?->attributes ?? []));
+		$this->logger->debug('Received download response', $site->redactData($raw->data?->attributes ?? []));
 
 		$baseName = $raw->data?->attributes?->basename;
 		$check    = $raw->data?->attributes?->check ?? false;
 
-		if (!$check)
+		if ($check !== true)
 		{
 			throw new RuntimeException($this->getLanguage()->text('PANOPTICON_TASK_JOOMLAUPDATE_ERR_INVALID_CHECKSUM'));
 		}

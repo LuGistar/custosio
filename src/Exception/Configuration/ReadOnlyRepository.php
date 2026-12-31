@@ -21,7 +21,7 @@ class ReadOnlyRepository extends RuntimeException
 {
 	public function __construct(?Throwable $previous = null)
 	{
-		$message = "The Panopticon configuration repository is read-only. This means that you are using .env files, therefore the config.php file is ignored. Please edit your .env files instead.";
+		$message = "The Custosio configuration repository is read-only. This means that you are using .env files, therefore the config.php file is ignored. Please edit your .env files instead.";
 
 		parent::__construct($message, 500, $previous);
 	}

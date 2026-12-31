@@ -88,7 +88,7 @@ $version = Version::create($wpVersion ?? '0.0.0') ?>
        data-bs-title="@lang('PANOPTICON_SITE_BTN_CMSUPDATE_RELOAD')"
     >
         <span class="fa fa-refresh" aria-hidden="true"></span>
-        <span class="visually-hidden">@sprintf('PANOPTICON_SITE_BTN_CMSUPDATE_RELOAD_SR', $item->name)</span>
+        <span class="visually-hidden">@sprintf('PANOPTICON_SITE_BTN_CMSUPDATE_RELOAD_SR', $this->escape($item->name))</span>
     </a>
 
     {{-- Did we have an error last time we tried to update the site information? --}}
@@ -97,7 +97,7 @@ $version = Version::create($wpVersion ?? '0.0.0') ?>
 			$siteInfoLastErrorModalID = 'silem-' . hash('md5', random_bytes(120)); ?>
         <div>
             <div class="btn btn-danger btn-sm" aria-hidden="true"
-                 data-bs-toggle="modal" data-bs-target="#{{ $siteInfoLastErrorModalID }}"
+                 data-bs-toggle="modal" data-bs-target="#{{{ $siteInfoLastErrorModalID }}}"
             >
                 <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"
                       data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -105,13 +105,13 @@ $version = Version::create($wpVersion ?? '0.0.0') ?>
                       data-bs-content="{{{ $lastError }}}"></span>
             </div>
 
-            <div class="modal fade" id="{{ $siteInfoLastErrorModalID }}"
-                 tabindex="-1" aria-labelledby="{{ $siteInfoLastErrorModalID }}_label" aria-hidden="true">
+            <div class="modal fade" id="{{{ $siteInfoLastErrorModalID }}}"
+                 tabindex="-1" aria-labelledby="{{{ $siteInfoLastErrorModalID }}}_label" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h1 class="modal-title fs-5"
-                                id="{{ $siteInfoLastErrorModalID }}_label">
+                                id="{{{ $siteInfoLastErrorModalID }}}_label">
                                 @lang('PANOPTICON_MAIN_SITES_LBL_ERROR_SITEINFO')
                             </h1>
                             <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -189,7 +189,7 @@ $version = Version::create($wpVersion ?? '0.0.0') ?>
         @if ($canUpgrade)
             <div
                     data-bs-toggle="tooltip" data-bs-placement="bottom"
-                    data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_JOOMLA_UPGRADABLE_TO', $latestWPVersion)"
+                    data-bs-title="@sprintf('PANOPTICON_MAIN_SITES_LBL_JOOMLA_UPGRADABLE_TO', $this->escape($latestWPVersion))"
 
             >
                 <div class="text-warning fw-bold d-inline-block">

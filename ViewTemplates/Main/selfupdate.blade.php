@@ -13,25 +13,16 @@ defined('AKEEBA') || die;
  */
 
 ?>
-@if ($this->selfUpdateInformation->stuck)
-    <div class="alert alert-danger d-flex flex-row justify-content-between align-items-center">
-        <div>
-            <span class="fa fa-xmark-circle" aria-hidden="true"></span>
-            @lang('PANOPTICON_SELFUPDATE_LBL_STUCK_HEAD')
-        </div>
-        <div>
-            <a class="btn btn-info btn-sm" role="button"
-               href="@route('index.php?view=selfupdate')">
-                <span class="fa fa-info-circle" aria-hidden="true"></span>
-                @lang('PANOPTICON_SELFUPDATE_LBL_MAIN_MORE_INFO')
-            </a>
-        </div>
-    </div>
-@elseif (!$this->selfUpdateInformation->loadedUpdate)
+@if ($this->selfUpdateInformation->notConfigured)
+    {{-- No update feed is configured: there is nothing to report. --}}
+@elseif ($this->selfUpdateInformation->error !== null)
     <div class="alert alert-warning d-flex flex-row justify-content-between align-items-center">
-        <div class="fs-3">
-            <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
-            @lang('PANOPTICON_SELFUPDATE_LBL_NOT_LOADED_HEAD')
+        <div>
+            <div class="fs-3">
+                <span class="fa fa-exclamation-circle" aria-hidden="true"></span>
+                @lang('PANOPTICON_SELFUPDATE_LBL_NOT_LOADED_HEAD')
+            </div>
+            <div>{{{ $this->getLanguage()->text($this->selfUpdateInformation->error->languageKey()) }}}</div>
         </div>
         <div>
             <a class="btn btn-info btn-sm" role="button"
@@ -45,7 +36,7 @@ defined('AKEEBA') || die;
     <div class="alert alert-info d-flex flex-row justify-content-between align-items-center">
         <div class="fs-3">
             <span class="fa fa-file-zipper" aria-hidden="true"></span>
-            @sprintf('PANOPTICON_SELFUPDATE_LBL_UPDATE_HEAD', $this->latestPanopticonVersion->version)
+            @sprintf('PANOPTICON_SELFUPDATE_LBL_UPDATE_HEAD', $this->escape($this->latestPanopticonVersion->version))
         </div>
         <div>
             <a class="btn btn-info btn-sm" role="button"

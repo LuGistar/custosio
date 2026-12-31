@@ -11,6 +11,17 @@ use Awf\Uri\Uri;
 
 /** @var \Akeeba\Panopticon\View\Sites\Html $this */
 
+// Neutral: whatever was stored earlier is neither current nor a reason to warn.
+if (!$this->getContainer()->appConfig->get('whois_lookups', true)):
+?>
+<span class="btn btn-outline-secondary disabled" title="@lang('PANOPTICON_SITE_LBL_WHOIS_LOOKUPS_OFF')">
+    <span class="fa fa-fw fa-globe" aria-hidden="true"></span>
+    <span class="visually-hidden">@lang('PANOPTICON_SITE_LBL_WHOIS_LOOKUPS_OFF')</span>
+</span>
+<?php
+	return;
+endif;
+
 $domain         = $this->siteConfig->get('whois.domain', null)
 	?: Uri::getInstance($this->item->getBaseUrl())->getHost();
 $created        = $this->siteConfig->get('whois.created', null);

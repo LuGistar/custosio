@@ -365,8 +365,8 @@ msgstr "Superbenutzer"
 
 #, phpformat
 msgctxt "PANOPTICON_PRIVILEGE_SUPER_HELP"
-msgid "Can do everything: change Panopticon\'s configuration, manage users and groups, and see and manage every site."
-msgstr "Darf alles: die Konfiguration von Panopticon ändern, Benutzer und Gruppen verwalten sowie jede Website sehen und verwalten."
+msgid "Can do everything: change Custosio\'s configuration, manage users and groups, and see and manage every site."
+msgstr "Darf alles: die Konfiguration von Custosio ändern, Benutzer und Gruppen verwalten sowie jede Website sehen und verwalten."
 
 #, phpformat
 msgctxt "PANOPTICON_PRIVILEGE_SELFSERVE"
@@ -605,13 +605,13 @@ msgstr "Dezember"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_TITLE"
-msgid "Akeeba Panopticon"
-msgstr "Akeeba Panopticon"
+msgid "Custosio"
+msgstr "Custosio"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_TITLE_SHORT"
-msgid "Panopticon"
-msgstr "Panopticon"
+msgid "Custosio"
+msgstr "Custosio"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_LBL_TOGGLE_NAVIGATION"
@@ -690,8 +690,8 @@ msgstr "Megabyte"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_LBL_COPYRIGHT"
-msgid "Copyright © 2023–%s <a href=\"https://www.akeeba.com\" target=\"_blank\">Akeeba Ltd</a>. All legal rights reserved."
-msgstr "Copyright © 2023–%s <a href=\"https://www.akeeba.com\" target=\"_blank\">Akeeba Ltd</a>. Alle Rechte vorbehalten."
+msgid "Copyright © 2023–%s <a href=\"https://www.akeeba.com\" target=\"_blank\">Akeeba Ltd</a>. All legal rights reserved. Custosio is an independent fork of Akeeba Panopticon and is not affiliated with Akeeba Ltd."
+msgstr "Copyright © 2023–%s <a href=\"https://www.akeeba.com\" target=\"_blank\">Akeeba Ltd</a>. Alle Rechte vorbehalten. Custosio ist ein unabhängiger Fork von Akeeba Panopticon und steht in keiner Verbindung zu Akeeba Ltd."
 
 #, phpformat
 msgctxt "PANOPTICON_APP_LBL_LICENSE"
@@ -855,8 +855,8 @@ msgstr "Verwaltung"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_TEMPLATE_DEFAULT"
-msgid "Panopticon (Default Template)"
-msgstr "Panopticon (Standard-Template)"
+msgid "Custosio (Default Template)"
+msgstr "Custosio (Standard-Template)"
 
 #, phpformat
 msgctxt "PANOPTICON_APP_LBL_LANGUAGE"
@@ -930,13 +930,8 @@ msgstr "Automatische Joomla-Aktualisierung planen"
 
 #, phpformat
 msgctxt "PANOPTICON_TASKTYPE_SELFUPDATEFINDER"
-msgid "Find Panopticon updates"
-msgstr "Panopticon-Aktualisierungen suchen"
-
-#, phpformat
-msgctxt "PANOPTICON_TASKTYPE_USAGESTATS"
-msgid "Usage statistics collection"
-msgstr "Nutzungsstatistiken erfassen"
+msgid "Find Custosio updates"
+msgstr "Custosio-Aktualisierungen suchen"
 
 #, phpformat
 msgctxt "PANOPTICON_TASKTYPE_DATABASEBACKUP"
@@ -1165,8 +1160,8 @@ msgstr "Sicherung vor der Aktualisierung von Website %d (%s) abgeschlossen"
 
 #, phpformat
 msgctxt "PANOPTICON_TASK_JOOMLAUPDATE_LOG_BACKUP_DESCRIPTION"
-msgid "Automatic backup taken by Panopticon before upgrading to Joomla! %s"
-msgstr "Automatische Sicherung durch Panopticon vor dem Upgrade auf Joomla! %s"
+msgid "Automatic backup taken by Custosio before upgrading to Joomla! %s"
+msgstr "Automatische Sicherung durch Custosio vor dem Upgrade auf Joomla! %s"
 
 #, phpformat
 msgctxt "PANOPTICON_TASK_JOOMLAUPDATE_LOG_BACKUP_NOT"
@@ -1260,8 +1255,8 @@ msgstr "Website %d (%s) wird von WordPress %s auf WordPress %s aktualisiert."
 
 #, phpformat
 msgctxt "PANOPTICON_TASK_WORDPRESSUPDATE_LOG_BACKUP_DESCRIPTION"
-msgid "Automatic backup taken by Panopticon before upgrading to WordPress %s"
-msgstr "Automatische Sicherung durch Panopticon vor dem Upgrade auf WordPress %s"
+msgid "Automatic backup taken by Custosio before upgrading to WordPress %s"
+msgstr "Automatische Sicherung durch Custosio vor dem Upgrade auf WordPress %s"
 
 #, phpformat
 msgctxt "PANOPTICON_TASK_WORDPRESSUPDATE_LOG_INSTALLING"
@@ -1330,8 +1325,8 @@ msgstr "Willkommen bei %s"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_WELCOME_HERO_TEXT"
-msgid "You can use Panopticon to monitor your Joomla!&reg; sites. But first, we need to make sure your server meets the minimum requirements."
-msgstr "Sie können Panopticon verwenden, um Ihre Joomla!&reg; Websites zu überwachen. Zunächst müssen wir jedoch sicherstellen, dass Ihr Server die Mindestanforderungen erfüllt."
+msgid "You can use Custosio to monitor your Joomla!&reg; sites. But first, we need to make sure your server meets the minimum requirements."
+msgstr "Sie können Custosio verwenden, um Ihre Joomla!&reg; Websites zu überwachen. Zunächst müssen wir jedoch sicherstellen, dass Ihr Server die Mindestanforderungen erfüllt."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_BTN_LETS_GO"
@@ -1345,8 +1340,8 @@ msgstr "Einen neuen Sitzungsspeicherpfad erstellen"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_SESSION_LBL_WARNING_BODY"
-msgid "The session write path configured in PHP cannot be written to, making logging in impossible. To address this problem, Panopticon will attempt to create a session save path in the <code>%s</code> directory. For this to be possible, you need to enter the FTP or SFTP connection details to your site\'s root. If you are unsure about these settings, please ask your host."
-msgstr "Der in PHP konfigurierte Sitzungsschreibpfad ist nicht beschreibbar, wodurch eine Anmeldung unmöglich ist. Um dieses Problem zu beheben, wird Panopticon versuchen, einen Sitzungsspeicherpfad im Verzeichnis <code>%s</code> zu erstellen. Damit dies möglich ist, müssen Sie die FTP- oder SFTP-Verbindungsdaten zum Stammverzeichnis Ihrer Website eingeben. Wenn Sie sich bei diesen Einstellungen nicht sicher sind, wenden Sie sich bitte an Ihren Hosting-Anbieter."
+msgid "The session write path configured in PHP cannot be written to, making logging in impossible. To address this problem, Custosio will attempt to create a session save path in the <code>%s</code> directory. For this to be possible, you need to enter the FTP or SFTP connection details to your site\'s root. If you are unsure about these settings, please ask your host."
+msgstr "Der in PHP konfigurierte Sitzungsschreibpfad ist nicht beschreibbar, wodurch eine Anmeldung unmöglich ist. Um dieses Problem zu beheben, wird Custosio versuchen, einen Sitzungsspeicherpfad im Verzeichnis <code>%s</code> zu erstellen. Damit dies möglich ist, müssen Sie die FTP- oder SFTP-Verbindungsdaten zum Stammverzeichnis Ihrer Website eingeben. Wenn Sie sich bei diesen Einstellungen nicht sicher sind, wenden Sie sich bitte an Ihren Hosting-Anbieter."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_SESSION_LBL_ERROR_HEADER"
@@ -1400,8 +1395,8 @@ msgstr "(S)FTP-Verzeichnis"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_DIRECTORY_HELP"
-msgid "The (S)FTP directory to the Panopticon installation. On FTP servers this is not the same as the filesystem path. If unsure, ask your host."
-msgstr "Das (S)FTP-Verzeichnis zur Panopticon-Installation. Auf FTP-Servern ist dies nicht dasselbe wie der Dateisystempfad. Wenn Sie unsicher sind, fragen Sie Ihren Hosting-Anbieter."
+msgid "The (S)FTP directory to the Custosio installation. On FTP servers this is not the same as the filesystem path. If unsure, ask your host."
+msgstr "Das (S)FTP-Verzeichnis zur Custosio-Installation. Auf FTP-Servern ist dies nicht dasselbe wie der Dateisystempfad. Wenn Sie unsicher sind, fragen Sie Ihren Hosting-Anbieter."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_HOST"
@@ -1420,8 +1415,8 @@ msgstr "Passivmodus verwenden"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_PASSIVE_HELP"
-msgid "Only applicable for FTP. When selected, Panopticon will use the FTP Passive mode. Most FTP servers require it. If your host requires FTP Active mode uncheck this box. If unsure, please ask your host."
-msgstr "Gilt nur für FTP. Wenn ausgewählt, verwendet Panopticon den FTP-Passivmodus. Die meisten FTP-Server erfordern diesen. Wenn Ihr Hosting-Anbieter den FTP-Aktivmodus erfordert, deaktivieren Sie dieses Kontrollkästchen. Wenn Sie unsicher sind, fragen Sie bitte Ihren Hosting-Anbieter."
+msgid "Only applicable for FTP. When selected, Custosio will use the FTP Passive mode. Most FTP servers require it. If your host requires FTP Active mode uncheck this box. If unsure, please ask your host."
+msgstr "Gilt nur für FTP. Wenn ausgewählt, verwendet Custosio den FTP-Passivmodus. Die meisten FTP-Server erfordern diesen. Wenn Ihr Hosting-Anbieter den FTP-Aktivmodus erfordert, deaktivieren Sie dieses Kontrollkästchen. Wenn Sie unsicher sind, fragen Sie bitte Ihren Hosting-Anbieter."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_PASSWORD"
@@ -1450,8 +1445,8 @@ msgstr "SSL verwenden"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_SSL_HELP"
-msgid "Only applicable for FTP, ignored for SFTP. When selected, Panopticon will use FTP over Explicit SSL (FTP/S). Please note that this is not to be confused with SFTP which is an entirely different thing."
-msgstr "Gilt nur für FTP, wird für SFTP ignoriert. Wenn ausgewählt, verwendet Panopticon FTP über Explicit SSL (FTP/S). Bitte beachten Sie, dass dies nicht mit SFTP zu verwechseln ist, da es sich dabei um eine völlig andere Technologie handelt."
+msgid "Only applicable for FTP, ignored for SFTP. When selected, Custosio will use FTP over Explicit SSL (FTP/S). Please note that this is not to be confused with SFTP which is an entirely different thing."
+msgstr "Gilt nur für FTP, wird für SFTP ignoriert. Wenn ausgewählt, verwendet Custosio FTP über Explicit SSL (FTP/S). Bitte beachten Sie, dass dies nicht mit SFTP zu verwechseln ist, da es sich dabei um eine völlig andere Technologie handelt."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_FS_FTP_USERNAME"
@@ -1470,8 +1465,8 @@ msgstr "JavaScript ist deaktiviert"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NOSCRIPT_EXPLAIN"
-msgid "You need to enable JavaScript in your browser to use Panopticon."
-msgstr "Sie müssen JavaScript in Ihrem Browser aktivieren, um Panopticon zu verwenden."
+msgid "You need to enable JavaScript in your browser to use Custosio."
+msgstr "Sie müssen JavaScript in Ihrem Browser aktivieren, um Custosio zu verwenden."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_BROKEN_JS_HEAD"
@@ -1480,8 +1475,8 @@ msgstr "Erforderliches JavaScript wird nicht geladen"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_BROKEN_JS_EXPLAIN"
-msgid "The JavaScript files for Panopticon are not loading properly. Make sure you installation is not missing files, check permissions, and clear your browser\'s cache."
-msgstr "Die JavaScript-Dateien für Panopticon werden nicht korrekt geladen. Stellen Sie sicher, dass Ihrer Installation keine Dateien fehlen, überprüfen Sie die Berechtigungen und leeren Sie den Cache Ihres Browsers."
+msgid "The JavaScript files for Custosio are not loading properly. Make sure you installation is not missing files, check permissions, and clear your browser\'s cache."
+msgstr "Die JavaScript-Dateien für Custosio werden nicht korrekt geladen. Stellen Sie sicher, dass Ihrer Installation keine Dateien fehlen, überprüfen Sie die Berechtigungen und leeren Sie den Cache Ihres Browsers."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_PRECHECK_HEAD_OK"
@@ -1500,8 +1495,8 @@ msgstr "Einige optionale Einstellungen können verbessert werden (siehe unten)."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_PRECHECK_YOU_MAY_CONTINUE"
-msgid "You may continue installing Panopticon."
-msgstr "Sie können mit der Installation von Panopticon fortfahren."
+msgid "You may continue installing Custosio."
+msgstr "Sie können mit der Installation von Custosio fortfahren."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_PRECHECK_BTN_SHOW_OPTIONAL_SETTINGS"
@@ -1525,8 +1520,8 @@ msgstr "Außerdem können einige optionale Einstellungen verbessert werden (sieh
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_PRECHECK_CANNOT_CONTINUE"
-msgid "You need to address those issues before installing Panopticon."
-msgstr "Sie müssen diese Probleme beheben, bevor Sie Panopticon installieren können."
+msgid "You need to address those issues before installing Custosio."
+msgstr "Sie müssen diese Probleme beheben, bevor Sie Custosio installieren können."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_BTN_RETRY_PRECHECK"
@@ -1639,9 +1634,14 @@ msgid "SFTP Support"
 msgstr "SFTP-Unterstützung"
 
 #, phpformat
+msgctxt "PANOPTICON_SETUP_LBL_REC_SODIUM"
+msgid "PHP sodium extension (needed for self-update)"
+msgstr "PHP-Erweiterung sodium (für die Selbstaktualisierung erforderlich)"
+
+#, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_DATABASE_HEAD_TEXT"
-msgid "Panopticon needs a database to work. First, create a database - and a database user - on your server. Then enter the connection information to the database below. If something is unclear please check with the company hosting your site."
-msgstr "Panopticon benötigt eine Datenbank. Erstellen Sie zunächst eine Datenbank – und einen Datenbankbenutzer – auf Ihrem Server. Geben Sie dann die Verbindungsdaten zur Datenbank unten ein. Wenn Sie sich bei etwas nicht sicher sind, wenden Sie sich an das Unternehmen, das Ihre Website hostet."
+msgid "Custosio needs a database to work. First, create a database - and a database user - on your server. Then enter the connection information to the database below. If something is unclear please check with the company hosting your site."
+msgstr "Custosio benötigt eine Datenbank. Erstellen Sie zunächst eine Datenbank – und einen Datenbankbenutzer – auf Ihrem Server. Geben Sie dann die Verbindungsdaten zur Datenbank unten ein. Wenn Sie sich bei etwas nicht sicher sind, wenden Sie sich an das Unternehmen, das Ihre Website hostet."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_DATABASE_DRIVER"
@@ -1720,8 +1720,8 @@ msgstr "Datenbanktabellen-Namenspräfix"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_DATABASE_PREFIX_HELP"
-msgid "The common table name prefix of all database tables belonging to this Panopticon installation."
-msgstr "Das gemeinsame Tabellennamen-Präfix aller Datenbanktabellen, die zu dieser Panopticon-Installation gehören."
+msgid "The common table name prefix of all database tables belonging to this Custosio installation."
+msgstr "Das gemeinsame Tabellennamen-Präfix aller Datenbanktabellen, die zu dieser Custosio-Installation gehören."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_DATABASE_USER"
@@ -1955,8 +1955,8 @@ msgstr "SFTP-Verbindung testen"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_SETUP_HEAD_TEXT"
-msgid "Access to Panopticon is protected behind a login. You will now create a user account with full administrator privileges. You can modify this user, and create more users, after you complete the installation process."
-msgstr "Der Zugang zu Panopticon ist durch eine Anmeldung geschützt. Sie erstellen jetzt ein Benutzerkonto mit vollständigen Administratorrechten. Sie können diesen Benutzer ändern und weitere Benutzer erstellen, nachdem Sie den Installationsprozess abgeschlossen haben."
+msgid "Access to Custosio is protected behind a login. You will now create a user account with full administrator privileges. You can modify this user, and create more users, after you complete the installation process."
+msgstr "Der Zugang zu Custosio ist durch eine Anmeldung geschützt. Sie erstellen jetzt ein Benutzerkonto mit vollständigen Administratorrechten. Sie können diesen Benutzer ändern und weitere Benutzer erstellen, nachdem Sie den Installationsprozess abgeschlossen haben."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_NAME"
@@ -1965,8 +1965,8 @@ msgstr "Vollständiger Name"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_NAME_HELP"
-msgid "Please enter your full name. It will be used whenever your Panopticon installation has to send you an email."
-msgstr "Bitte geben Sie Ihren vollständigen Namen ein. Er wird verwendet, wenn Ihre Panopticon-Installation Ihnen eine E-Mail senden muss."
+msgid "Please enter your full name. It will be used whenever your Custosio installation has to send you an email."
+msgstr "Bitte geben Sie Ihren vollständigen Namen ein. Er wird verwendet, wenn Ihre Custosio-Installation Ihnen eine E-Mail senden muss."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_USERNAME"
@@ -1975,8 +1975,8 @@ msgstr "Benutzername"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_USERNAME_HELP"
-msgid "The username you will use to log in to Panopticon. It\'s best to only use lowercase letters a-z and numbers 0-9."
-msgstr "Der Benutzername, mit dem Sie sich bei Panopticon anmelden. Am besten verwenden Sie nur Kleinbuchstaben a-z und Zahlen 0-9."
+msgid "The username you will use to log in to Custosio. It\'s best to only use lowercase letters a-z and numbers 0-9."
+msgstr "Der Benutzername, mit dem Sie sich bei Custosio anmelden. Am besten verwenden Sie nur Kleinbuchstaben a-z und Zahlen 0-9."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_PASSWORD"
@@ -1985,8 +1985,8 @@ msgstr "Passwort"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_PASSWORD_HELP"
-msgid "The password you will use to log in to Panopticon. The password is case sensitive, meaning that abc, Abc and ABC are three <em>different</em> passwords."
-msgstr "Das Passwort, mit dem Sie sich bei Panopticon anmelden. Das Passwort unterscheidet zwischen Groß- und Kleinschreibung, d. h. abc, Abc und ABC sind drei <em>verschiedene</em> Passwörter."
+msgid "The password you will use to log in to Custosio. The password is case sensitive, meaning that abc, Abc and ABC are three <em>different</em> passwords."
+msgstr "Das Passwort, mit dem Sie sich bei Custosio anmelden. Das Passwort unterscheidet zwischen Groß- und Kleinschreibung, d. h. abc, Abc und ABC sind drei <em>verschiedene</em> Passwörter."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_PASSWORD2"
@@ -2005,8 +2005,8 @@ msgstr "E-Mail-Adresse"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_USER_EMAIL_HELP"
-msgid "Please enter your email address. It will be used whenever your Panopticon installation has to send you an email. This email address, as well as all of the user information, is <em>not</em> transmitted to the authors of Panopticon."
-msgstr "Bitte geben Sie Ihre E-Mail-Adresse ein. Sie wird verwendet, wenn Ihre Panopticon-Installation Ihnen eine E-Mail senden muss. Diese E-Mail-Adresse sowie alle Benutzerinformationen werden <em>nicht</em> an die Autoren von Panopticon übermittelt."
+msgid "Please enter your email address. It will be used whenever your Custosio installation has to send you an email. This email address, as well as all of the user information, is <em>not</em> transmitted to the authors of Custosio."
+msgstr "Bitte geben Sie Ihre E-Mail-Adresse ein. Sie wird verwendet, wenn Ihre Custosio-Installation Ihnen eine E-Mail senden muss. Diese E-Mail-Adresse sowie alle Benutzerinformationen werden <em>nicht</em> an die Autoren von Custosio übermittelt."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_TIMEZONE"
@@ -2020,13 +2020,13 @@ msgstr "Alle Daten und Uhrzeiten werden in dieser Zeitzone angezeigt."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NO_CONFIG_WRITTEN_ALERT_HEAD"
-msgid "Panopticon is not ready yet"
-msgstr "Panopticon ist noch nicht bereit"
+msgid "Custosio is not ready yet"
+msgstr "Custosio ist noch nicht bereit"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NO_CONFIG_WRITTEN_ALERT_BODY"
-msgid "Saving the configuration file <code>config.php</code> in the folder you are installing Panopticon has failed. You will need to create this file manually."
-msgstr "Das Speichern der Konfigurationsdatei <code>config.php</code> im Ordner, in dem Sie Panopticon installieren, ist fehlgeschlagen. Sie müssen diese Datei manuell erstellen."
+msgid "Saving the configuration file <code>config.php</code> in the folder you are installing Custosio has failed. You will need to create this file manually."
+msgstr "Das Speichern der Konfigurationsdatei <code>config.php</code> im Ordner, in dem Sie Custosio installieren, ist fehlgeschlagen. Sie müssen diese Datei manuell erstellen."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NOCONF_INSTRUCTIONS_HEAD"
@@ -2055,13 +2055,13 @@ msgstr "Wechseln Sie zurück zu Ihrem Editor und fügen Sie den Inhalt ein. Spei
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NOCONF_INSTRUCTIONS_STEP4"
-msgid "Upload the <code>config.php</code> file to your Panopticon installation."
-msgstr "Laden Sie die Datei <code>config.php</code> in Ihre Panopticon-Installation hoch."
+msgid "Upload the <code>config.php</code> file to your Custosio installation."
+msgstr "Laden Sie die Datei <code>config.php</code> in Ihre Custosio-Installation hoch."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NOCONF_INSTRUCTIONS_STEP4_DETAIL"
-msgid "Upload into the folder you\'re installing Panopticon. That\'s the folder with the Panopticon <code>index.php</code> file in it."
-msgstr "Laden Sie die Datei in den Ordner hoch, in dem Sie Panopticon installieren. Das ist der Ordner mit der Panopticon-Datei <code>index.php</code>."
+msgid "Upload into the folder you\'re installing Custosio. That\'s the folder with the Custosio <code>index.php</code> file in it."
+msgstr "Laden Sie die Datei in den Ordner hoch, in dem Sie Custosio installieren. Das ist der Ordner mit der Custosio-Datei <code>index.php</code>."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_NOCONF_INSTRUCTIONS_STEP5"
@@ -2080,8 +2080,8 @@ msgstr "Einen CRON-Auftrag einrichten"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_SUBHEAD"
-msgid "Panopticon uses a lot of automation to make your life easier. For this, you need to set up a CRON job to run every minute."
-msgstr "Panopticon nutzt viele Automatisierungsfunktionen, um Ihnen das Leben zu erleichtern. Dafür müssen Sie einen CRON-Auftrag einrichten, der jede Minute ausgeführt wird."
+msgid "Custosio uses a lot of automation to make your life easier. For this, you need to set up a CRON job to run every minute."
+msgstr "Custosio nutzt viele Automatisierungsfunktionen, um Ihnen das Leben zu erleichtern. Dafür müssen Sie einen CRON-Auftrag einrichten, der jede Minute ausgeführt wird."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_SUBHEAD_CTA"
@@ -2190,8 +2190,8 @@ msgstr "Bitte fragen Sie Ihren Hosting-Anbieter nach dem richtigen Pfad. Wenn Ih
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_TROUBLE_WRONG_PHP_HEAD"
-msgid "I get “Akeeba Panopticon requires PHP %s or later”."
-msgstr "Ich erhalte „Akeeba Panopticon requires PHP %s or later\"."
+msgid "I get “Custosio requires PHP %s or later”."
+msgstr "Ich erhalte „Custosio requires PHP %s or later\"."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_TROUBLE_WRONG_PHP_INFO_1"
@@ -2225,8 +2225,8 @@ msgstr "Wir empfehlen <strong>sehr dringend</strong>, einen anderen Hosting-Anbi
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_TROUBLE_NO_CRON_INFO_2"
-msgid "Panopticon is only useful when its automation features run consistently and reliably. This requires its CRON job executing every minute - <em>1440 times a day</em>. This can get expensive with a third party service; about $10 per day! You can instead spend as much money <em>per month</em> on a decent host which support real, command-line CRON jobs."
-msgstr "Panopticon ist nur dann nützlich, wenn seine Automatisierungsfunktionen konsistent und zuverlässig ausgeführt werden. Dazu muss der CRON-Auftrag jede Minute ausgeführt werden – <em>1440 Mal pro Tag</em>. Dies kann bei einem Drittanbieter-Dienst teuer werden; etwa 10 $ pro Tag! Sie können stattdessen so viel Geld <em>pro Monat</em> für einen guten Hosting-Anbieter ausgeben, der echte Befehlszeilen-CRON-Aufträge unterstützt."
+msgid "Custosio is only useful when its automation features run consistently and reliably. This requires its CRON job executing every minute - <em>1440 times a day</em>. This can get expensive with a third party service; about $10 per day! You can instead spend as much money <em>per month</em> on a decent host which support real, command-line CRON jobs."
+msgstr "Custosio ist nur dann nützlich, wenn seine Automatisierungsfunktionen konsistent und zuverlässig ausgeführt werden. Dazu muss der CRON-Auftrag jede Minute ausgeführt werden – <em>1440 Mal pro Tag</em>. Dies kann bei einem Drittanbieter-Dienst teuer werden; etwa 10 $ pro Tag! Sie können stattdessen so viel Geld <em>pro Monat</em> für einen guten Hosting-Anbieter ausgeben, der echte Befehlszeilen-CRON-Aufträge unterstützt."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_TROUBLE_NO_CRON_INFO_3"
@@ -2235,8 +2235,8 @@ msgstr "Wenn Sie eine günstigere Möglichkeit haben, CRON-Aufträge remote ausz
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_TROUBLE_NO_CRON_INFO_4"
-msgid "<strong>Do not “cheap out” on CRON job frequency!</strong> Running CRON jobs less frequently will make Panopticon unreliable and could even break your sites due to incomplete Joomla&reg; core updates."
-msgstr "<strong>Sparen Sie nicht an der CRON-Auftrags-Häufigkeit!</strong> Wenn CRON-Aufträge seltener ausgeführt werden, wird Panopticon unzuverlässig und könnte sogar Ihre Websites aufgrund unvollständiger Joomla&reg; Core-Updates beschädigen."
+msgid "<strong>Do not “cheap out” on CRON job frequency!</strong> Running CRON jobs less frequently will make Custosio unreliable and could even break your sites due to incomplete Joomla&reg; core updates."
+msgstr "<strong>Sparen Sie nicht an der CRON-Auftrags-Häufigkeit!</strong> Wenn CRON-Aufträge seltener ausgeführt werden, wird Custosio unzuverlässig und könnte sogar Ihre Websites aufgrund unvollständiger Joomla&reg; Core-Updates beschädigen."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_CLI_PROS_1"
@@ -2355,8 +2355,8 @@ msgstr "Einige Sekunden bis zu einer Minute nachdem Sie Ihren CRON-Auftrag einge
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_WHAT_NEXT_YOU_CAN_COME_BACK_LATER"
-msgid "If you need to finish setting up your CRON job later - no worries! Close this browser tab. Next time you come back to your Panopticon installation it will take you to this page."
-msgstr "Wenn Sie die Einrichtung Ihres CRON-Auftrags später abschließen müssen – kein Problem! Schließen Sie diesen Browser-Tab. Wenn Sie das nächste Mal zu Ihrer Panopticon-Installation zurückkehren, werden Sie zu dieser Seite weitergeleitet."
+msgid "If you need to finish setting up your CRON job later - no worries! Close this browser tab. Next time you come back to your Custosio installation it will take you to this page."
+msgstr "Wenn Sie die Einrichtung Ihres CRON-Auftrags später abschließen müssen – kein Problem! Schließen Sie diesen Browser-Tab. Wenn Sie das nächste Mal zu Ihrer Custosio-Installation zurückkehren, werden Sie zu dieser Seite weitergeleitet."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_WHAT_NEXT_EXPERT_USER"
@@ -2375,8 +2375,8 @@ msgstr "Benchmark läuft"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_BENCHMARK_WHAT_IS_THIS"
-msgid "Panopticon is measuring how long a CRON task can run"
-msgstr "Panopticon misst, wie lange ein CRON-Auftrag laufen kann"
+msgid "Custosio is measuring how long a CRON task can run"
+msgstr "Custosio misst, wie lange ein CRON-Auftrag laufen kann"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_CRON_BENCHMARK_DO_NOT_CLOSE"
@@ -2460,18 +2460,18 @@ msgstr "Ungültige Antwort von Ihrem Server (Antwort ist keine JSON-Daten). Die 
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_HEAD"
-msgid "Panopticon is ready"
-msgstr "Panopticon ist bereit"
+msgid "Custosio is ready"
+msgstr "Custosio ist bereit"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_HEAD_WITH_WARNING"
-msgid "Panopticon is ready,<br>attention required"
-msgstr "Panopticon ist bereit,<br>Handlungsbedarf"
+msgid "Custosio is ready,<br>attention required"
+msgstr "Custosio ist bereit,<br>Handlungsbedarf"
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_SUBTITLE"
-msgid "You can now start using Panopticon to monitor your Joomla!&reg; sites."
-msgstr "Sie können Panopticon jetzt verwenden, um Ihre Joomla!&reg; Websites zu überwachen."
+msgid "You can now start using Custosio to monitor your Joomla!&reg; sites."
+msgstr "Sie können Custosio jetzt verwenden, um Ihre Joomla!&reg; Websites zu überwachen."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_HEAD"
@@ -2485,8 +2485,8 @@ msgstr "Ihre Server-Konfiguration erlaubt es, CRON-Aufträge maximal %d Sekunden
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_CAUTION"
-msgid "We <strong>do not</strong> recommend using this configuration to automate Joomla&reg; upgrades, extension updates, or backups. You can still use Panopticon to monitor your sites."
-msgstr "Wir empfehlen <strong>nicht</strong>, diese Konfiguration zur Automatisierung von Joomla&reg;-Upgrades, Erweiterungsupdates oder Sicherungen zu verwenden. Sie können Panopticon weiterhin zur Überwachung Ihrer Websites verwenden."
+msgid "We <strong>do not</strong> recommend using this configuration to automate Joomla&reg; upgrades, extension updates, or backups. You can still use Custosio to monitor your sites."
+msgstr "Wir empfehlen <strong>nicht</strong>, diese Konfiguration zur Automatisierung von Joomla&reg;-Upgrades, Erweiterungsupdates oder Sicherungen zu verwenden. Sie können Custosio weiterhin zur Überwachung Ihrer Websites verwenden."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_FIXIT"
@@ -2550,13 +2550,13 @@ msgstr "Die PHP mbstring-Funktionsüberladung ist gesetzt. Dies kann lokal deakt
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_MSG_CONFIGURATIONPHP"
-msgid "You can still continue the installation. The configuration settings will be displayed at the end. You will have to manually upload the code. At the end of the installation, click in the text area to highlight all of the code and then paste into a new text file. Name this file <code>config.php</code> and upload it to the folder where you\'ve installed Panopticon."
-msgstr "Sie können die Installation trotzdem fortsetzen. Die Konfigurationseinstellungen werden am Ende angezeigt. Sie müssen den Code manuell hochladen. Klicken Sie am Ende der Installation in den Textbereich, um den gesamten Code zu markieren, und fügen Sie ihn dann in eine neue Textdatei ein. Nennen Sie diese Datei <code>config.php</code> und laden Sie sie in den Ordner hoch, in dem Sie Panopticon installiert haben."
+msgid "You can still continue the installation. The configuration settings will be displayed at the end. You will have to manually upload the code. At the end of the installation, click in the text area to highlight all of the code and then paste into a new text file. Name this file <code>config.php</code> and upload it to the folder where you\'ve installed Custosio."
+msgstr "Sie können die Installation trotzdem fortsetzen. Die Konfigurationseinstellungen werden am Ende angezeigt. Sie müssen den Code manuell hochladen. Klicken Sie am Ende der Installation in den Textbereich, um den gesamten Code zu markieren, und fügen Sie ihn dann in eine neue Textdatei ein. Nennen Sie diese Datei <code>config.php</code> und laden Sie sie in den Ordner hoch, in dem Sie Custosio installiert haben."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_MSG_DONE"
-msgid "You have successfully set up Akeeba Panopticon. You may now start using it."
-msgstr "Sie haben Akeeba Panopticon erfolgreich eingerichtet. Sie können es jetzt verwenden."
+msgid "You have successfully set up Custosio. You may now start using it."
+msgstr "Sie haben Custosio erfolgreich eingerichtet. Sie können es jetzt verwenden."
 
 #, phpformat
 msgctxt "PANOPTICON_SETUP_LBL_START_USING"
@@ -2885,8 +2885,8 @@ msgstr "Haben Sie Verbindungsprobleme?"
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_SITES_LBL_IDENTITY_ALERT_BODY"
-msgid "Use the information below to explicitly allow (“whitelist”) requests originating from Panopticon through any Web Application Firewall (WAF), Content Delivery Network (CDN), or security product installed on, or in front of, your site. Please consult with the author or operator of the respective product to determine how to do that."
-msgstr "Verwenden Sie die folgenden Informationen, um Anfragen, die von Panopticon stammen, explizit zu erlauben (\"Whitelist\") durch eine Web Application Firewall (WAF), ein Content Delivery Network (CDN) oder ein Sicherheitsprodukt, das auf Ihrer Website oder davor installiert ist. Bitte konsultieren Sie den Autor oder Betreiber des jeweiligen Produkts, um herauszufinden, wie das geht."
+msgid "Use the information below to explicitly allow (“whitelist”) requests originating from Custosio through any Web Application Firewall (WAF), Content Delivery Network (CDN), or security product installed on, or in front of, your site. Please consult with the author or operator of the respective product to determine how to do that."
+msgstr "Verwenden Sie die folgenden Informationen, um Anfragen, die von Custosio stammen, explizit zu erlauben (\"Whitelist\") durch eine Web Application Firewall (WAF), ein Content Delivery Network (CDN) oder ein Sicherheitsprodukt, das auf Ihrer Website oder davor installiert ist. Bitte konsultieren Sie den Autor oder Betreiber des jeweiligen Produkts, um herauszufinden, wie das geht."
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_SITES_LBL_IDENTITY_PUB_HOSTNAME"
@@ -2980,8 +2980,8 @@ msgstr "PHP %s hat sein End of Life erreicht"
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_PHP_EOL_BODY"
-msgid "You are currently using PHP %s to run Panopticon. This PHP version has been End of Life since %s. Please upgrade your version of PHP to at least %s (recommended: PHP %s)."
-msgstr "Sie verwenden derzeit PHP %s, um Panopticon auszuführen. Diese PHP-Version hat seit %s ihr End of Life erreicht. Bitte aktualisieren Sie Ihre PHP-Version auf mindestens %s (empfohlen: PHP %s)."
+msgid "You are currently using PHP %s to run Custosio. This PHP version has been End of Life since %s. Please upgrade your version of PHP to at least %s (recommended: PHP %s)."
+msgstr "Sie verwenden derzeit PHP %s, um Custosio auszuführen. Diese PHP-Version hat seit %s ihr End of Life erreicht. Bitte aktualisieren Sie Ihre PHP-Version auf mindestens %s (empfohlen: PHP %s)."
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_PHP_SECURITY_HEAD"
@@ -2990,8 +2990,8 @@ msgstr "PHP %s nähert sich seinem End of Life"
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_PHP_SECURITY_BODY"
-msgid "You are currently using PHP %s to run Panopticon. This PHP version will become End of Life on %s. Please upgrade your version of PHP to at least %s."
-msgstr "Sie verwenden derzeit PHP %s, um Panopticon auszuführen. Diese PHP-Version wird am %s ihr End of Life erreichen. Bitte aktualisieren Sie Ihre PHP-Version auf mindestens %s."
+msgid "You are currently using PHP %s to run Custosio. This PHP version will become End of Life on %s. Please upgrade your version of PHP to at least %s."
+msgstr "Sie verwenden derzeit PHP %s, um Custosio auszuführen. Diese PHP-Version wird am %s ihr End of Life erreichen. Bitte aktualisieren Sie Ihre PHP-Version auf mindestens %s."
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_PHP_UPDATE_HEAD"
@@ -3000,8 +3000,8 @@ msgstr "Ihre PHP-Version ist nicht aktuell"
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_PHP_UPDATE_BODY"
-msgid "You are currently using PHP %s to run Panopticon. The PHP project has released a newer version, PHP %s. Please upgrade."
-msgstr "Sie verwenden derzeit PHP %s, um Panopticon auszuführen. Das PHP-Projekt hat eine neuere Version, PHP %s, veröffentlicht. Bitte führen Sie ein Upgrade durch."
+msgid "You are currently using PHP %s to run Custosio. The PHP project has released a newer version, PHP %s. Please upgrade."
+msgstr "Sie verwenden derzeit PHP %s, um Custosio auszuführen. Das PHP-Projekt hat eine neuere Version, PHP %s, veröffentlicht. Bitte führen Sie ein Upgrade durch."
 
 #, phpformat
 msgctxt "PANOPTICON_MAIN_LBL_HEARTBEAT_HEAD"
@@ -3214,6 +3214,11 @@ msgid "The core files have not been checked yet."
 msgstr "Die Kerndateien wurden noch nicht geprüft."
 
 #, phpformat
+msgctxt "PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NOT_CONFIGURED"
+msgid "Core file integrity checks are not configured."
+msgstr "Die Kern-Dateiintegritätsprüfung ist nicht konfiguriert."
+
+#, phpformat
 msgctxt "PANOPTICON_MAIN_SITES_LBL_INTEGRITY_OK"
 msgid "No modified core files were found."
 msgstr "Es wurden keine geänderten Kerndateien gefunden."
@@ -3280,18 +3285,26 @@ msgstr "Die Website muss eine Endpunkt-URL haben, z. B. <code>https://www.beispi
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_ERR_CONNECTION_DOCTOR_FORBIDDEN"
-msgid "You are not allowed to use the Connection Doctor on this installation. Please contact the administrator of this Panopticon installation for help connecting your site."
-msgstr "Sie dürfen die Verbindungsdiagnose auf dieser Installation nicht verwenden. Bitte wenden Sie sich an den Administrator dieser Panopticon-Installation, um Hilfe bei der Verbindung Ihrer Website zu erhalten."
+msgid "You are not allowed to use the Connection Doctor on this installation. Please contact the administrator of this Custosio installation for help connecting your site."
+msgstr "Sie dürfen die Verbindungsdiagnose auf dieser Installation nicht verwenden. Bitte wenden Sie sich an den Administrator dieser Custosio-Installation, um Hilfe bei der Verbindung Ihrer Website zu erhalten."
+
+msgctxt "PANOPTICON_SITES_ERR_URL_INVALID"
+msgid "The site URL is not a valid web address. Enter an address such as https://www.example.com/api"
+msgstr "Die Website-URL ist keine gültige Webadresse. Geben Sie eine Adresse ein, zum Beispiel https://www.example.com/api"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_ERR_URL_FORBIDDEN_IP"
-msgid "The site URL is not allowed on this installation. Please check the URL. If you believe this is a mistake, contact the administrator of this Panopticon installation."
-msgstr "Die Website-URL ist auf dieser Installation nicht zulässig. Bitte überprüfen Sie die URL. Wenn Sie glauben, dass es sich um einen Fehler handelt, wenden Sie sich an den Administrator dieser Panopticon-Installation."
+msgid "The site URL is not allowed on this installation. Please check the URL. If you believe this is a mistake, contact the administrator of this Custosio installation."
+msgstr "Die Website-URL ist auf dieser Installation nicht zulässig. Bitte überprüfen Sie die URL. Wenn Sie glauben, dass es sich um einen Fehler handelt, wenden Sie sich an den Administrator dieser Custosio-Installation."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_ERR_NO_TOKEN"
 msgid "You must fill in the API Token."
 msgstr "Sie müssen den API-Token angeben."
+
+msgctxt "PANOPTICON_SITES_ERR_TOKEN_FOR_NEW_URL"
+msgid "Enter the API token too when you change the site's URL."
+msgstr "Geben Sie beim Ändern der URL der Website auch den API-Token an."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_ERR_CONNECTION_ERROR"
@@ -3310,8 +3323,8 @@ msgstr "Gehen Sie zurück zur Seite der Website, stellen Sie sicher, dass die We
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_TABLE_COMMENT"
-msgid "Table of sites known to Panopticon"
-msgstr "Tabelle der in Panopticon bekannten Websites"
+msgid "Table of sites known to Custosio"
+msgstr "Tabelle der in Custosio bekannten Websites"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_TABLE_HEAD_NAME"
@@ -3363,10 +3376,14 @@ msgctxt "PANOPTICON_SITES_FIELD_TOKEN"
 msgid "API Token"
 msgstr "API-Token"
 
+msgctxt "PANOPTICON_SITES_LBL_TOKEN_KEEP"
+msgid "Leave empty to keep the stored token. Only Super Users can see it."
+msgstr "Leer lassen, um den gespeicherten Token zu behalten. Nur Superuser können ihn sehen."
+
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_CONNECTOR_HEAD"
-msgid "Panopticon Connector"
-msgstr "Panopticon Connector"
+msgid "Custosio Connect"
+msgstr "Custosio Connect"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_HEAD"
@@ -3375,13 +3392,13 @@ msgstr "Ihre Website verbinden"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_BODY"
-msgid "First, install the Akeeba Panopticon Connector to your site. Then, retrieve the connection information and paste it below. Here is how to do it depending on your CMS:"
-msgstr "Installieren Sie zunächst den Akeeba Panopticon Connector auf Ihrer Website. Rufen Sie dann die Verbindungsinformationen ab und fügen Sie sie unten ein. So gehen Sie je nach CMS vor:"
+msgid "First, install Custosio Connect to your site. Then, retrieve the connection information and paste it below. Here is how to do it depending on your CMS:"
+msgstr "Installieren Sie zunächst den Custosio Connect auf Ihrer Website. Rufen Sie dann die Verbindungsinformationen ab und fügen Sie sie unten ein. So gehen Sie je nach CMS vor:"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_JOOMLA4ORLATER"
-msgid "<strong>Joomla! 4 or later</strong>: Go to your site\'s backend and click on Components, Akeeba Panopticon Connector to find your connection information."
-msgstr "<strong>Joomla! 4 oder höher</strong>: Gehen Sie in das Backend Ihrer Website und klicken Sie auf Komponenten, Akeeba Panopticon Connector, um Ihre Verbindungsinformationen zu finden."
+msgid "<strong>Joomla! 4 or later</strong>: Go to your site\'s backend and click on Components, Custosio Connect to find your connection information."
+msgstr "<strong>Joomla! 4 oder höher</strong>: Gehen Sie in das Backend Ihrer Website und klicken Sie auf Komponenten, Custosio Connect, um Ihre Verbindungsinformationen zu finden."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_JOOMLA3"
@@ -3394,24 +3411,14 @@ msgid "<strong>WordPress</strong>: Go to your site\'s wp-admin and click on Tool
 msgstr "<strong>WordPress</strong>: Gehen Sie in den wp-admin-Bereich Ihrer Website und klicken Sie auf Werkzeuge, Panopticon."
 
 #, phpformat
-msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_HERE"
-msgid "You can download the connector installation package from the following locations."
-msgstr "Sie können das Connector-Installationspaket von den folgenden Speicherorten herunterladen."
+msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_LINK"
+msgid "Download the connector installation package"
+msgstr "Installationspaket des Connectors herunterladen"
 
 #, phpformat
-msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_J4_LATER"
-msgid "Joomla 4.x and later"
-msgstr "Joomla 4.x und höher"
-
-#, phpformat
-msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_J3"
-msgid "Joomla 3.9 and 3.10"
-msgstr "Joomla 3.9 und 3.10"
-
-#, phpformat
-msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_WP"
-msgid "WordPress"
-msgstr "WordPress"
+msgctxt "PANOPTICON_SITES_LBL_INSTRUCTIONS_DOWNLOAD_PENDING"
+msgid "The download address of the connector has not been published yet. Ask whoever runs this Custosio installation for the installation package."
+msgstr "Die Download-Adresse des Connectors wurde noch nicht veröffentlicht. Fragen Sie den Betreiber dieser Custosio-Installation nach dem Installationspaket."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_ADMIN_PASSWORD_HEAD"
@@ -3565,8 +3572,8 @@ msgstr "Protokolldatei für diese Gruppen anhängen"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_CORE_UPDATE_EMAIL_LOG_GROUPS_HELP"
-msgid "Override the global setting: select which user groups receive the task log file as an email attachment on failure. Leave empty to use the global Panopticon setting."
-msgstr "Globale Einstellung überschreiben: Wählen Sie aus, welche Benutzergruppen die Aufgaben-Protokolldatei bei einem Fehler als E-Mail-Anhang erhalten. Leer lassen, um die globale Panopticon-Einstellung zu verwenden."
+msgid "Override the global setting: select which user groups receive the task log file as an email attachment on failure. Leave empty to use the global Custosio setting."
+msgstr "Globale Einstellung überschreiben: Wählen Sie aus, welche Benutzergruppen die Aufgaben-Protokolldatei bei einem Fehler als E-Mail-Anhang erhalten. Leer lassen, um die globale Custosio-Einstellung zu verwenden."
 
 #, phpformat
 msgctxt "PANOPTICON_LBL_SITE_SAVED"
@@ -3680,13 +3687,13 @@ msgstr "Die API der Website ist nicht erreichbar"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_API_DOWN_BODY"
-msgid "Panopticon cannot talk to your site over its JSON API. Core updates cannot work until that is fixed. Please run the Connection Doctor first to diagnose and resolve the API connection problem, then come back here."
-msgstr "Panopticon kann nicht über die JSON-API mit Ihrer Website kommunizieren. Kernaktualisierungen können erst funktionieren, wenn dies behoben ist. Bitte führen Sie zuerst die Verbindungsdiagnose aus, um das Problem mit der API-Verbindung zu diagnostizieren und zu beheben, und kehren Sie dann hierher zurück."
+msgid "Custosio cannot talk to your site over its JSON API. Core updates cannot work until that is fixed. Please run the Connection Doctor first to diagnose and resolve the API connection problem, then come back here."
+msgstr "Custosio kann nicht über die JSON-API mit Ihrer Website kommunizieren. Kernaktualisierungen können erst funktionieren, wenn dies behoben ist. Bitte führen Sie zuerst die Verbindungsdiagnose aus, um das Problem mit der API-Verbindung zu diagnostizieren und zu beheben, und kehren Sie dann hierher zurück."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_API_OK"
-msgid "Panopticon can talk to the site over its JSON API."
-msgstr "Panopticon kann über die JSON-API mit der Website kommunizieren."
+msgid "Custosio can talk to the site over its JSON API."
+msgstr "Custosio kann über die JSON-API mit der Website kommunizieren."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_OK"
@@ -3710,18 +3717,18 @@ msgstr "Der Endpunkt für das Entpacken der Aktualisierung wird blockiert (HTTP 
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_BLOCKED_BODY"
-msgid "Panopticon reached your server, but the request to the Joomla! update extraction script was refused with an unexpected HTTP status. This almost always means something between Panopticon and your site's PHP is blocking the request — not Panopticon or Joomla! itself. Core updates cannot complete until this request is allowed through."
-msgstr "Panopticon hat Ihren Server erreicht, aber die Anfrage an das Joomla!-Skript zum Entpacken der Aktualisierung wurde mit einem unerwarteten HTTP-Status abgelehnt. Das bedeutet fast immer, dass etwas zwischen Panopticon und dem PHP Ihrer Website die Anfrage blockiert – nicht Panopticon oder Joomla! selbst. Kernaktualisierungen können erst abgeschlossen werden, wenn diese Anfrage durchgelassen wird."
+msgid "Custosio reached your server, but the request to the Joomla! update extraction script was refused with an unexpected HTTP status. This almost always means something between Custosio and your site\'s PHP is blocking the request — not Custosio or Joomla! itself. Core updates cannot complete until this request is allowed through."
+msgstr "Custosio hat Ihren Server erreicht, aber die Anfrage an das Joomla!-Skript zum Entpacken der Aktualisierung wurde mit einem unerwarteten HTTP-Status abgelehnt. Das bedeutet fast immer, dass etwas zwischen Custosio und dem PHP Ihrer Website die Anfrage blockiert – nicht Custosio oder Joomla! selbst. Kernaktualisierungen können erst abgeschlossen werden, wenn diese Anfrage durchgelassen wird."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_BLOCKED_CHECK1"
-msgid "A CDN or reverse proxy (e.g. Cloudflare): check its firewall/WAF events for a block on the <code>/administrator/</code> path and add an exception, or allow the Panopticon server's IP address."
-msgstr "Ein CDN oder Reverse-Proxy (z. B. Cloudflare): Prüfen Sie dessen Firewall-/WAF-Ereignisse auf eine Blockierung des Pfads <code>/administrator/</code> und fügen Sie eine Ausnahme hinzu oder erlauben Sie die IP-Adresse des Panopticon-Servers."
+msgid "A CDN or reverse proxy (e.g. Cloudflare): check its firewall/WAF events for a block on the <code>/administrator/</code> path and add an exception, or allow the Custosio server\'s IP address."
+msgstr "Ein CDN oder Reverse-Proxy (z. B. Cloudflare): Prüfen Sie dessen Firewall-/WAF-Ereignisse auf eine Blockierung des Pfads <code>/administrator/</code> und fügen Sie eine Ausnahme hinzu oder erlauben Sie die IP-Adresse des Custosio-Servers."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_BLOCKED_CHECK2"
-msgid "A hosting-level firewall or security system (mod_security, Imunify360, a GeoIP filter, or a bandwidth/rate limit): ask your host to allow requests to the extraction script, or to allow the Panopticon server's country/IP address."
-msgstr "Eine Firewall oder ein Sicherheitssystem auf Hosting-Ebene (mod_security, Imunify360, ein GeoIP-Filter oder ein Bandbreiten-/Anfragelimit): Bitten Sie Ihren Hoster, Anfragen an das Entpackungsskript zuzulassen oder das Land bzw. die IP-Adresse des Panopticon-Servers zu erlauben."
+msgid "A hosting-level firewall or security system (mod_security, Imunify360, a GeoIP filter, or a bandwidth/rate limit): ask your host to allow requests to the extraction script, or to allow the Custosio server\'s country/IP address."
+msgstr "Eine Firewall oder ein Sicherheitssystem auf Hosting-Ebene (mod_security, Imunify360, ein GeoIP-Filter oder ein Bandbreiten-/Anfragelimit): Bitten Sie Ihren Hoster, Anfragen an das Entpackungsskript zuzulassen oder das Land bzw. die IP-Adresse des Custosio-Servers zu erlauben."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_BLOCKED_CHECK3"
@@ -3845,8 +3852,8 @@ msgstr "Das Entpackungsskript konnte nicht aktiviert werden"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_LOG_ENABLE_BODY"
-msgid "Panopticon could not activate the Joomla! update extraction script on the site. Review the full log; the extraction endpoint check above may show the underlying cause."
-msgstr "Panopticon konnte das Joomla!-Skript zum Entpacken der Aktualisierung auf der Website nicht aktivieren. Prüfen Sie das vollständige Protokoll; die Prüfung des Entpackungs-Endpunkts oben zeigt möglicherweise die zugrunde liegende Ursache."
+msgid "Custosio could not activate the Joomla! update extraction script on the site. Review the full log; the extraction endpoint check above may show the underlying cause."
+msgstr "Custosio konnte das Joomla!-Skript zum Entpacken der Aktualisierung auf der Website nicht aktivieren. Prüfen Sie das vollständige Protokoll; die Prüfung des Entpackungs-Endpunkts oben zeigt möglicherweise die zugrunde liegende Ursache."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_LOG_DISAPPEARED_HEAD"
@@ -3875,8 +3882,8 @@ msgstr "Aktualisierungsinformationen konnten nach der Aktualisierung nicht neu g
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_LOG_RELOAD_BODY"
-msgid "The update applied but Panopticon could not re-read the site's update status afterwards. Refresh the site information; if it keeps failing, run the Connection Doctor."
-msgstr "Die Aktualisierung wurde angewendet, aber Panopticon konnte den Aktualisierungsstatus der Website anschließend nicht erneut auslesen. Aktualisieren Sie die Website-Informationen; falls dies weiterhin fehlschlägt, führen Sie die Verbindungsdiagnose aus."
+msgid "The update applied but Custosio could not re-read the site\'s update status afterwards. Refresh the site information; if it keeps failing, run the Connection Doctor."
+msgstr "Die Aktualisierung wurde angewendet, aber Custosio konnte den Aktualisierungsstatus der Website anschließend nicht erneut auslesen. Aktualisieren Sie die Website-Informationen; falls dies weiterhin fehlschlägt, führen Sie die Verbindungsdiagnose aus."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_UPDATE_DOCTOR_LOG_FACTORY_HEAD"
@@ -3965,8 +3972,8 @@ msgstr "Erste Warnung vor SSL/TLS-Ablauf"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_SSL_WARNING_HELP"
-msgid "Panopticon will warn you that your site\'s SSL/TLS certificate is expiring this many days before it expires. 0 disables the warning."
-msgstr "Panopticon warnt Sie, dass das SSL/TLS-Zertifikat Ihrer Website in dieser Anzahl von Tagen abläuft. 0 deaktiviert die Warnung."
+msgid "Custosio will warn you that your site\'s SSL/TLS certificate is expiring this many days before it expires. 0 disables the warning."
+msgstr "Custosio warnt Sie, dass das SSL/TLS-Zertifikat Ihrer Website in dieser Anzahl von Tagen abläuft. 0 deaktiviert die Warnung."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_DOMAIN_WARNING"
@@ -3975,8 +3982,8 @@ msgstr "Erste Warnung vor Domainablauf"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_DOMAIN_WARNING_HELP"
-msgid "Panopticon will warn you that your site\'s domain name is expiring this many days before it expires. 0 disables the warning."
-msgstr "Panopticon warnt Sie, dass der Domainname Ihrer Website in dieser Anzahl von Tagen abläuft. 0 deaktiviert die Warnung."
+msgid "Custosio will warn you that your site\'s domain name is expiring this many days before it expires. 0 disables the warning."
+msgstr "Custosio warnt Sie, dass der Domainname Ihrer Website in dieser Anzahl von Tagen abläuft. 0 deaktiviert die Warnung."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_BACKUP_MAX_AGE"
@@ -4185,8 +4192,8 @@ msgstr "Einfaches Website-Verfügbarkeitsmonitoring"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_UPTIME_NOTE"
-msgid "This is <em>very basic</em> uptime monitoring through Panopticon itself. It only notifies you by email when your site goes down and comes back up. It does not integrate with third party services, it does not offer history, it does not have a public uptime page. We strongly recommend using a third party service or software to monitor your sites\' uptime instead of using this feature."
-msgstr "Dies ist ein <em>sehr einfaches</em> Verfügbarkeitsmonitoring durch Panopticon selbst. Es benachrichtigt Sie nur per E-Mail, wenn Ihre Website nicht erreichbar ist und wenn sie wieder erreichbar ist. Es lässt sich nicht mit Drittanbieterdiensten integrieren, bietet keine Historie und keine öffentliche Verfügbarkeitsseite. Wir empfehlen dringend, einen Drittanbieterdienst oder eine entsprechende Software zum Überwachen der Verfügbarkeit Ihrer Websites zu verwenden, anstatt diese Funktion zu nutzen."
+msgid "This is <em>very basic</em> uptime monitoring through Custosio itself. It only notifies you by email when your site goes down and comes back up. It does not integrate with third party services, it does not offer history, it does not have a public uptime page. We strongly recommend using a third party service or software to monitor your sites\' uptime instead of using this feature."
+msgstr "Dies ist ein <em>sehr einfaches</em> Verfügbarkeitsmonitoring durch Custosio selbst. Es benachrichtigt Sie nur per E-Mail, wenn Ihre Website nicht erreichbar ist und wenn sie wieder erreichbar ist. Es lässt sich nicht mit Drittanbieterdiensten integrieren, bietet keine Historie und keine öffentliche Verfügbarkeitsseite. Wir empfehlen dringend, einen Drittanbieterdienst oder eine entsprechende Software zum Überwachen der Verfügbarkeit Ihrer Websites zu verwenden, anstatt diese Funktion zu nutzen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_FIELD_CONFIG_UPTIME_ENABLED"
@@ -4259,9 +4266,29 @@ msgid "The site information has been refreshed."
 msgstr "Die Website-Informationen wurden aktualisiert."
 
 #, phpformat
+msgctxt "PANOPTICON_SITE_ERR_REFRESH_NO_DATA"
+msgid "The site did not return any usable data. Run the Connection Doctor to find out why."
+msgstr "Die Website hat keine verwertbaren Daten geliefert. Führen Sie die Verbindungsdiagnose aus, um die Ursache zu finden."
+
+#, phpformat
+msgctxt "PANOPTICON_SITE_ERR_REFRESH_DISABLED"
+msgid "The site is disabled, therefore it was not refreshed."
+msgstr "Die Website ist deaktiviert und wurde deshalb nicht aktualisiert."
+
+#, phpformat
 msgctxt "PANOPTICON_SITE_ERR_REFRESHED_FAILED"
 msgid "The site information refresh has failed: %s"
 msgstr "Die Aktualisierung der Website-Informationen ist fehlgeschlagen: %s"
+
+#, phpformat
+msgctxt "PANOPTICON_SITE_ERR_REDIRECTED"
+msgid "The address redirects to %s. Please enter the final URL of the site."
+msgstr "Die Adresse leitet um nach %s. Bitte tragen Sie die endgültige URL der Website ein."
+
+#, phpformat
+msgctxt "PANOPTICON_SITE_ERR_REFRESH_NOT_SAVED"
+msgid "The data of the site was retrieved but could not be saved. Check the log file and the database."
+msgstr "Die Daten der Website wurden abgerufen, konnten aber nicht gespeichert werden. Prüfen Sie die Protokolldatei und die Datenbank."
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_ERR_COREUPDATESITEFIX_FAILED"
@@ -4700,8 +4727,8 @@ msgstr "WordPress-Aktualisierungsinformationen für Website „%s\" neu laden"
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_WPUPDATE_SOURCE_INFO"
-msgid "The WordPress update availability information is provided by your site. WordPress End-of-Life dates come from <a href=\"%s\" target=\"_blank\">%1$s</a>. The WordPress project does not publish end of security updates and / or end of life dates ahead of time, which is why this information is not displayed in Panopticon."
-msgstr "Die Informationen zur Verfügbarkeit von WordPress-Aktualisierungen werden von Ihrer Website bereitgestellt. WordPress-End-of-Life-Daten stammen von <a href=\"%s\" target=\"_blank\">%1$s</a>. Das WordPress-Projekt veröffentlicht keine End-of-Security-Updates- und/oder End-of-Life-Daten im Voraus, weshalb diese Informationen in Panopticon nicht angezeigt werden."
+msgid "The WordPress update availability information is provided by your site. WordPress End-of-Life dates come from <a href=\"%s\" target=\"_blank\">%1$s</a>. The WordPress project does not publish end of security updates and / or end of life dates ahead of time, which is why this information is not displayed in Custosio."
+msgstr "Die Informationen zur Verfügbarkeit von WordPress-Aktualisierungen werden von Ihrer Website bereitgestellt. WordPress-End-of-Life-Daten stammen von <a href=\"%s\" target=\"_blank\">%1$s</a>. Das WordPress-Projekt veröffentlicht keine End-of-Security-Updates- und/oder End-of-Life-Daten im Voraus, weshalb diese Informationen in Custosio nicht angezeigt werden."
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_WPUPDATE_SCHEDULE_UPDATE"
@@ -4820,8 +4847,8 @@ msgstr "Unbekanntes PHP %s"
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_PHP_UNKNOWN_INFO"
-msgid "Your version of PHP is not known to Panopticon. Try clearing the <code>cache</code> folder."
-msgstr "Ihre PHP-Version ist Panopticon nicht bekannt. Versuchen Sie, den Ordner <code>cache</code> zu leeren."
+msgid "Your version of PHP is not known to Custosio. Try clearing the <code>cache</code> folder."
+msgstr "Ihre PHP-Version ist Custosio nicht bekannt. Versuchen Sie, den Ordner <code>cache</code> zu leeren."
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_PHP_EOL"
@@ -5244,28 +5271,28 @@ msgstr "Akeeba Backup nicht gefunden."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTFOUND_BODY"
-msgid "You need to install Akeeba Backup Professional on your site to schedule and execute backups through Panopticon."
-msgstr "Sie müssen Akeeba Backup Professional auf Ihrer Website installieren, um Sicherungen über Panopticon zu planen und auszuführen."
+msgid "You need to install Akeeba Backup Professional on your site to schedule and execute backups through Custosio."
+msgstr "Sie müssen Akeeba Backup Professional auf Ihrer Website installieren, um Sicherungen über Custosio zu planen und auszuführen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTFOUND_NOTE_FOR_AFTERWARDS"
-msgid "After installing Akeeba Backup Professional please go back to the site overview page to link Akeeba Backup with Panopticon."
-msgstr "Nach der Installation von Akeeba Backup Professional gehen Sie bitte zurück zur Website-Übersichtsseite, um Akeeba Backup mit Panopticon zu verknüpfen."
+msgid "After installing Akeeba Backup Professional please go back to the site overview page to link Akeeba Backup with Custosio."
+msgstr "Nach der Installation von Akeeba Backup Professional gehen Sie bitte zurück zur Website-Übersichtsseite, um Akeeba Backup mit Custosio zu verknüpfen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTFOUND_SOLUTION"
-msgid "After installing Akeeba Backup Professional please click the button below to tell Panopticon to relink with the Akeeba Backup installation on your site."
-msgstr "Nach der Installation von Akeeba Backup Professional klicken Sie bitte auf die Schaltfläche unten, um Panopticon mitzuteilen, dass es die Akeeba Backup-Installation auf Ihrer Website erneut verknüpfen soll."
+msgid "After installing Akeeba Backup Professional please click the button below to tell Custosio to relink with the Akeeba Backup installation on your site."
+msgstr "Nach der Installation von Akeeba Backup Professional klicken Sie bitte auf die Schaltfläche unten, um Custosio mitzuteilen, dass es die Akeeba Backup-Installation auf Ihrer Website erneut verknüpfen soll."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CORE_HEAD"
-msgid "Akeeba Backup Core is not compatible with Panopticon."
-msgstr "Akeeba Backup Core ist nicht mit Panopticon kompatibel."
+msgid "Akeeba Backup Core is not compatible with Custosio."
+msgstr "Akeeba Backup Core ist nicht mit Custosio kompatibel."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CORE_BODY"
-msgid "You need to install Akeeba Backup Professional on your site to schedule and execute backups through Panopticon."
-msgstr "Sie müssen Akeeba Backup Professional auf Ihrer Website installieren, um Sicherungen über Panopticon zu planen und auszuführen."
+msgid "You need to install Akeeba Backup Professional on your site to schedule and execute backups through Custosio."
+msgstr "Sie müssen Akeeba Backup Professional auf Ihrer Website installieren, um Sicherungen über Custosio zu planen und auszuführen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_HEAD"
@@ -5279,13 +5306,13 @@ msgstr "Keine Möglichkeit zur Authentifizierung bei Akeeba Backup."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOCREDENTIALS_BODY"
-msgid "Your site gave Panopticon neither an Akeeba Backup Secret Word nor a Joomla! API token, so there is nothing to authenticate the Akeeba Backup JSON API with."
-msgstr "Ihre Website hat Panopticon weder ein Akeeba Backup Secret Word noch ein Joomla!-API-Token mitgeteilt, daher gibt es nichts, womit die Akeeba Backup JSON-API authentifiziert werden könnte."
+msgid "Your site gave Custosio neither an Akeeba Backup Secret Word nor a Joomla! API token, so there is nothing to authenticate the Akeeba Backup JSON API with."
+msgstr "Ihre Website hat Custosio weder ein Akeeba Backup Secret Word noch ein Joomla!-API-Token mitgeteilt, daher gibt es nichts, womit die Akeeba Backup JSON-API authentifiziert werden könnte."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOCREDENTIALS_TIP_1"
-msgid "Connect Panopticon to this site with a Joomla! API Token instead of a username and password. Akeeba Backup 10.4.0 and later accept that same token, and it lets you grant Panopticon only the privileges it needs."
-msgstr "Verbinden Sie Panopticon mit dieser Website über ein Joomla!-API-Token statt mit Benutzername und Passwort. Akeeba Backup 10.4.0 und neuer akzeptieren dasselbe Token, und Sie können Panopticon damit nur die Berechtigungen erteilen, die es benötigt."
+msgid "Connect Custosio to this site with a Joomla! API Token instead of a username and password. Akeeba Backup 10.4.0 and later accept that same token, and it lets you grant Custosio only the privileges it needs."
+msgstr "Verbinden Sie Custosio mit dieser Website über ein Joomla!-API-Token statt mit Benutzername und Passwort. Akeeba Backup 10.4.0 und neuer akzeptieren dasselbe Token, und Sie können Custosio damit nur die Berechtigungen erteilen, die es benötigt."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOCREDENTIALS_TIP_2"
@@ -5294,23 +5321,23 @@ msgstr "Alternativ melden Sie sich im Backend Ihrer Website an. Gehen Sie zu Kom
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_BODY"
-msgid "Panopticon cannot find a way to connect to your site\'s Akeeba Backup JSON API."
-msgstr "Panopticon kann keine Möglichkeit finden, eine Verbindung zur Akeeba Backup JSON API Ihrer Website herzustellen."
+msgid "Custosio cannot find a way to connect to your site\'s Akeeba Backup JSON API."
+msgstr "Custosio kann keine Möglichkeit finden, eine Verbindung zur Akeeba Backup JSON API Ihrer Website herzustellen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_TIPS"
-msgid "Tips to connect Akeeba Panopticon to Akeeba Backup Professional"
-msgstr "Tipps zum Verbinden von Akeeba Panopticon mit Akeeba Backup Professional"
+msgid "Tips to connect Custosio to Akeeba Backup Professional"
+msgstr "Tipps zum Verbinden von Custosio mit Akeeba Backup Professional"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_TIP_1"
-msgid "Make sure that you have installed and enabled the Akeeba Backup Professional component, and the Web Services - Akeeba Backup plugin on your site. Akeeba Backup Core <em>is not</em> compatible with Akeeba Panopticon."
-msgstr "Stellen Sie sicher, dass Sie die Akeeba Backup Professional-Komponente installiert und aktiviert haben, sowie das Plugin „Web Services - Akeeba Backup\" auf Ihrer Website. Akeeba Backup Core ist <em>nicht</em> mit Akeeba Panopticon kompatibel."
+msgid "Make sure that you have installed and enabled the Akeeba Backup Professional component, and the Web Services - Akeeba Backup plugin on your site. Akeeba Backup Core <em>is not</em> compatible with Custosio."
+msgstr "Stellen Sie sicher, dass Sie die Akeeba Backup Professional-Komponente installiert und aktiviert haben, sowie das Plugin „Web Services - Akeeba Backup\" auf Ihrer Website. Akeeba Backup Core ist <em>nicht</em> mit Custosio kompatibel."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_TIP_1_WP"
-msgid "Make sure that you have installed and enabled the Akeeba Backup Professional plugin on your site. Akeeba Backup Core <em>is not</em> compatible with Akeeba Panopticon."
-msgstr "Stellen Sie sicher, dass Sie das Akeeba Backup Professional-Plugin auf Ihrer Website installiert und aktiviert haben. Akeeba Backup Core ist <em>nicht</em> mit Akeeba Panopticon kompatibel."
+msgid "Make sure that you have installed and enabled the Akeeba Backup Professional plugin on your site. Akeeba Backup Core <em>is not</em> compatible with Custosio."
+msgstr "Stellen Sie sicher, dass Sie das Akeeba Backup Professional-Plugin auf Ihrer Website installiert und aktiviert haben. Akeeba Backup Core ist <em>nicht</em> mit Custosio kompatibel."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_CANNOTCONNECT_TIP_2"
@@ -5339,28 +5366,28 @@ msgstr "Akeeba Backup ist nicht verknüpft."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTLINKED_BODY"
-msgid "This may happen if Akeeba Backup was installed after adding the site to Akeeba Panopticon, the Panopticon Connector installed on the site is too old, or if there\'s been an error communicating with the site."
-msgstr "Dies kann passieren, wenn Akeeba Backup nach dem Hinzufügen der Website zu Akeeba Panopticon installiert wurde, der auf der Website installierte Panopticon Connector zu alt ist, oder wenn bei der Kommunikation mit der Website ein Fehler aufgetreten ist."
+msgid "This may happen if Akeeba Backup was installed after adding the site to Custosio, Custosio Connect installed on the site is too old, or if there\'s been an error communicating with the site."
+msgstr "Dies kann passieren, wenn Akeeba Backup nach dem Hinzufügen der Website zu Custosio installiert wurde, der auf der Website installierte Custosio Connect zu alt ist, oder wenn bei der Kommunikation mit der Website ein Fehler aufgetreten ist."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTLINKED_SOLUTION_ADMIN"
-msgid "Please click the button below to try relinking Akeeba Backup with Panopticon. If this doesn\'t work please update the Akeeba Panopticon Connector on your site, make sure its plugin is published, and check if you can communicate with the site correctly."
-msgstr "Klicken Sie bitte auf die Schaltfläche unten, um zu versuchen, Akeeba Backup erneut mit Panopticon zu verknüpfen. Wenn dies nicht funktioniert, aktualisieren Sie bitte den Akeeba Panopticon Connector auf Ihrer Website, stellen Sie sicher, dass sein Plugin veröffentlicht ist, und prüfen Sie, ob Sie korrekt mit der Website kommunizieren können."
+msgid "Please click the button below to try relinking Akeeba Backup with Custosio. If this doesn\'t work please update Custosio Connect on your site, make sure its plugin is published, and check if you can communicate with the site correctly."
+msgstr "Klicken Sie bitte auf die Schaltfläche unten, um zu versuchen, Akeeba Backup erneut mit Custosio zu verknüpfen. Wenn dies nicht funktioniert, aktualisieren Sie bitte den Custosio Connect auf Ihrer Website, stellen Sie sicher, dass sein Plugin veröffentlicht ist, und prüfen Sie, ob Sie korrekt mit der Website kommunizieren können."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_NOTLINKED_SOLUTION_NONADMIN"
-msgid "Please contact an administrator to relink Akeeba Backup with Panopticon."
-msgstr "Bitte wenden Sie sich an einen Administrator, um Akeeba Backup erneut mit Panopticon zu verknüpfen."
+msgid "Please contact an administrator to relink Akeeba Backup with Custosio."
+msgstr "Bitte wenden Sie sich an einen Administrator, um Akeeba Backup erneut mit Custosio zu verknüpfen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_COMSERROR_HEAD"
-msgid "There has been a communication error with the Akeeba Panopticon Connector on the remote site."
-msgstr "Es gab einen Kommunikationsfehler mit dem Akeeba Panopticon Connector auf der entfernten Website."
+msgid "There has been a communication error with Custosio Connect on the remote site."
+msgstr "Es gab einen Kommunikationsfehler mit dem Custosio Connect auf der entfernten Website."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_GUZZLE"
-msgid "We tried asking the Panopticon API on your site to provide information about the installation status of Akeeba Backup, but we received an error instead."
-msgstr "Wir haben versucht, die Panopticon API auf Ihrer Website nach Informationen über den Installationsstatus von Akeeba Backup zu fragen, haben aber stattdessen einen Fehler erhalten."
+msgid "We tried asking the Custosio API on your site to provide information about the installation status of Akeeba Backup, but we received an error instead."
+msgstr "Wir haben versucht, die Custosio API auf Ihrer Website nach Informationen über den Installationsstatus von Akeeba Backup zu fragen, haben aber stattdessen einen Fehler erhalten."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_INVALIDAPI_HEAD"
@@ -5369,8 +5396,8 @@ msgstr "Ungültige Antwort von der API beim Prüfen des Status von Akeeba Backup
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_INVALIDAPI"
-msgid "We tried asking the Panopticon API on your site to provide information about the installation status of Akeeba Backup, but it did not respond correctly."
-msgstr "Wir haben versucht, die Panopticon API auf Ihrer Website nach Informationen über den Installationsstatus von Akeeba Backup zu fragen, aber sie hat nicht korrekt geantwortet."
+msgid "We tried asking the Custosio API on your site to provide information about the installation status of Akeeba Backup, but it did not respond correctly."
+msgstr "Wir haben versucht, die Custosio API auf Ihrer Website nach Informationen über den Installationsstatus von Akeeba Backup zu fragen, aber sie hat nicht korrekt geantwortet."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_AKEEBABACKUP_INVALIDAPI_PLEASE_CHECK_VERSION"
@@ -5399,8 +5426,8 @@ msgstr "Die API hat einen Fehler gemeldet. Bitte stellen Sie sicher, dass Sie de
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_CONNECTOR_VERSION"
-msgid "Panopticon Connector v.%s"
-msgstr "Panopticon Connector v.%s"
+msgid "Connector v.%s"
+msgstr "Connector v.%s"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_CONNECTOR_API"
@@ -5419,8 +5446,8 @@ msgstr "mit Admin Tools Professional"
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_CORE"
-msgid "Admin Tools Core is not compatible with Panopticon."
-msgstr "Admin Tools Core ist nicht mit Panopticon kompatibel."
+msgid "Admin Tools Core is not compatible with Custosio."
+msgstr "Admin Tools Core ist nicht mit Custosio kompatibel."
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_NONE"
@@ -5434,8 +5461,8 @@ msgstr "Sie müssen Admin Tools Professional auf Ihrer Website installieren, um 
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_AFTER_INSTALL"
-msgid "After installing Admin Tools Professional please click the button below to tell Panopticon to look again for the extension and remove this message."
-msgstr "Nach der Installation von Admin Tools Professional klicken Sie bitte auf die Schaltfläche unten, um Panopticon mitzuteilen, dass es erneut nach der Erweiterung suchen und diese Meldung entfernen soll."
+msgid "After installing Admin Tools Professional please click the button below to tell Custosio to look again for the extension and remove this message."
+msgstr "Nach der Installation von Admin Tools Professional klicken Sie bitte auf die Schaltfläche unten, um Custosio mitzuteilen, dass es erneut nach der Erweiterung suchen und diese Meldung entfernen soll."
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_BTN_RELOAD"
@@ -5584,8 +5611,8 @@ msgstr "Joomla!&reg; CLI"
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_SCAN_SOURCE_PANOPTICON"
-msgid "Panopticon"
-msgstr "Panopticon"
+msgid "Custosio"
+msgstr "Custosio"
 
 #, phpformat
 msgctxt "PANOPTICON_SITE_LBL_ADMINTOOLS_SCAN_SOURCE_UNKNOWN"
@@ -5894,8 +5921,8 @@ msgstr "Akeeba Backup Professional ist auf Ihrer Website nicht installiert und a
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_BOU_NO_ABP_BODY"
-msgid "The Backup on Update feature requires Akeeba Backup Professional to be installed and enabled on your site. If you have already installed and enabled it on your site please click the Reload Extensions button below to have Panopticon look for it again."
-msgstr "Die Funktion „Sicherung vor Aktualisierung\" erfordert, dass Akeeba Backup Professional auf Ihrer Website installiert und aktiviert ist. Wenn Sie es bereits installiert und aktiviert haben, klicken Sie bitte auf die Schaltfläche „Erweiterungen neu laden\" unten, damit Panopticon erneut danach sucht."
+msgid "The Backup on Update feature requires Akeeba Backup Professional to be installed and enabled on your site. If you have already installed and enabled it on your site please click the Reload Extensions button below to have Custosio look for it again."
+msgstr "Die Funktion „Sicherung vor Aktualisierung\" erfordert, dass Akeeba Backup Professional auf Ihrer Website installiert und aktiviert ist. Wenn Sie es bereits installiert und aktiviert haben, klicken Sie bitte auf die Schaltfläche „Erweiterungen neu laden\" unten, damit Custosio erneut danach sucht."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_BOU_BTN_RELOAD_EXT"
@@ -5914,8 +5941,8 @@ msgstr "Akeeba Backup Professional wurde noch nicht verknüpft"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_BOU_NO_LINK_BODY"
-msgid "Akeeba Backup Professional has not been linked to Akeeba Panopticon, or the link has broken (for example, your Secret Word may have changed). Click the Link button below to re–establish the link."
-msgstr "Akeeba Backup Professional wurde nicht mit Akeeba Panopticon verknüpft, oder die Verknüpfung wurde unterbrochen (zum Beispiel, wenn sich Ihr geheimes Wort geändert hat). Klicken Sie auf die Schaltfläche „Verknüpfen\" unten, um die Verknüpfung wiederherzustellen."
+msgid "Akeeba Backup Professional has not been linked to Custosio, or the link has broken (for example, your Secret Word may have changed). Click the Link button below to re–establish the link."
+msgstr "Akeeba Backup Professional wurde nicht mit Custosio verknüpft, oder die Verknüpfung wurde unterbrochen (zum Beispiel, wenn sich Ihr geheimes Wort geändert hat). Klicken Sie auf die Schaltfläche „Verknüpfen\" unten, um die Verknüpfung wiederherzustellen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_BOU_BTN_LINK"
@@ -5959,13 +5986,13 @@ msgstr "Die Joomla! API-Anwendung ist blockiert (HTTP-Fehler 403)"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS"
-msgid "Something on your server - such as the server configuration controlled by your host, a server configuration file such as <code>.htaccess</code>, or a plugin of your site - is blocking Panopticon from accessing your site\'s API application (<span class=\"font-monospace\">%s</span>)."
-msgstr "Etwas auf Ihrem Server – wie z. B. die vom Hoster gesteuerte Serverkonfiguration, eine Serverkonfigurationsdatei wie <code>.htaccess</code> oder ein Plugin Ihrer Website – blockiert den Zugriff von Panopticon auf die API-Anwendung Ihrer Website (<span class=\"font-monospace\">%s</span>)."
+msgid "Something on your server - such as the server configuration controlled by your host, a server configuration file such as <code>.htaccess</code>, or a plugin of your site - is blocking Custosio from accessing your site\'s API application (<span class=\"font-monospace\">%s</span>)."
+msgstr "Etwas auf Ihrem Server – wie z. B. die vom Hoster gesteuerte Serverkonfiguration, eine Serverkonfigurationsdatei wie <code>.htaccess</code> oder ein Plugin Ihrer Website – blockiert den Zugriff von Custosio auf die API-Anwendung Ihrer Website (<span class=\"font-monospace\">%s</span>)."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_WHATIS_J3"
-msgid "Something on your server - such as the server configuration controlled by your host, a server configuration file such as <code>.htaccess</code>, or a plugin of your site - is blocking Panopticon from accessing the URL of the API plugin (<span class=\"font-monospace\">%s</span>) on your site."
-msgstr "Etwas auf Ihrem Server – wie z. B. die vom Hoster gesteuerte Serverkonfiguration, eine Serverkonfigurationsdatei wie <code>.htaccess</code> oder ein Plugin Ihrer Website – blockiert den Zugriff von Panopticon auf die URL des API-Plugins (<span class=\"font-monospace\">%s</span>) auf Ihrer Website."
+msgid "Something on your server - such as the server configuration controlled by your host, a server configuration file such as <code>.htaccess</code>, or a plugin of your site - is blocking Custosio from accessing the URL of the API plugin (<span class=\"font-monospace\">%s</span>) on your site."
+msgstr "Etwas auf Ihrem Server – wie z. B. die vom Hoster gesteuerte Serverkonfiguration, eine Serverkonfigurationsdatei wie <code>.htaccess</code> oder ein Plugin Ihrer Website – blockiert den Zugriff von Custosio auf die URL des API-Plugins (<span class=\"font-monospace\">%s</span>) auf Ihrer Website."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_TOCHECK"
@@ -5984,13 +6011,13 @@ msgstr "Blockiert Ihr Hoster oder Ihre Serverkonfigurationsdatei (z. B. <code>.h
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK2"
-msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the Joomla! API Application endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Panopticon (<span class=\"font-monospace\">panopticon/%s</span>)?"
-msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den Joomla! API-Anwendungs-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Panopticon (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
+msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the Joomla! API Application endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Custosio (<span class=\"font-monospace\">panopticon/%s</span>)?"
+msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den Joomla! API-Anwendungs-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Custosio (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK2_J3"
-msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the API plugin endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Panopticon (<span class=\"font-monospace\">panopticon/%s</span>)?"
-msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den API-Plugin-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Panopticon (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
+msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the API plugin endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Custosio (<span class=\"font-monospace\">panopticon/%s</span>)?"
+msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den API-Plugin-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Custosio (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_API403_CHECK3"
@@ -6009,8 +6036,8 @@ msgstr "Blockiert Ihr Hoster oder Ihre Serverkonfigurationsdatei (z. B. <code>.h
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK2"
-msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the WordPress API Application endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Panopticon (<span class=\"font-monospace\">panopticon/%s</span>)?"
-msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den WordPress API-Anwendungs-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Panopticon (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
+msgid "Does your host have a server–side protection solution (such as Apache\'s mod_security2) which might be blocking the WordPress API Application endpoint (<span class=\"font-monospace\">%s</span>), your API token (<span class=\"font-monospace\">%s</span>), or the User-Agent of Custosio (<span class=\"font-monospace\">panopticon/%s</span>)?"
+msgstr "Verfügt Ihr Hoster über eine serverseitige Schutzlösung (wie Apache\'s mod_security2), die möglicherweise den WordPress API-Anwendungs-Endpunkt (<span class=\"font-monospace\">%s</span>), Ihren API-Token (<span class=\"font-monospace\">%s</span>) oder den User-Agent von Custosio (<span class=\"font-monospace\">panopticon/%s</span>) blockiert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPI403_CHECK3"
@@ -6029,8 +6056,8 @@ msgstr "Die API-Plugin-Antwort enthält Nicht-API-Ausgaben"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DIRTYOUTPUT_BLAH1"
-msgid "The response from the API is preceded and / or followed by other text content such as PHP messages (e.g. deprecation notices, warnings, or fatal errors), or output from third party software. As a result, the API response cannot be decoded, meaning that Panopticon cannot understand your site\'s response."
-msgstr "Die Antwort der API wird von anderen Textinhalten (wie PHP-Meldungen, z. B. Deprecation-Hinweise, Warnungen oder fatale Fehler) oder Ausgaben von Drittanbieter-Software vorangestellt und/oder gefolgt. Daher kann die API-Antwort nicht dekodiert werden, was bedeutet, dass Panopticon die Antwort Ihrer Website nicht verstehen kann."
+msgid "The response from the API is preceded and / or followed by other text content such as PHP messages (e.g. deprecation notices, warnings, or fatal errors), or output from third party software. As a result, the API response cannot be decoded, meaning that Custosio cannot understand your site\'s response."
+msgstr "Die Antwort der API wird von anderen Textinhalten (wie PHP-Meldungen, z. B. Deprecation-Hinweise, Warnungen oder fatale Fehler) oder Ausgaben von Drittanbieter-Software vorangestellt und/oder gefolgt. Daher kann die API-Antwort nicht dekodiert werden, was bedeutet, dass Custosio die Antwort Ihrer Website nicht verstehen kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DIRTYOUTPUT_BLAH2"
@@ -6049,8 +6076,8 @@ msgstr "Die WordPress JSON API-Anwendungsantwort enthält Nicht-API-Ausgaben"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DIRTYOUTPUTWP_BLAH1"
-msgid "The response from the API is preceded and / or followed by other text content such as PHP messages (e.g. deprecation notices, warnings, or fatal errors), or output from third party plugins. As a result, the API response cannot be decoded, meaning that Panopticon cannot understand your site\'s response."
-msgstr "Die Antwort der API wird von anderen Textinhalten (wie PHP-Meldungen, z. B. Deprecation-Hinweise, Warnungen oder fatale Fehler) oder Ausgaben von Drittanbieter-Plugins vorangestellt und/oder gefolgt. Daher kann die API-Antwort nicht dekodiert werden, was bedeutet, dass Panopticon die Antwort Ihrer Website nicht verstehen kann."
+msgid "The response from the API is preceded and / or followed by other text content such as PHP messages (e.g. deprecation notices, warnings, or fatal errors), or output from third party plugins. As a result, the API response cannot be decoded, meaning that Custosio cannot understand your site\'s response."
+msgstr "Die Antwort der API wird von anderen Textinhalten (wie PHP-Meldungen, z. B. Deprecation-Hinweise, Warnungen oder fatale Fehler) oder Ausgaben von Drittanbieter-Plugins vorangestellt und/oder gefolgt. Daher kann die API-Antwort nicht dekodiert werden, was bedeutet, dass Custosio die Antwort Ihrer Website nicht verstehen kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DIRTYOUTPUTWP_BLAH2"
@@ -6199,13 +6226,38 @@ msgstr "Es ist auch möglich, dass etwas auf Ihrem Server oder ein Plugin auf Ih
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WP_401_BLAH4"
-msgid "Please check your installed plugins. Kindly note that no, Admin Tools Professional for WordPress <em>does not</em> interfere with the Panopticon API Token. If this does not help please contact your host."
-msgstr "Bitte prüfen Sie Ihre installierten Plugins. Bitte beachten Sie, dass Admin Tools Professional für WordPress <em>nicht</em> in den Panopticon API-Token eingreift. Wenn das nicht hilft, wenden Sie sich bitte an Ihren Hoster."
+msgid "Please check your installed plugins. Kindly note that no, Admin Tools Professional for WordPress <em>does not</em> interfere with the Custosio API Token. If this does not help please contact your host."
+msgstr "Bitte prüfen Sie Ihre installierten Plugins. Bitte beachten Sie, dass Admin Tools Professional für WordPress <em>nicht</em> in den Custosio API-Token eingreift. Wenn das nicht hilft, wenden Sie sich bitte an Ihren Hoster."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_HUH_WPGENERIC"
 msgid "Most likely a plugin on your server modified the request we sent, resulting in an error. Please check your installed plugins."
 msgstr "Höchstwahrscheinlich hat ein Plugin auf Ihrem Server die von uns gesendete Anfrage verändert, was zu einem Fehler geführt hat. Bitte prüfen Sie Ihre installierten Plugins."
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_REDIRECT_HEAD"
+msgid "The address of the site redirects to another one"
+msgstr "Die Adresse der Website leitet um"
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_REDIRECT_BLAH1"
+msgid "Your site sends requests on to a different address, for example from http to https, or with or without www. The access token is only sent to the address you entered. Please edit the site and enter the final URL."
+msgstr "Ihre Website leitet Anfragen an eine andere Adresse weiter, zum Beispiel von http zu https oder mit beziehungsweise ohne www. Der Zugriffstoken wird nur an die von Ihnen eingetragene Adresse gesendet. Bitte bearbeiten Sie die Website und tragen Sie die endgültige URL ein."
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_REFUSED_HEAD"
+msgid "The server refused the request (HTTP 401)"
+msgstr "Der Server hat die Anfrage abgelehnt (HTTP 401)"
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_REFUSED_BLAH1"
+msgid "The answer does not say who refused the request, or why. Check that the access token is correct and belongs to an enabled account which may use the API. Also check whether a password protection, firewall, or security plugin in front of the site blocks the request."
+msgstr "Die Antwort sagt nicht, wer die Anfrage abgelehnt hat oder warum. Prüfen Sie, ob der Zugriffstoken korrekt ist und zu einem aktivierten Konto gehört, das die API verwenden darf. Prüfen Sie außerdem, ob ein Passwortschutz, eine Firewall oder eine Sicherheitserweiterung vor der Website die Anfrage blockiert."
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_HTTPERROR_HEAD_NOCODE"
+msgid "The API application did not answer as expected"
+msgstr "Die API-Anwendung hat nicht wie erwartet geantwortet"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_APITOKEN_HEAD"
@@ -6259,8 +6311,8 @@ msgstr "Es ist auch möglich, dass etwas auf Ihrem Server oder ein Plugin auf Ih
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPAPITOKEN_BLAH4"
-msgid "Please check your installed plugins. Kindly note that no, Admin Tools Professional for WordPress <em>does not</em> interfere with the Panopticon API Token. If this does not help please contact your host."
-msgstr "Bitte prüfen Sie Ihre installierten Plugins. Bitte beachten Sie, dass Admin Tools Professional für WordPress <em>nicht</em> in den Panopticon API-Token eingreift. Wenn das nicht hilft, wenden Sie sich bitte an Ihren Hoster."
+msgid "Please check your installed plugins. Kindly note that no, Admin Tools Professional for WordPress <em>does not</em> interfere with the Custosio API Token. If this does not help please contact your host."
+msgstr "Bitte prüfen Sie Ihre installierten Plugins. Bitte beachten Sie, dass Admin Tools Professional für WordPress <em>nicht</em> in den Custosio API-Token eingreift. Wenn das nicht hilft, wenden Sie sich bitte an Ihren Hoster."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CURL_HEAD"
@@ -6274,8 +6326,8 @@ msgstr "Die von PHP verwendete Kommunikationsbibliothek (cURL) hat den folgenden
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CURL_BLAH2"
-msgid "Please consult the <a href=\"https://curl.se/libcurl/c/libcurl-errors.html\" target=\"_blank\">cURL library error code reference</a> for more information about the error. In most cases the problem is a network or server configuration issue - either the server you have installed Panopticon on, or the server your site is on - which requires contacting the respective host to help you address."
-msgstr "Weitere Informationen zum Fehler finden Sie in der <a href=\"https://curl.se/libcurl/c/libcurl-errors.html\" target=\"_blank\">cURL-Bibliothek-Fehlercodereferenz</a>. In den meisten Fällen handelt es sich um ein Netzwerk- oder Serverkonfigurationsproblem – entweder auf dem Server, auf dem Sie Panopticon installiert haben, oder auf dem Server Ihrer Website –, das die Kontaktaufnahme mit dem jeweiligen Hoster erfordert."
+msgid "Please consult the <a href=\"https://curl.se/libcurl/c/libcurl-errors.html\" target=\"_blank\">cURL library error code reference</a> for more information about the error. In most cases the problem is a network or server configuration issue - either the server you have installed Custosio on, or the server your site is on - which requires contacting the respective host to help you address."
+msgstr "Weitere Informationen zum Fehler finden Sie in der <a href=\"https://curl.se/libcurl/c/libcurl-errors.html\" target=\"_blank\">cURL-Bibliothek-Fehlercodereferenz</a>. In den meisten Fällen handelt es sich um ein Netzwerk- oder Serverkonfigurationsproblem – entweder auf dem Server, auf dem Sie Custosio installiert haben, oder auf dem Server Ihrer Website –, das die Kontaktaufnahme mit dem jeweiligen Hoster erfordert."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CURL_BLAH3"
@@ -6289,13 +6341,13 @@ msgstr "Es gab einen Kommunikationsfehler mit Ihrer Website."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_GUZZLE_BLAH1"
-msgid "The communication library used by Panopticon (<a href=\"https://github.com/guzzle/guzzle\" target=\"_blank\">Guzzle HTTP</a>) has reported the following error:"
-msgstr "Die von Panopticon verwendete Kommunikationsbibliothek (<a href=\"https://github.com/guzzle/guzzle\" target=\"_blank\">Guzzle HTTP</a>) hat den folgenden Fehler gemeldet:"
+msgid "The communication library used by Custosio (<a href=\"https://github.com/guzzle/guzzle\" target=\"_blank\">Guzzle HTTP</a>) has reported the following error:"
+msgstr "Die von Custosio verwendete Kommunikationsbibliothek (<a href=\"https://github.com/guzzle/guzzle\" target=\"_blank\">Guzzle HTTP</a>) hat den folgenden Fehler gemeldet:"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_GUZZLE_BLAH2"
-msgid "This is an unexpected condition which may indicate a communication error we have not yet seen, a problem within Guzzle itself, a problem with the server you have installed Panopticon on, or a problem in Panopticon itself. Please search the open <em>and closed</em> issues <a href=\"https://github.com/getpanopticon/panopticon/issues?q=is%3Aissue\" target=\"_blank\">on our GitHub repository</a>. If nobody else has reported this, please open an issue and we will take a look."
-msgstr "Dies ist ein unerwarteter Zustand, der auf einen bisher unbekannten Kommunikationsfehler, ein Problem innerhalb von Guzzle selbst, ein Problem mit dem Server, auf dem Panopticon installiert ist, oder ein Problem in Panopticon selbst hinweisen könnte. Bitte suchen Sie in den offenen <em>und geschlossenen</em> Issues <a href=\"https://github.com/getpanopticon/panopticon/issues?q=is%3Aissue\" target=\"_blank\">in unserem GitHub-Repository</a>. Wenn niemand anderes dies gemeldet hat, eröffnen Sie bitte ein Issue und wir werden es untersuchen."
+msgid "This is an unexpected condition which may indicate a communication error we have not yet seen, a problem within Guzzle itself, a problem with the server you have installed Custosio on, or a problem in Custosio itself. Please tell whoever runs this Custosio installation, and include the error message shown here."
+msgstr "Dies ist ein unerwarteter Zustand, der auf einen bisher unbekannten Kommunikationsfehler, ein Problem in Guzzle selbst, ein Problem des Servers, auf dem Custosio installiert ist, oder ein Problem in Custosio selbst hinweisen kann. Bitte informieren Sie den Betreiber dieser Custosio-Installation und geben Sie die hier angezeigte Fehlermeldung mit an."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DNS_HEAD"
@@ -6314,23 +6366,23 @@ msgstr "Haben Sie die URL korrekt eingegeben? Prüfen Sie sorgfältig – Tippfe
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DNS_CHECK2"
-msgid "Have you recently bought the domain, assigned the domain to a server, or transferred your site between hosts? Keep in mind that DNS propagation takes anywhere from 5 minutes to several days. Moreover, due to the distributed nature of DNS, it is possible that you can see your site <em>from your device</em> but the server you have installed Panopticon on can\'t."
-msgstr "Haben Sie die Domain kürzlich gekauft, einem Server zugewiesen oder Ihre Website zwischen Hostern übertragen? Beachten Sie, dass die DNS-Propagierung zwischen 5 Minuten und mehreren Tagen dauern kann. Darüber hinaus ist es aufgrund der verteilten Natur von DNS möglich, dass Sie Ihre Website <em>von Ihrem Gerät aus</em> sehen können, der Server, auf dem Panopticon installiert ist, jedoch nicht."
+msgid "Have you recently bought the domain, assigned the domain to a server, or transferred your site between hosts? Keep in mind that DNS propagation takes anywhere from 5 minutes to several days. Moreover, due to the distributed nature of DNS, it is possible that you can see your site <em>from your device</em> but the server you have installed Custosio on can\'t."
+msgstr "Haben Sie die Domain kürzlich gekauft, einem Server zugewiesen oder Ihre Website zwischen Hostern übertragen? Beachten Sie, dass die DNS-Propagierung zwischen 5 Minuten und mehreren Tagen dauern kann. Darüber hinaus ist es aufgrund der verteilten Natur von DNS möglich, dass Sie Ihre Website <em>von Ihrem Gerät aus</em> sehen können, der Server, auf dem Custosio installiert ist, jedoch nicht."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DNS_CHECK3"
-msgid "If your site\'s domain resolves to an IPv6 address - but not an IPv4 address - make sure that the server you have installed Panopticon on supports IPv6. You may have to ask your host to confirm that this is the case."
-msgstr "Wenn die Domain Ihrer Website zu einer IPv6-Adresse – aber nicht zu einer IPv4-Adresse – aufgelöst wird, stellen Sie sicher, dass der Server, auf dem Panopticon installiert ist, IPv6 unterstützt. Möglicherweise müssen Sie Ihren Hoster bitten zu bestätigen, dass dies der Fall ist."
+msgid "If your site\'s domain resolves to an IPv6 address - but not an IPv4 address - make sure that the server you have installed Custosio on supports IPv6. You may have to ask your host to confirm that this is the case."
+msgstr "Wenn die Domain Ihrer Website zu einer IPv6-Adresse – aber nicht zu einer IPv4-Adresse – aufgelöst wird, stellen Sie sicher, dass der Server, auf dem Custosio installiert ist, IPv6 unterstützt. Möglicherweise müssen Sie Ihren Hoster bitten zu bestätigen, dass dies der Fall ist."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_HEAD"
-msgid "The Akeeba Panopticon Connector is not enabled on your site"
-msgstr "Der Akeeba Panopticon Connector ist auf Ihrer Website nicht aktiviert"
+msgid "Custosio Connect is not enabled on your site"
+msgstr "Der Custosio Connect ist auf Ihrer Website nicht aktiviert"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_BLAH"
-msgid "Your Joomla! site needs to have the Akeeba Panopticon Connector installed and enabled for Akeeba Panopticon to work with it."
-msgstr "Ihre Joomla!-Website muss den Akeeba Panopticon Connector installiert und aktiviert haben, damit Akeeba Panopticon mit ihr zusammenarbeiten kann."
+msgid "Your Joomla! site needs to have Custosio Connect installed and enabled for Custosio to work with it."
+msgstr "Ihre Joomla!-Website muss den Custosio Connect installiert und aktiviert haben, damit Custosio mit ihr zusammenarbeiten kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_CHECK"
@@ -6339,23 +6391,23 @@ msgstr "Bitte prüfen Sie Folgendes:"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_CHECK1"
-msgid "Have you installed the Akeeba Panopticon Connector package on your site?"
-msgstr "Haben Sie das Akeeba Panopticon Connector-Paket auf Ihrer Website installiert?"
+msgid "Have you installed the Custosio Connect package on your site?"
+msgstr "Haben Sie das Custosio Connect-Paket auf Ihrer Website installiert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_CHECK2"
-msgid "Go to System, Manage, Extensions. Is the “Akeeba Panopticon Connector” <em>component</em> installed and enabled?"
-msgstr "Gehen Sie zu System, Verwalten, Erweiterungen. Ist die <em>Komponente</em> „Akeeba Panopticon Connector\" installiert und aktiviert?"
+msgid "Go to System, Manage, Extensions. Is the “Custosio Connect” <em>component</em> installed and enabled?"
+msgstr "Gehen Sie zu System, Verwalten, Erweiterungen. Ist die <em>Komponente</em> „Custosio Connect\" installiert und aktiviert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_CHECK3"
-msgid "Go to System, Manage, Extensions. Is the “Akeeba Panopticon Connector” <em>package</em> installed and enabled?"
-msgstr "Gehen Sie zu System, Verwalten, Erweiterungen. Ist das <em>Paket</em> „Akeeba Panopticon Connector\" installiert und aktiviert?"
+msgid "Go to System, Manage, Extensions. Is the “Custosio Connect” <em>package</em> installed and enabled?"
+msgstr "Gehen Sie zu System, Verwalten, Erweiterungen. Ist das <em>Paket</em> „Custosio Connect\" installiert und aktiviert?"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_CHECK4"
-msgid "Go to System, Manage, Plugins. Is the “Web Services - Panopticon” plugin enabled?"
-msgstr "Gehen Sie zu System, Verwalten, Plugins. Ist das Plugin „Web Services - Panopticon\" aktiviert?"
+msgid "Go to System, Manage, Plugins. Is the “Web Services - Custosio Connect” plugin enabled? Older connectors call it “Web Services - Panopticon”."
+msgstr "Gehen Sie zu System, Verwalten, Plugins. Ist das Plugin „Web Services - Custosio Connect\" aktiviert? Bei älteren Connectoren heißt es „Web Services - Panopticon\"."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_J3_HEAD"
@@ -6364,8 +6416,8 @@ msgstr "Das Plugin „System - Panopticon Connector für Joomla 3\" ist auf Ihre
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_CONNECTOR_J3_BLAH"
-msgid "Your Joomla! site needs to have the “System - Panopticon Connector for Joomla 3” plugin installed and enabled for Akeeba Panopticon to work with it."
-msgstr "Ihre Joomla!-Website muss das Plugin „System - Panopticon Connector für Joomla 3\" installiert und aktiviert haben, damit Akeeba Panopticon mit ihr zusammenarbeiten kann."
+msgid "Your Joomla! site needs to have the “System - Panopticon Connector for Joomla 3” plugin installed and enabled for Custosio to work with it."
+msgstr "Ihre Joomla!-Website muss das Plugin „System - Panopticon Connector für Joomla 3\" installiert und aktiviert haben, damit Custosio mit ihr zusammenarbeiten kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPCONNECTOR_HEAD"
@@ -6374,8 +6426,8 @@ msgstr "Das Akeeba Panopticon Connector für WordPress-Plugin ist auf Ihrer Webs
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPCONNECTOR_BLAH"
-msgid "Your WordPress site needs to have the Akeeba Panopticon Connector for WordPress plugin installed and enabled for Akeeba Panopticon to work with it."
-msgstr "Ihre WordPress-Website muss das Akeeba Panopticon Connector für WordPress-Plugin installiert und aktiviert haben, damit Akeeba Panopticon mit ihr zusammenarbeiten kann."
+msgid "Your WordPress site needs to have the Akeeba Panopticon Connector for WordPress plugin installed and enabled for Custosio to work with it."
+msgstr "Ihre WordPress-Website muss das Akeeba Panopticon Connector für WordPress-Plugin installiert und aktiviert haben, damit Custosio mit ihr zusammenarbeiten kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WPCONNECTOR_CHECK"
@@ -6419,8 +6471,8 @@ msgstr "Installieren Sie ein SSL/TLS-Zertifikat, das von einer kommerziellen, be
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_TLS_SELFSIGNED_CHECK3"
-msgid "If you are on an Intranet, extranet, or otherwise need to maintain your own Certification Authority you can tell Panopticon to recognise your custom Certification Authority. Create the file <code>cacert.pem</code> inside the <code>user_code</code> folder of your Panopticon installation. Copy and paste your Certification Authority\'s (CA) public certificate(s) in <a href=\"https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail\" target=\"_blank\">PEM</a> format. This is loaded <em>on top of</em> the standard CA files automatically, allowing Panopticon to access your site."
-msgstr "Wenn Sie sich in einem Intranet, Extranet oder einer anderen Umgebung befinden, in der Sie eine eigene Zertifizierungsstelle betreiben müssen, können Sie Panopticon mitteilen, dass es Ihre benutzerdefinierte Zertifizierungsstelle anerkennen soll. Erstellen Sie die Datei <code>cacert.pem</code> im Ordner <code>user_code</code> Ihrer Panopticon-Installation. Kopieren Sie die öffentlichen Zertifikat(e) Ihrer Zertifizierungsstelle (CA) im <a href=\"https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail\" target=\"_blank\">PEM</a>-Format hinein. Diese wird <em>zusätzlich</em> zu den Standard-CA-Dateien automatisch geladen, sodass Panopticon auf Ihre Website zugreifen kann."
+msgid "If you are on an Intranet, extranet, or otherwise need to maintain your own Certification Authority you can tell Custosio to recognise your custom Certification Authority. Create the file <code>cacert.pem</code> inside the <code>user_code</code> folder of your Custosio installation. Copy and paste your Certification Authority\'s (CA) public certificate(s) in <a href=\"https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail\" target=\"_blank\">PEM</a> format. This is loaded <em>on top of</em> the standard CA files automatically, allowing Custosio to access your site."
+msgstr "Wenn Sie sich in einem Intranet, Extranet oder einer anderen Umgebung befinden, in der Sie eine eigene Zertifizierungsstelle betreiben müssen, können Sie Custosio mitteilen, dass es Ihre benutzerdefinierte Zertifizierungsstelle anerkennen soll. Erstellen Sie die Datei <code>cacert.pem</code> im Ordner <code>user_code</code> Ihrer Custosio-Installation. Kopieren Sie die öffentlichen Zertifikat(e) Ihrer Zertifizierungsstelle (CA) im <a href=\"https://en.wikipedia.org/wiki/Privacy-Enhanced_Mail\" target=\"_blank\">PEM</a>-Format hinein. Diese wird <em>zusätzlich</em> zu den Standard-CA-Dateien automatisch geladen, sodass Custosio auf Ihre Website zugreifen kann."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_TLSBORKED_HEAD"
@@ -6458,14 +6510,24 @@ msgid "Is it possible that your server serves the wrong SSL/TLS certificate? Thi
 msgstr "Ist es möglich, dass Ihr Server das falsche SSL/TLS-Zertifikat bereitstellt? Dies kann passieren, wenn Sie kürzlich auf ein neues Zertifikat umgestellt haben, entweder manuell oder als Teil eines automatisierten Zertifikatsrotationsprozesses (z. B. wenn Ihr Hoster ein neues Zertifikat über Let\'s Encrypt ausstellt). Wenn sich das Zertifikat ändert, muss der Webserver neu geladen oder neu gestartet werden. In einigen seltenen Fällen passiert das nicht – oder ein unerfahrener Systemadministrator vergisst es. Bitte wenden Sie sich an Ihren Hoster/Systemadministrator, um dies zu überprüfen und gegebenenfalls den Webserver-Prozess neu zu laden oder neu zu starten."
 
 #, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_ENDPOINT_HEAD"
+msgid "This address is not a Joomla API endpoint"
+msgstr "Diese Adresse ist kein Joomla-API-Endpunkt"
+
+#, phpformat
+msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_ENDPOINT_BLAH1"
+msgid "The address answered “Not Found”, but not the way a Joomla API application does. Please check the URL of your site. For Joomla 4 or later it usually ends in /api; some servers need /api/index.php instead."
+msgstr "Die Adresse antwortete mit „Nicht gefunden“, aber nicht so, wie es eine Joomla-API-Anwendung tut. Bitte prüfen Sie die URL Ihrer Website. Ab Joomla 4 endet sie normalerweise auf /api; manche Server benötigen stattdessen /api/index.php."
+
+#, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WEBSERVICES_HEAD"
 msgid "The “Web Services - Installer” plugin is disabled on your site"
 msgstr "Das Plugin „Web Services - Installer\" ist auf Ihrer Website deaktiviert"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WEBSERVICES_BLAH1"
-msgid "Panopticon uses the Joomla! API Application services provided by the “Web Services - Installer” plugin to ensure that all necessary extensions are installed and published on your site."
-msgstr "Panopticon verwendet die Joomla! API-Anwendungsdienste des Plugins „Web Services - Installer\", um sicherzustellen, dass alle notwendigen Erweiterungen auf Ihrer Website installiert und veröffentlicht sind."
+msgid "Custosio uses the Joomla! API Application services provided by the “Web Services - Installer” plugin to ensure that all necessary extensions are installed and published on your site."
+msgstr "Custosio verwendet die Joomla! API-Anwendungsdienste des Plugins „Web Services - Installer\", um sicherzustellen, dass alle notwendigen Erweiterungen auf Ihrer Website installiert und veröffentlicht sind."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_WEBSERVICES_BLAH2"
@@ -6479,8 +6541,8 @@ msgstr "Kommunikation mit dem Plugin „System - Panopticon Connector für Jooml
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_J3_BLAH1"
-msgid "Panopticon uses its own plugin, “System - Panopticon Connector for Joomla 3”, to provide the necessary API"
-msgstr "Panopticon verwendet sein eigenes Plugin, „System - Panopticon Connector für Joomla 3\", um die notwendige API bereitzustellen"
+msgid "Custosio uses its own plugin, “System - Panopticon Connector for Joomla 3”, to provide the necessary API"
+msgstr "Custosio verwendet sein eigenes Plugin, „System - Panopticon Connector für Joomla 3\", um die notwendige API bereitzustellen"
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_J3_BLAH2"
@@ -6524,8 +6586,8 @@ msgstr "Kommunikation mit dem Plugin „Akeeba Panopticon Connector für WordPre
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_WP_BLAH1"
-msgid "Panopticon uses its own plugin, “Akeeba Panopticon Connector for WordPress”, to provide the necessary API through WordPress\' JSON services API (<code>wp-json</code>)."
-msgstr "Panopticon verwendet sein eigenes Plugin, „Akeeba Panopticon Connector für WordPress\", um die notwendige API über den JSON-Dienste-API von WordPress (<code>wp-json</code>) bereitzustellen."
+msgid "Custosio uses its own plugin, “Akeeba Panopticon Connector for WordPress”, to provide the necessary API through WordPress\' JSON services API (<code>wp-json</code>)."
+msgstr "Custosio verwendet sein eigenes Plugin, „Akeeba Panopticon Connector für WordPress\", um die notwendige API über den JSON-Dienste-API von WordPress (<code>wp-json</code>) bereitzustellen."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_PLUGIN_WP_BLAH2"
@@ -6549,8 +6611,8 @@ msgstr "Stattdessen haben wir einen Fehler erhalten, für den wir eigentlich Feh
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_FUBAR_BLAH3"
-msgid "Please delete all files and folders inside the <code>tmp</code> folder of Akeeba Panopticon. This addresses the problem of this page\'s cached copy being severely out of date. If this doesn\'t help, please let us know."
-msgstr "Bitte löschen Sie alle Dateien und Ordner im Ordner <code>tmp</code> von Akeeba Panopticon. Damit wird das Problem behoben, dass die zwischengespeicherte Kopie dieser Seite stark veraltet ist. Wenn das nicht hilft, teilen Sie es uns bitte mit."
+msgid "Please delete all files and folders inside the <code>tmp</code> folder of Custosio. This addresses the problem of this page\'s cached copy being severely out of date. If this doesn\'t help, please let us know."
+msgstr "Bitte löschen Sie alle Dateien und Ordner im Ordner <code>tmp</code> von Custosio. Damit wird das Problem behoben, dass die zwischengespeicherte Kopie dieser Seite stark veraltet ist. Wenn das nicht hilft, teilen Sie es uns bitte mit."
 
 #, phpformat
 msgctxt "PANOPTICON_SITES_LBL_TROUBLESHOOT_DEBUG_INFO"
@@ -6629,13 +6691,13 @@ msgstr "Systemkonfiguration"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_ERR_USING_DOTENV"
-msgid "You cannot view or modify the System Configuration in Panopticon when using .env files for its configuration. Please edit the .env file itself."
-msgstr "Sie können die Systemkonfiguration in Panopticon nicht anzeigen oder bearbeiten, wenn .env-Dateien für die Konfiguration verwendet werden. Bitte bearbeiten Sie stattdessen die .env-Datei direkt."
+msgid "You cannot view or modify the System Configuration in Custosio when using .env files for its configuration. Please edit the .env file itself."
+msgstr "Sie können die Systemkonfiguration in Custosio nicht anzeigen oder bearbeiten, wenn .env-Dateien für die Konfiguration verwendet werden. Bitte bearbeiten Sie stattdessen die .env-Datei direkt."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_ERR_USING_ENVIRONMENT"
-msgid "You cannot view or modify the System Configuration in Panopticon when it runs containerised and you have set the <code>PANOPTICON_USING_ENV</code> environment variable to 1. Please configure Panopticon by setting environment variables instead."
-msgstr "Sie können die Systemkonfiguration in Panopticon nicht anzeigen oder bearbeiten, wenn es containerisiert läuft und Sie die Umgebungsvariable <code>PANOPTICON_USING_ENV</code> auf 1 gesetzt haben. Bitte konfigurieren Sie Panopticon stattdessen über Umgebungsvariablen."
+msgid "You cannot view or modify the System Configuration in Custosio when it runs containerised and you have set the <code>PANOPTICON_USING_ENV</code> environment variable to 1. Please configure Custosio by setting environment variables instead."
+msgstr "Sie können die Systemkonfiguration in Custosio nicht anzeigen oder bearbeiten, wenn es containerisiert läuft und Sie die Umgebungsvariable <code>PANOPTICON_USING_ENV</code> auf 1 gesetzt haben. Bitte konfigurieren Sie Custosio stattdessen über Umgebungsvariablen."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_BTN_PHPINFO"
@@ -6696,6 +6758,11 @@ msgstr "Caching"
 msgctxt "PANOPTICON_SYSCONFIG_LBL_SUBHEAD_CHECKSUMS"
 msgid "Core File Integrity"
 msgstr "Integrität der Kerndateien"
+
+#, phpformat
+msgctxt "PANOPTICON_SYSCONFIG_LBL_SUBHEAD_SELFUPDATE"
+msgid "Custosio Updates"
+msgstr "Custosio-Aktualisierungen"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_SUBHEAD_COREUPDATES"
@@ -6804,8 +6871,8 @@ msgstr "Verbotene IP-Bereiche"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_FORBIDDEN_IP_RANGES_HELP"
-msgid "If a site definition URL's domain part is an IP address, or resolves to an IP address, in any of these ranges the site will not be accepted; you will get a validation error instead. This should include the IP addresses of your internal network where monitored sites cannot possibly live.<br><br>This is meant for installations where you let people you do not fully trust add their own sites, e.g. when you offer monitoring as a paid service. Leave empty — the default — to allow any address, which is what you want when you are the only person adding sites.<br><br>Each row accepts a single IP address (<code>192.168.1.1</code>), an inclusive range (<code>192.168.1.1-192.168.1.255</code>), an IP address with a netmask (<code>192.168.1.1/255.255.255.0</code>), or a CIDR block (<code>192.168.1.1/24</code>). Both IPv4 and IPv6 are supported.<br><br>If you are hosting on a cloud platform you will most likely want to include its instance metadata address, e.g. <code>169.254.169.254</code> on Amazon Web Services and Google Cloud."
-msgstr "Wenn der Domain-Teil der URL einer Website-Definition eine IP-Adresse ist oder zu einer IP-Adresse aufgelöst wird, die in einem dieser Bereiche liegt, wird die Website nicht akzeptiert; stattdessen erhalten Sie einen Validierungsfehler. Dies sollte die IP-Adressen Ihres internen Netzwerks enthalten, in dem überwachte Websites unmöglich liegen können.<br><br>Dies ist für Installationen gedacht, bei denen Sie Personen, denen Sie nicht uneingeschränkt vertrauen, erlauben, eigene Websites hinzuzufügen, z. B. wenn Sie die Überwachung als kostenpflichtigen Dienst anbieten. Lassen Sie das Feld leer – die Standardeinstellung –, um jede Adresse zuzulassen; das ist richtig, wenn nur Sie selbst Websites hinzufügen.<br><br>Jede Zeile akzeptiert eine einzelne IP-Adresse (<code>192.168.1.1</code>), einen einschließlich der Grenzen geltenden Bereich (<code>192.168.1.1-192.168.1.255</code>), eine IP-Adresse mit Netzmaske (<code>192.168.1.1/255.255.255.0</code>) oder einen CIDR-Block (<code>192.168.1.1/24</code>). Sowohl IPv4 als auch IPv6 werden unterstützt.<br><br>Wenn Sie auf einer Cloud-Plattform hosten, möchten Sie höchstwahrscheinlich deren Instanz-Metadatenadresse aufnehmen, z. B. <code>169.254.169.254</code> bei Amazon Web Services und Google Cloud."
+msgid "If a site definition URL's domain part is an IP address, or resolves to an IP address, in any of these ranges the site will not be accepted; you will get a validation error instead. This should include the IP addresses of your internal network where monitored sites cannot possibly live.<br><br>This is meant for installations where you let people you do not fully trust add their own sites, e.g. when you offer monitoring as a paid service. By default only link-local addresses (<code>169.254.0.0/16</code>, <code>fe80::/10</code>) are refused. Private networks remain allowed. Remove every row to allow any address.<br><br>Each row accepts a single IP address (<code>192.168.1.1</code>), an inclusive range (<code>192.168.1.1-192.168.1.255</code>), an IP address with a netmask (<code>192.168.1.1/255.255.255.0</code>), or a CIDR block (<code>192.168.1.1/24</code>). Both IPv4 and IPv6 are supported.<br><br>Keep the link-local ranges in this list when you add your own."
+msgstr "Wenn der Domain-Teil der URL einer Website-Definition eine IP-Adresse ist oder zu einer IP-Adresse aufgelöst wird, die in einem dieser Bereiche liegt, wird die Website nicht akzeptiert; stattdessen erhalten Sie einen Validierungsfehler. Dies sollte die IP-Adressen Ihres internen Netzwerks enthalten, in dem überwachte Websites unmöglich liegen können.<br><br>Dies ist für Installationen gedacht, bei denen Sie Personen, denen Sie nicht uneingeschränkt vertrauen, erlauben, eigene Websites hinzuzufügen, z. B. wenn Sie die Überwachung als kostenpflichtigen Dienst anbieten. Standardmäßig werden nur Link-Local-Adressen (<code>169.254.0.0/16</code>, <code>fe80::/10</code>) abgelehnt. Private Netzwerke bleiben erlaubt. Entfernen Sie alle Zeilen, um jede Adresse zuzulassen.<br><br>Jede Zeile akzeptiert eine einzelne IP-Adresse (<code>192.168.1.1</code>), einen einschließlich der Grenzen geltenden Bereich (<code>192.168.1.1-192.168.1.255</code>), eine IP-Adresse mit Netzmaske (<code>192.168.1.1/255.255.255.0</code>) oder einen CIDR-Block (<code>192.168.1.1/24</code>). Sowohl IPv4 als auch IPv6 werden unterstützt.<br><br>Behalten Sie die Link-Local-Bereiche in der Liste, wenn Sie eigene Bereiche hinzufügen."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_FORBIDDEN_IP_RANGES_PLACEHOLDER"
@@ -6859,13 +6926,13 @@ msgstr "Richten Sie Ihre Websites ein und warten Sie, bis deren Erweiterungs-Akt
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_LIVE_SITE"
-msgid "Panopticon URL"
-msgstr "Panopticon-URL"
+msgid "Custosio URL"
+msgstr "Custosio-URL"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_LIVE_SITE_HELP"
-msgid "The base URL of your Panopticon installation. Used when sending email from unattended tasks."
-msgstr "Die Basis-URL Ihrer Panopticon-Installation. Wird beim E-Mail-Versand aus unbeaufsichtigten Aufgaben verwendet."
+msgid "The base URL of your Custosio installation. Used when sending email from unattended tasks."
+msgstr "Die Basis-URL Ihrer Custosio-Installation. Wird beim E-Mail-Versand aus unbeaufsichtigten Aufgaben verwendet."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SESSION_TIMEOUT"
@@ -6879,8 +6946,8 @@ msgstr "Standard-PHP-Sitzungsspeicherpfad verwenden"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SESSION_USE_DEFAULT_PATH_HELP"
-msgid "When enabled, Panopticon uses the <code>session.save_path</code> in your PHP configuration for saving PHP session data files. When disabled, Panopticon uses the <code>tmp/session</code> folder under your web root."
-msgstr "Wenn aktiviert, verwendet Panopticon den <code>session.save_path</code> aus Ihrer PHP-Konfiguration zum Speichern von PHP-Sitzungsdatendateien. Wenn deaktiviert, verwendet Panopticon den Ordner <code>tmp/session</code> unter Ihrem Web-Stammverzeichnis."
+msgid "When enabled, Custosio uses the <code>session.save_path</code> in your PHP configuration for saving PHP session data files. When disabled, Custosio uses the <code>tmp/session</code> folder under your web root."
+msgstr "Wenn aktiviert, verwendet Custosio den <code>session.save_path</code> aus Ihrer PHP-Konfiguration zum Speichern von PHP-Sitzungsdatendateien. Wenn deaktiviert, verwendet Custosio den Ordner <code>tmp/session</code> unter Ihrem Web-Stammverzeichnis."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_TIMEZONE"
@@ -6919,8 +6986,8 @@ msgstr "IP-Sperrdauer verlängern"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_LOGIN_LOCKOUT_EXTEND_HELP"
-msgid "When enabled, every time a blocked IP address tries to access Akeeba Panopticon it will have its lockout time reset, i.e. the lockout will be extended for another “IP lockout time” seconds. This penalises some bots, but it comes at the expense of slowing down legitimate access to Akeeba Panopticon."
-msgstr "Wenn aktiviert, wird bei jedem Zugriffsversuch einer gesperrten IP-Adresse auf Akeeba Panopticon die Sperrdauer zurückgesetzt, d.h. die Sperre wird um weitere „IP-Sperrdauer\"-Sekunden verlängert. Dies bestraft einige Bots, geht jedoch auf Kosten eines verlangsamten legitimen Zugriffs auf Akeeba Panopticon."
+msgid "When enabled, every time a blocked IP address tries to access Custosio it will have its lockout time reset, i.e. the lockout will be extended for another “IP lockout time” seconds. This penalises some bots, but it comes at the expense of slowing down legitimate access to Custosio."
+msgstr "Wenn aktiviert, wird bei jedem Zugriffsversuch einer gesperrten IP-Adresse auf Custosio die Sperrdauer zurückgesetzt, d.h. die Sperre wird um weitere „IP-Sperrdauer\"-Sekunden verlängert. Dies bestraft einige Bots, geht jedoch auf Kosten eines verlangsamten legitimen Zugriffs auf Custosio."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PASSWORD_HIBP"
@@ -6931,21 +6998,6 @@ msgstr "Kompromittierte Passwörter verbieten"
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PASSWORD_HIBP_HELP"
 msgid "Prevent users from using passwords which are found in online password leaks. Powered by the third party service <a href='https://haveibeenpwned.com/' target='_blank'>Have I Been Pwned</a>."
 msgstr "Verhindert, dass Benutzer Passwörter verwenden, die in Online-Passwortleaks gefunden wurden. Betrieben durch den Drittanbieterdienst <a href='https://haveibeenpwned.com/' target='_blank'>Have I Been Pwned</a>."
-
-#, phpformat
-msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_STATS_COLLECTION"
-msgid "Anonymous Usage Statistics Collection"
-msgstr "Anonyme Nutzungsstatistiken sammeln"
-
-#, phpformat
-msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_STATS_COLLECTION_HELP"
-msgid "Akeeba Panopticon collects anonymous information about the Panopticon, PHP, and database server version. This aggregated information allows Akeeba to determine which versions of PHP and database servers to support in future releases."
-msgstr "Akeeba Panopticon sammelt anonyme Informationen über die Versionen von Panopticon, PHP und dem Datenbankserver. Diese aggregierten Informationen ermöglichen es Akeeba, zu bestimmen, welche Versionen von PHP und Datenbankservern in zukünftigen Versionen unterstützt werden sollen."
-
-#, phpformat
-msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_STATS_COLLECTION_HELP_LEARN_MORE"
-msgid "Details of the information collected."
-msgstr "Details der gesammelten Informationen."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_ERROR_REPORTING"
@@ -7009,8 +7061,8 @@ msgstr "Maximal angezeigte Einträge"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DASHBOARD_MAX_ITEMS_HELP"
-msgid "Panopticon always loads up to 50 sites per HTTP request. This is the maximum number of sites to be displayed <em>in total</em>."
-msgstr "Panopticon lädt immer bis zu 50 Websites pro HTTP-Anfrage. Dies ist die maximale Anzahl der <em>insgesamt</em> anzuzeigenden Websites."
+msgid "Custosio always loads up to 50 sites per HTTP request. This is the maximum number of sites to be displayed <em>in total</em>."
+msgstr "Custosio lädt immer bis zu 50 Websites pro HTTP-Anfrage. Dies ist die maximale Anzahl der <em>insgesamt</em> anzuzeigenden Websites."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PHPWARNINGS"
@@ -7054,13 +7106,37 @@ msgstr "Genauer PHP-CLI-Pfad"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_ACCURATE_PHP_CLI_HELP"
-msgid "Enable to have Akeeba Panopticon try to detect the accurate PHP-CLI path on your server. Disable if your server does not allow you to do that, locking your IP address out of your site for several minutes to hours when this happens (for example IONOS)."
-msgstr "Aktivieren, damit Akeeba Panopticon versucht, den genauen PHP-CLI-Pfad auf Ihrem Server zu ermitteln. Deaktivieren, wenn Ihr Server dies nicht erlaubt und dabei Ihre IP-Adresse für mehrere Minuten bis Stunden von Ihrer Website sperrt (zum Beispiel IONOS)."
+msgid "Enable to have Custosio try to detect the accurate PHP-CLI path on your server. Disable if your server does not allow you to do that, locking your IP address out of your site for several minutes to hours when this happens (for example IONOS)."
+msgstr "Aktivieren, damit Custosio versucht, den genauen PHP-CLI-Pfad auf Ihrem Server zu ermitteln. Deaktivieren, wenn Ihr Server dies nicht erlaubt und dabei Ihre IP-Adresse für mehrere Minuten bis Stunden von Ihrer Website sperrt (zum Beispiel IONOS)."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SITEINFO_FREQ"
 msgid "Frequency of Site Information Collection"
 msgstr "Häufigkeit der Website-Informationssammlung"
+
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_EOL_LOOKUPS"
+msgid "Look up PHP and WordPress support dates"
+msgstr "Supportzeiträume von PHP und WordPress abfragen"
+
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_EOL_LOOKUPS_HELP"
+msgid "Asks the website endoflife.date which PHP and WordPress versions are still supported. When switched off, no request is made and no end-of-life status is shown."
+msgstr "Fragt bei der Website endoflife.date ab, welche PHP- und WordPress-Versionen noch unterstützt werden. Ist dies ausgeschaltet, erfolgt keine Anfrage und es wird kein End-of-Life-Status angezeigt."
+
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_WHOIS_LOOKUPS"
+msgid "Look up domain registrations"
+msgstr "Domainregistrierungen abfragen"
+
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_WHOIS_LOOKUPS_HELP"
+msgid "Sends the domain names of your sites to the WHOIS servers of their registries to find out when they expire. When switched off, no request is made and no domain expiration warnings are sent."
+msgstr "Sendet die Domainnamen Ihrer Websites an die WHOIS-Server der jeweiligen Registrierungsstellen, um deren Ablaufdatum zu ermitteln. Ist dies ausgeschaltet, erfolgt keine Anfrage und es werden keine Warnungen zum Domainablauf versendet."
+
+msgctxt "PANOPTICON_SITE_LBL_WHOIS_LOOKUPS_OFF"
+msgid "Looking up domain registrations is switched off."
+msgstr "Die Abfrage der Domainregistrierungen ist ausgeschaltet."
+
+msgctxt "PANOPTICON_SITE_LBL_EOL_LOOKUPS_OFF"
+msgid "Looking up PHP and WordPress support dates is switched off."
+msgstr "Die Abfrage der Supportzeiträume von PHP und WordPress ist ausgeschaltet."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_CACHING_TIME"
@@ -7119,8 +7195,8 @@ msgstr "Automatische Datenbanksicherungen"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBBACKUP_AUTO_HELP"
-msgid "Should Panopticon take daily, automatic backups of the important database tables?"
-msgstr "Soll Panopticon tägliche, automatische Sicherungen der wichtigen Datenbanktabellen erstellen?"
+msgid "Should Custosio take daily, automatic backups of the important database tables?"
+msgstr "Soll Custosio tägliche, automatische Sicherungen der wichtigen Datenbanktabellen erstellen?"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBBACKUP_COMPRESS"
@@ -7129,8 +7205,8 @@ msgstr "Datenbanksicherungen komprimieren"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBBACKUP_COMPRESS_HELP"
-msgid "Should Panopticon compress the database backups with Gzip?"
-msgstr "Soll Panopticon die Datenbanksicherungen mit Gzip komprimieren?"
+msgid "Should Custosio compress the database backups with Gzip?"
+msgstr "Soll Custosio die Datenbanksicherungen mit Gzip komprimieren?"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBBACKUP_MAXFILES"
@@ -7139,8 +7215,8 @@ msgstr "Maximale Anzahl von Datenbanksicherungen"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBBACKUP_MAXFILES_HELP"
-msgid "How many database backup files should Panopticon keep? Only applies to backups taken automatically, backups taken manually from the Database Backups page, and backups taken from the CLI to the default directory."
-msgstr "Wie viele Datenbanksicherungsdateien soll Panopticon aufbewahren? Gilt nur für automatisch erstellte Sicherungen, manuell über die Seite „Datenbanksicherungen\" erstellte Sicherungen und über die CLI im Standardverzeichnis erstellte Sicherungen."
+msgid "How many database backup files should Custosio keep? Only applies to backups taken automatically, backups taken manually from the Database Backups page, and backups taken from the CLI to the default directory."
+msgstr "Wie viele Datenbanksicherungsdateien soll Custosio aufbewahren? Gilt nur für automatisch erstellte Sicherungen, manuell über die Seite „Datenbanksicherungen\" erstellte Sicherungen und über die CLI im Standardverzeichnis erstellte Sicherungen."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_DATABASE_WARNING_HEAD"
@@ -7149,8 +7225,8 @@ msgstr "Nicht ohne angemessene Vorbereitung ändern"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_DATABASE_WARNING_BODY"
-msgid "Always make a copy of your <code>config.php</code> file, e.g. by copying it as <code>config.bak.php</code> before changing anything here. Always prepare the new database, database user, and/or database tables before making changes here. Remember that Panopticon will <em>not</em> move or rename database tables for you. If things break, restore your old copy of your <code>config.php</code> file."
-msgstr "Erstellen Sie immer eine Kopie Ihrer <code>config.php</code>-Datei, z.B. durch Kopieren als <code>config.bak.php</code>, bevor Sie hier etwas ändern. Bereiten Sie immer die neue Datenbank, den Datenbankbenutzer und/oder die Datenbanktabellen vor, bevor Sie hier Änderungen vornehmen. Denken Sie daran, dass Panopticon Datenbanktabellen <em>nicht</em> für Sie verschieben oder umbenennen wird. Falls etwas nicht funktioniert, stellen Sie Ihre alte Kopie der <code>config.php</code>-Datei wieder her."
+msgid "Always make a copy of your <code>config.php</code> file, e.g. by copying it as <code>config.bak.php</code> before changing anything here. Always prepare the new database, database user, and/or database tables before making changes here. Remember that Custosio will <em>not</em> move or rename database tables for you. If things break, restore your old copy of your <code>config.php</code> file."
+msgstr "Erstellen Sie immer eine Kopie Ihrer <code>config.php</code>-Datei, z.B. durch Kopieren als <code>config.bak.php</code>, bevor Sie hier etwas ändern. Bereiten Sie immer die neue Datenbank, den Datenbankbenutzer und/oder die Datenbanktabellen vor, bevor Sie hier Änderungen vornehmen. Denken Sie daran, dass Custosio Datenbanktabellen <em>nicht</em> für Sie verschieben oder umbenennen wird. Falls etwas nicht funktioniert, stellen Sie Ihre alte Kopie der <code>config.php</code>-Datei wieder her."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_DBDRIVER"
@@ -7244,8 +7320,8 @@ msgstr "Superbenutzer erhalten E-Mails zu Sites"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SUPERUSER_SITE_EMAILS_HELP"
-msgid "Enable (recommended for most installations) to send every email about a site to the Superusers, as well as to the people who look after that site. Disable on a self-service monitoring service, where the Superuser runs the service, not the customers' sites, and would otherwise receive every email about every customer's site. Emails about Panopticon itself, such as a new Panopticon version or a registration awaiting approval, always go to all Superusers."
-msgstr "Aktivieren (für die meisten Installationen empfohlen), um jede E-Mail zu einer Site auch an die Superbenutzer zu senden, nicht nur an die Personen, die sich um diese Site kümmern. Deaktivieren Sie die Option bei einem Self-Service-Überwachungsdienst, bei dem der Superbenutzer den Dienst betreibt und nicht die Sites der Kunden und andernfalls jede E-Mail zu jeder Kunden-Site erhielte. E-Mails über Panopticon selbst, etwa zu einer neuen Panopticon-Version oder zu einer Registrierung, die auf Freigabe wartet, gehen immer an alle Superbenutzer."
+msgid "Enable (recommended for most installations) to send every email about a site to the Superusers, as well as to the people who look after that site. Disable on a self-service monitoring service, where the Superuser runs the service, not the customers\' sites, and would otherwise receive every email about every customer\'s site. Emails about Custosio itself, such as a new Custosio version or a registration awaiting approval, always go to all Superusers."
+msgstr "Aktivieren (für die meisten Installationen empfohlen), um jede E-Mail zu einer Site auch an die Superbenutzer zu senden, nicht nur an die Personen, die sich um diese Site kümmern. Deaktivieren Sie die Option bei einem Self-Service-Überwachungsdienst, bei dem der Superbenutzer den Dienst betreibt und nicht die Sites der Kunden und andernfalls jede E-Mail zu jeder Kunden-Site erhielte. E-Mails über Custosio selbst, etwa zu einer neuen Custosio-Version oder zu einer Registrierung, die auf Freigabe wartet, gehen immer an alle Superbenutzer."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_MAIL_INLINE_IMAGES"
@@ -7324,8 +7400,28 @@ msgstr "Basis-URL der Prüfsummenquelle"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_CHECKSUMS_BASE_URL_HELP"
-msgid "Base URL Panopticon\'s connectors use to download the reference checksums for the Core File Integrity check. Leave empty to use the default <code>https://getpanopticon.com/checksums</code>. If you host your own mirror, it must serve the same layout: the connector appends <code>/joomla/&lt;version&gt;/sha256_squash.json.gz</code> or <code>/wordpress/&lt;version&gt;/sha256_squash.json.gz</code> to this base URL. Do not include a trailing slash or the CMS name."
-msgstr "Basis-URL, die die Konnektoren von Panopticon zum Herunterladen der Referenzprüfsummen für die Kern-Dateiintegritätsprüfung verwenden. Leer lassen, um den Standard <code>https://getpanopticon.com/checksums</code> zu verwenden. Wenn Sie einen eigenen Spiegel betreiben, muss dieser das gleiche Layout bereitstellen: Der Konnektor hängt <code>/joomla/&lt;version&gt;/sha256_squash.json.gz</code> oder <code>/wordpress/&lt;version&gt;/sha256_squash.json.gz</code> an diese Basis-URL an. Keinen abschließenden Schrägstrich oder den CMS-Namen angeben."
+msgid "HTTPS base URL from which the connectors download the reference checksums for the Core File Integrity check. There is no default: while this is empty, no check is made. The connector appends <code>/joomla/&lt;version&gt;/sha256_squash.json.gz</code> or <code>/wordpress/&lt;version&gt;/sha256_squash.json.gz</code> to this URL."
+msgstr "HTTPS-Basis-URL, von der die Konnektoren die Referenzprüfsummen für die Kern-Dateiintegritätsprüfung herunterladen. Es gibt keinen Standardwert: Solange das Feld leer ist, wird nicht geprüft. Der Konnektor hängt <code>/joomla/&lt;version&gt;/sha256_squash.json.gz</code> oder <code>/wordpress/&lt;version&gt;/sha256_squash.json.gz</code> an diese URL an."
+
+#, phpformat
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_UPDATE_CHANNEL"
+msgid "Update channel"
+msgstr "Updatekanal"
+
+#, phpformat
+msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_UPDATE_CHANNEL_HELP"
+msgid "Pre-releases are not final versions. Back up before you install one: there is no way back without a backup. With updates off, Custosio never checks for them, so you are not told about security updates either."
+msgstr "Vorabversionen sind keine endgültigen Versionen. Erstellen Sie vor der Installation eine Sicherung: Ohne Sicherung gibt es keinen Weg zurück. Bei ausgeschalteten Updates fragt Custosio nie danach, Sie erfahren also auch nichts von Sicherheitsupdates."
+
+#, phpformat
+msgctxt "PANOPTICON_SYSCONFIG_OPT_UPDATE_CHANNEL_DEFAULT"
+msgid "Default (currently: %s)"
+msgstr "Standard (derzeit: %s)"
+
+#, phpformat
+msgctxt "PANOPTICON_SYSCONFIG_ERR_CHECKSUMS_BASE_URL"
+msgid "%s: enter an https address without user name, query or fragment. Nothing has been saved."
+msgstr "%s: Geben Sie eine https-Adresse ohne Benutzernamen, Abfrage oder Fragment ein. Es wurde nichts gespeichert."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_TASKS_COREUPDATE_INSTALL"
@@ -7354,8 +7450,8 @@ msgstr "Anti-CSRF-Token-Algorithmus"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SESSION_TOKEN_ALGORITHM_HELP"
-msgid "The hash algorithm for creating an anti-CSRF token. SHA-512 offers the best security, but may not work on some hosts because it\'s very long. MD5 offers the least security but is compatible with all hosts. Only change if you have problems when clicking action buttons in Panopticon."
-msgstr "Der Hash-Algorithmus zur Erstellung eines Anti-CSRF-Tokens. SHA-512 bietet die beste Sicherheit, funktioniert jedoch möglicherweise auf einigen Hosts nicht, da er sehr lang ist. MD5 bietet die geringste Sicherheit, ist aber mit allen Hosts kompatibel. Nur ändern, wenn Sie Probleme beim Klicken auf Aktionsschaltflächen in Panopticon haben."
+msgid "The hash algorithm for creating an anti-CSRF token. SHA-512 offers the best security, but may not work on some hosts because it\'s very long. MD5 offers the least security but is compatible with all hosts. Only change if you have problems when clicking action buttons in Custosio."
+msgstr "Der Hash-Algorithmus zur Erstellung eines Anti-CSRF-Tokens. SHA-512 bietet die beste Sicherheit, funktioniert jedoch möglicherweise auf einigen Hosts nicht, da er sehr lang ist. MD5 bietet die geringste Sicherheit, ist aber mit allen Hosts kompatibel. Nur ändern, wenn Sie Probleme beim Klicken auf Aktionsschaltflächen in Custosio haben."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_LANGUAGE"
@@ -7399,8 +7495,8 @@ msgstr "Geben Sie eine kommagetrennte Liste vollständiger oder teilweiser Domai
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_FINISHED_SETUP"
-msgid "Is installing Panopticon finished?"
-msgstr "Ist die Installation von Panopticon abgeschlossen?"
+msgid "Is installing Custosio finished?"
+msgstr "Ist die Installation von Custosio abgeschlossen?"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_BEHIND_LOAD_BALANCER"
@@ -7419,8 +7515,8 @@ msgstr "Sitzungsdaten verschlüsseln"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SESSION_ENCRYPT_HELP"
-msgid "Session data will be stored on disk encrypted with a secret key unique to your Panopticon installation."
-msgstr "Sitzungsdaten werden verschlüsselt mit einem geheimen Schlüssel, der für Ihre Panopticon-Installation eindeutig ist, auf dem Datenträger gespeichert."
+msgid "Session data will be stored on disk encrypted with a secret key unique to your Custosio installation."
+msgstr "Sitzungsdaten werden verschlüsselt mit einem geheimen Schlüssel, der für Ihre Custosio-Installation eindeutig ist, auf dem Datenträger gespeichert."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_SESSION_SAVE_LEVELS"
@@ -7476,11 +7572,6 @@ msgstr "Self-Service-Passwortzurücksetzung erlauben"
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PWRESET_MINTIME"
 msgid "Minimum time between password reset requests (seconds)"
 msgstr "Mindestzeit zwischen Passwortzurücksetzungsanfragen (Sekunden)"
-
-#, phpformat
-msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PWRESET_MAXFAILS"
-msgid "Maximum failed password reset attempts"
-msgstr "Maximale fehlgeschlagene Passwortzurücksetzungsversuche"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_PWRESET_MFA"
@@ -8004,8 +8095,8 @@ msgstr "Verfügbarkeitsüberwachungs-Anbieter"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_UPTIME_HELP"
-msgid "Choose which service will be used to report your sites\' uptime. Please note that the integrated “Panopticon” provider is very basic and has some gotchas. Please read the documentation."
-msgstr "Wählen Sie aus, welcher Dienst für die Meldung der Verfügbarkeit Ihrer Websites verwendet wird. Bitte beachten Sie, dass der integrierte „Panopticon\"-Anbieter sehr einfach ist und einige Einschränkungen hat. Bitte lesen Sie die Dokumentation."
+msgid "Choose which service will be used to report your sites\' uptime. Please note that the integrated “Custosio” provider is very basic and has some gotchas. Please read the documentation."
+msgstr "Wählen Sie aus, welcher Dienst für die Meldung der Verfügbarkeit Ihrer Websites verwendet wird. Bitte beachten Sie, dass der integrierte „Custosio\"-Anbieter sehr einfach ist und einige Einschränkungen hat. Bitte lesen Sie die Dokumentation."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_OPT_UPTIME_NONE"
@@ -8014,8 +8105,8 @@ msgstr "Keiner"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_OPT_UPTIME_PANOPTICON"
-msgid "Panopticon"
-msgstr "Panopticon"
+msgid "Custosio"
+msgstr "Custosio"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_EMAILTEST_WATCH_OUT"
@@ -8034,13 +8125,13 @@ msgstr "Die Test-E-Mail wird an %s gesendet, unter Verwendung der E-Mail-Versand
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_EMAILTEST_SUBJECT"
-msgid "Panopticon has been configured to send email messages"
-msgstr "Panopticon wurde für den E-Mail-Versand konfiguriert"
+msgid "Custosio has been configured to send email messages"
+msgstr "Custosio wurde für den E-Mail-Versand konfiguriert"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_EMAILTEST_BODY"
-msgid "This email message confirms that Akeeba Panopticon, installed on %s, has been configured to send email messages correctly.\\n\\nIf this message ended up in your spam / junk inbox please check whether your domain has DKIM and SPF set up correctly, as well as whether your receiving mail server and mail client are configured in a way which misidentifies this message as spam. According to our experience, you can get pertinent troubleshooting information by looking at the source code of the received message in your mail client. Please consult your mail client\'s documentation for more information on how to do that."
-msgstr "Diese E-Mail bestätigt, dass Akeeba Panopticon, installiert auf %s, korrekt für den E-Mail-Versand konfiguriert wurde.\\n\\nFalls diese Nachricht in Ihrem Spam-/Junk-Posteingang gelandet ist, prüfen Sie bitte, ob für Ihre Domain DKIM und SPF korrekt eingerichtet sind, und ob Ihr empfangender Mailserver und Ihr E-Mail-Client so konfiguriert sind, dass diese Nachricht fälschlicherweise als Spam erkannt wird. Unserer Erfahrung nach erhalten Sie relevante Fehlerbehebungsinformationen, indem Sie den Quelltext der empfangenen Nachricht in Ihrem E-Mail-Client betrachten. Bitte lesen Sie die Dokumentation Ihres E-Mail-Clients für weitere Informationen dazu."
+msgid "This email message confirms that Custosio, installed on %s, has been configured to send email messages correctly.\\n\\nIf this message ended up in your spam / junk inbox please check whether your domain has DKIM and SPF set up correctly, as well as whether your receiving mail server and mail client are configured in a way which misidentifies this message as spam. According to our experience, you can get pertinent troubleshooting information by looking at the source code of the received message in your mail client. Please consult your mail client\'s documentation for more information on how to do that."
+msgstr "Diese E-Mail bestätigt, dass Custosio, installiert auf %s, korrekt für den E-Mail-Versand konfiguriert wurde.\\n\\nFalls diese Nachricht in Ihrem Spam-/Junk-Posteingang gelandet ist, prüfen Sie bitte, ob für Ihre Domain DKIM und SPF korrekt eingerichtet sind, und ob Ihr empfangender Mailserver und Ihr E-Mail-Client so konfiguriert sind, dass diese Nachricht fälschlicherweise als Spam erkannt wird. Unserer Erfahrung nach erhalten Sie relevante Fehlerbehebungsinformationen, indem Sie den Quelltext der empfangenen Nachricht in Ihrem E-Mail-Client betrachten. Bitte lesen Sie die Dokumentation Ihres E-Mail-Clients für weitere Informationen dazu."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_EMAILTEST_SENT"
@@ -8354,8 +8445,8 @@ msgstr "PHP-Dateiänderungs-Scanner: Aufgabenfehler"
 
 #, phpformat
 msgctxt "PANOPTICON_MAILTEMPLATES_OPT_TYPE_SELFUPDATE_FOUND"
-msgid "Panopticon: Update found"
-msgstr "Panopticon: Aktualisierung gefunden"
+msgid "Custosio: Update found"
+msgstr "Custosio: Aktualisierung gefunden"
 
 #, phpformat
 msgctxt "PANOPTICON_MAILTEMPLATES_OPT_TYPE_SCHEDULED_UPDATE_SUMMARY"
@@ -8399,8 +8490,8 @@ msgstr "Registrierung: Konto abgelaufen"
 
 #, phpformat
 msgctxt "PANOPTICON_MAILTEMPLATES_LBL_CSS_HEAD"
-msgid "This CSS will be added to all HTML emails sent by Panopticon."
-msgstr "Dieses CSS wird allen von Panopticon gesendeten HTML-E-Mails hinzugefügt."
+msgid "This CSS will be added to all HTML emails sent by Custosio."
+msgstr "Dieses CSS wird allen von Custosio gesendeten HTML-E-Mails hinzugefügt."
 
 #, phpformat
 msgctxt "PANOPTICON_MAILTEMPLATES_OPT_TYPE_SITE_DOWN"
@@ -8429,8 +8520,8 @@ msgstr "Remote-Erweiterungsinstallation: Zusammenfassung"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_TITLE"
-msgid "Update Panopticon"
-msgstr "Panopticon aktualisieren"
+msgid "Update Custosio"
+msgstr "Custosio aktualisieren"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_BTN_RELOAD"
@@ -8459,8 +8550,38 @@ msgstr "Die Nachinstallationsaktionen konnten nicht ausgeführt werden."
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_ERR_TASKS_STAY_PAUSED"
-msgid "Scheduled tasks stay paused until an update completes successfully. They also resume when you open the dashboard, or when you use the Resume tasks anyway button on the self-update page."
-msgstr "Geplante Aufgaben bleiben angehalten, bis eine Aktualisierung erfolgreich abgeschlossen wurde. Sie werden auch fortgesetzt, wenn Sie das Dashboard öffnen oder auf der Seite für die Selbst-Aktualisierung die Schaltfläche „Aufgaben trotzdem fortsetzen“ verwenden."
+msgid "Scheduled tasks stay paused until an update completes successfully, or until a Super User uses the Resume tasks anyway button on the self-update page."
+msgstr "Geplante Aufgaben bleiben angehalten, bis eine Aktualisierung erfolgreich abgeschlossen wurde oder ein Super-Benutzer auf der Seite für die Selbst-Aktualisierung die Schaltfläche „Aufgaben trotzdem fortsetzen“ verwendet."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_PREFLIGHT_ARCHIVE"
+msgid "The update package is not a readable ZIP archive (error code %d). Nothing was changed."
+msgstr "Das Aktualisierungspaket ist kein lesbares ZIP-Archiv (Fehlercode %d). Es wurde nichts geändert."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_PREFLIGHT_NOT_WRITABLE"
+msgid "The web server cannot write to %s. Nothing was changed."
+msgstr "Der Webserver kann nicht in %s schreiben. Es wurde nichts geändert."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_PREFLIGHT_NO_SPACE"
+msgid "Not enough free disk space: %1$d MB are needed, %2$d MB are available. Nothing was changed."
+msgstr "Nicht genügend freier Speicherplatz: %1$d MB werden benötigt, %2$d MB sind verfügbar. Es wurde nichts geändert."
+
+#, phpformat
+msgctxt "PANOPTICON_ERR_SCHEMA_INCOMPLETE"
+msgid "The database update is incomplete. Missing: %s. Check the privileges of the database user (ALTER, CREATE) and the free space of the database server."
+msgstr "Die Datenbankaktualisierung ist unvollständig. Es fehlt: %s. Prüfen Sie die Berechtigungen des Datenbankbenutzers (ALTER, CREATE) und den freien Speicherplatz des Datenbankservers."
+
+#, phpformat
+msgctxt "PANOPTICON_ERR_SCHEMA_UPDATE_FAILED"
+msgid "The database could not be checked or updated. See the log for details."
+msgstr "Die Datenbank konnte nicht geprüft oder aktualisiert werden. Einzelheiten finden Sie im Protokoll."
+
+#, phpformat
+msgctxt "PANOPTICON_MAIN_WARN_TASKS_PAUSED_BY_UPDATE"
+msgid "Scheduled tasks are paused because a self-update has not completed. Finish the update, or resume the tasks on the self-update page."
+msgstr "Geplante Aufgaben sind angehalten, weil eine Selbst-Aktualisierung nicht abgeschlossen wurde. Schließen Sie die Aktualisierung ab oder setzen Sie die Aufgaben auf der Seite für die Selbst-Aktualisierung fort."
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_ERR_POST_ONLY"
@@ -8474,8 +8595,8 @@ msgstr "Geplante Aufgaben sind angehalten"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_TASKS_PAUSED_BODY"
-msgid "Scheduled tasks are paused because a Panopticon update did not complete. Run the update again to resume them. You can also resume them without updating; opening the dashboard does the same."
-msgstr "Geplante Aufgaben sind angehalten, weil eine Aktualisierung von Panopticon nicht abgeschlossen wurde. Führen Sie die Aktualisierung erneut aus, um sie fortzusetzen. Sie können sie auch ohne Aktualisierung fortsetzen; das Öffnen des Dashboards bewirkt dasselbe."
+msgid "Scheduled tasks are paused because a Custosio update did not complete. Run the update again to resume them. You can also resume them without updating."
+msgstr "Geplante Aufgaben sind angehalten, weil eine Aktualisierung von Custosio nicht abgeschlossen wurde. Führen Sie die Aktualisierung erneut aus, um sie fortzusetzen. Sie können sie auch ohne Aktualisierung fortsetzen."
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_BTN_RESUME_TASKS"
@@ -8489,8 +8610,8 @@ msgstr "Die geplanten Aufgaben wurden fortgesetzt, obwohl die Aktualisierung nic
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_SUCCESS"
-msgid "Successfully updated Panopticon"
-msgstr "Panopticon wurde erfolgreich aktualisiert"
+msgid "Successfully updated Custosio"
+msgstr "Custosio wurde erfolgreich aktualisiert"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_POSTINSTALL_CONFIRM_HEAD"
@@ -8513,14 +8634,109 @@ msgid "The updates cannot be loaded"
 msgstr "Die Aktualisierungen können nicht geladen werden"
 
 #, phpformat
-msgctxt "PANOPTICON_SELFUPDATE_LBL_NOT_LOADED_BODY"
-msgid "The update information source URL, <span class=\"font-monospace\">%s</span>, does not seem to contain update information for this application."
-msgstr "Die Quell-URL der Aktualisierungsinformationen, <span class=\"font-monospace\">%s</span>, scheint keine Aktualisierungsinformationen für diese Anwendung zu enthalten."
+msgctxt "PANOPTICON_SELFUPDATE_CHANNEL_STABLE"
+msgid "Stable releases only"
+msgstr "Nur stabile Versionen"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_CHANNEL_BETA"
+msgid "Pre-releases (beta, RC) and stable releases"
+msgstr "Vorabversionen (Beta, RC) und stabile Versionen"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_CHANNEL_OFF"
+msgid "Off (no update checks)"
+msgstr "Aus (keine Updateabfrage)"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_CHANNEL"
+msgid "Update channel: %s"
+msgstr "Updatekanal: %s"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_DISABLED_HEAD"
+msgid "Update checks are switched off"
+msgstr "Die Updateabfrage ist ausgeschaltet"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_DISABLED_BODY"
+msgid "Custosio does not check for or install updates, so you are not told about security updates either. A Super User can change the update channel in the System Configuration."
+msgstr "Custosio sucht nicht nach Aktualisierungen und installiert auch keine. Sie erfahren daher auch nichts von Sicherheitsupdates. Ein Superbenutzer kann den Updatekanal in der Systemkonfiguration ändern."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_STAYS_ON_PRERELEASE"
+msgid "You are running a pre-release. It stays installed until a higher stable release is published."
+msgstr "Sie verwenden eine Vorabversion. Sie bleibt installiert, bis eine höhere stabile Version erscheint."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_NOT_CONFIGURED_HEAD"
+msgid "Self-update is not configured"
+msgstr "Die Selbstaktualisierung ist nicht konfiguriert"
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_NOT_CONFIGURED_BODY"
+msgid "No update feed is set up for this installation, so Custosio does not check for or install updates on its own. Ask your server administrator how this installation is updated."
+msgstr "Für diese Installation ist kein Update-Feed eingerichtet. Custosio sucht daher nicht selbst nach Aktualisierungen und installiert auch keine. Fragen Sie Ihre Serveradministration, wie diese Installation aktualisiert wird."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_UNREACHABLE"
+msgid "The update information could not be downloaded from the update server."
+msgstr "Die Aktualisierungsinformationen konnten nicht vom Update-Server heruntergeladen werden."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_REJECTED"
+msgid "The update information failed verification and was rejected. Nothing is installed."
+msgstr "Die Aktualisierungsinformationen haben die Prüfung nicht bestanden und wurden abgelehnt. Es wird nichts installiert."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_EXPIRED"
+msgid "The update information has expired, so Custosio cannot tell whether a newer version exists."
+msgstr "Die Aktualisierungsinformationen sind abgelaufen. Custosio kann daher nicht feststellen, ob es eine neuere Version gibt."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_CLOCK"
+msgid "The update information appears to be from the future. Check the clock of your server."
+msgstr "Die Aktualisierungsinformationen stammen anscheinend aus der Zukunft. Prüfen Sie die Uhr Ihres Servers."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_NO_SODIUM"
+msgid "Self-update needs the sodium PHP extension to verify the update information. Ask your server administrator to enable it."
+msgstr "Die Selbst-Aktualisierung benötigt die PHP-Erweiterung sodium, um die Aktualisierungsinformationen zu prüfen. Bitten Sie Ihre Serveradministration, sie zu aktivieren."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_PHP_TOO_OLD"
+msgid "The new version of Custosio needs a newer version of PHP than the one your server runs."
+msgstr "Die neue Version von Custosio benötigt eine neuere PHP-Version als die auf Ihrem Server."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_UPGRADE_STEP"
+msgid "The new version cannot be installed directly over this one. Install the intermediate version named in the release notes first."
+msgstr "Die neue Version kann nicht direkt über diese installiert werden. Installieren Sie zuerst die in den Versionshinweisen genannte Zwischenversion."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_DB_TOO_OLD"
+msgid "The new version of Custosio needs a newer version of MySQL or MariaDB than the one your server runs."
+msgstr "Die neue Version von Custosio benötigt eine neuere Version von MySQL oder MariaDB als die auf Ihrem Server."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_DEV_VERSION"
+msgid "This is a development build of Custosio. It cannot update itself."
+msgstr "Dies ist eine Entwicklungsversion von Custosio. Sie kann sich nicht selbst aktualisieren."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_ERR_STORAGE"
+msgid "The update information could not be read from or written to the database or the cache."
+msgstr "Die Aktualisierungsinformationen konnten nicht aus der Datenbank oder dem Cache gelesen oder dorthin geschrieben werden."
+
+#, phpformat
+msgctxt "PANOPTICON_SELFUPDATE_LBL_ERROR_CODE"
+msgid "Error code: %s"
+msgstr "Fehlercode: %s"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_UPTODATE_HEAD"
-msgid "Panopticon is up to date"
-msgstr "Panopticon ist auf dem neuesten Stand"
+msgid "Custosio is up to date"
+msgstr "Custosio ist auf dem neuesten Stand"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_UPTODATE_RELEASED"
@@ -8528,24 +8744,9 @@ msgid "Released on %s"
 msgstr "Veröffentlicht am %s"
 
 #, phpformat
-msgctxt "PANOPTICON_SELFUPDATE_LBL_STUCK_HEAD"
-msgid "The updates are stuck"
-msgstr "Die Aktualisierungen hängen fest"
-
-#, phpformat
-msgctxt "PANOPTICON_SELFUPDATE_LBL_STUCK_LAST_ERROR"
-msgid "The last error was:"
-msgstr "Der letzte Fehler war:"
-
-#, phpformat
-msgctxt "PANOPTICON_SELFUPDATE_LBL_STUCK_DEBUG_TRACE"
-msgid "Debug trace"
-msgstr "Debug-Ablaufverfolgung"
-
-#, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_UPDATE_HEAD"
-msgid "Panopticon %s is available"
-msgstr "Panopticon %s ist verfügbar"
+msgid "Custosio %s is available"
+msgstr "Custosio %s ist verfügbar"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_UPDATE_BODY_SR"
@@ -8589,8 +8790,8 @@ msgstr "<code>phpinfo()</code> ist auf Ihrem Server nicht verfügbar"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_PHPINFO_NOT_AVAILABLE_INFO"
-msgid "Your server operator has disabled the built-in <code>phpinfo()</code> PHP function. Panopticon cannot display detailed PHP information on your server."
-msgstr "Ihr Server-Betreiber hat die integrierte PHP-Funktion <code>phpinfo()</code> deaktiviert. Panopticon kann keine detaillierten PHP-Informationen auf Ihrem Server anzeigen."
+msgid "Your server operator has disabled the built-in <code>phpinfo()</code> PHP function. Custosio cannot display detailed PHP information on your server."
+msgstr "Ihr Server-Betreiber hat die integrierte PHP-Funktion <code>phpinfo()</code> deaktiviert. Custosio kann keine detaillierten PHP-Informationen auf Ihrem Server anzeigen."
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_LAST_CHECK_AND_VERSION"
@@ -8604,18 +8805,18 @@ msgstr "Nach-Upgrade-Code ausführen"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_ERR_UNDERDOCKER"
-msgid "You cannot take this action when running Panopticon under Docker. Please refer to our documentation for the correct update instructions for this use case."
-msgstr "Sie können diese Aktion nicht ausführen, wenn Panopticon unter Docker betrieben wird. Bitte lesen Sie unsere Dokumentation für die korrekten Aktualisierungsanweisungen für diesen Anwendungsfall."
+msgid "You cannot take this action when running Custosio under Docker. Please refer to our documentation for the correct update instructions for this use case."
+msgstr "Sie können diese Aktion nicht ausführen, wenn Custosio unter Docker betrieben wird. Bitte lesen Sie unsere Dokumentation für die korrekten Aktualisierungsanweisungen für diesen Anwendungsfall."
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_DOCKER_HEAD"
-msgid "You are running Panopticon under Docker"
-msgstr "Sie betreiben Panopticon unter Docker"
+msgid "You are running Custosio under Docker"
+msgstr "Sie betreiben Custosio unter Docker"
 
 #, phpformat
 msgctxt "PANOPTICON_SELFUPDATE_LBL_DOCKER_BODY"
-msgid "Panopticon cannot be updated directly from its interface when it runs under Docker. Instead, you need to follow the <a href=\'%s\'>documentation instructions</a> to update the container, and the database."
-msgstr "Panopticon kann nicht direkt über seine Oberfläche aktualisiert werden, wenn es unter Docker läuft. Stattdessen müssen Sie den <a href=\'%s\'>Dokumentationsanweisungen</a> folgen, um den Container und die Datenbank zu aktualisieren."
+msgid "Custosio cannot be updated directly from its interface when it runs under Docker. Replace the container with one of the new version\'s image; the database is updated when the container starts."
+msgstr "Unter Docker kann Custosio nicht direkt über seine Oberfläche aktualisiert werden. Ersetzen Sie den Container durch einen aus dem Image der neuen Version; die Datenbank wird beim Start des Containers aktualisiert."
 
 #, phpformat
 msgctxt "PANOPTICON_GROUPS_TITLE"
@@ -8719,8 +8920,8 @@ msgstr "Farbe"
 
 #, phpformat
 msgctxt "PANOPTICON_GROUPS_FIELD_COLOUR_HELP"
-msgid "Colours the group's badge wherever it appears in the site lists. The text colour is chosen automatically for the best contrast against your chosen background. If you want an icon, add an emoji to the group's name instead — Panopticon deliberately does not support group icons."
-msgstr "Färbt das Badge der Gruppe überall dort ein, wo es in den Website-Listen erscheint. Die Textfarbe wird automatisch für den besten Kontrast zum gewählten Hintergrund gewählt. Wenn Sie ein Symbol möchten, fügen Sie stattdessen ein Emoji zum Namen der Gruppe hinzu – Panopticon unterstützt bewusst keine Gruppensymbole."
+msgid "Colours the group\'s badge wherever it appears in the site lists. The text colour is chosen automatically for the best contrast against your chosen background. If you want an icon, add an emoji to the group\'s name instead — Custosio deliberately does not support group icons."
+msgstr "Färbt das Badge der Gruppe überall dort ein, wo es in den Website-Listen erscheint. Die Textfarbe wird automatisch für den besten Kontrast zum gewählten Hintergrund gewählt. Wenn Sie ein Symbol möchten, fügen Sie stattdessen ein Emoji zum Namen der Gruppe hinzu – Custosio unterstützt bewusst keine Gruppensymbole."
 
 #, phpformat
 msgctxt "PANOPTICON_GROUPS_FIELD_COLOUR_NONE"
@@ -9074,8 +9275,8 @@ msgstr "Standard verwenden"
 
 #, phpformat
 msgctxt "PANOPTICON_USERS_LBL_FIELD_FIELD_LANGUAGE_HELP"
-msgid "The language to display Panopticon and send you emails in. “Use Default” uses the language set in your browser preferences for the web interface, and the default language (<tt>%s</tt>) for emails."
-msgstr "Die Sprache, in der Panopticon angezeigt wird und in der E-Mails gesendet werden. „Standard verwenden\" verwendet die in Ihren Browser-Einstellungen festgelegte Sprache für die Weboberfläche und die Standardsprache (<tt>%s</tt>) für E-Mails."
+msgid "The language to display Custosio and send you emails in. “Use Default” uses the language set in your browser preferences for the web interface, and the default language (<tt>%s</tt>) for emails."
+msgstr "Die Sprache, in der Custosio angezeigt wird und in der E-Mails gesendet werden. „Standard verwenden\" verwendet die in Ihren Browser-Einstellungen festgelegte Sprache für die Weboberfläche und die Standardsprache (<tt>%s</tt>) für E-Mails."
 
 #, phpformat
 msgctxt "PANOPTICON_USERS_LBL_FIELD_MAIN_LAYOUT"
@@ -9309,8 +9510,8 @@ msgstr "Selbst gehostete Website-Überwachung"
 
 #, phpformat
 msgctxt "PANOPTICON_ABOUT_LBL_COPYRIGHT"
-msgid "Copyright &copy; %s Akeeba Ltd"
-msgstr "Copyright &copy; %s Akeeba Ltd"
+msgid "Copyright &copy; %s Akeeba Ltd. Custosio is an independent fork of Akeeba Panopticon and is not affiliated with Akeeba Ltd."
+msgstr "Copyright &copy; %s Akeeba Ltd. Custosio ist ein unabhängiger Fork von Akeeba Panopticon und steht in keiner Verbindung zu Akeeba Ltd."
 
 #, phpformat
 msgctxt "PANOPTICON_ABOUT_LBL_PLEASE_READ_LICENSE"
@@ -9324,8 +9525,8 @@ msgstr "Enthaltene Drittanbieter-Software"
 
 #, phpformat
 msgctxt "PANOPTICON_ABOUT_LBL_3PD_SOFTWARE_ABOUT"
-msgid "Software is not made in a vacuum, or by virgin birth. We build upon the work of other people and organisations who have kindly provided their software libraries under a permissive licence. Below, you can find the third party software which is included in Akeeba Panopticon, its version numbers, and its integrity checksum - essentially a Software Bill Of Materials (SBOM) which you might need for compliance reasons."
-msgstr "Software entsteht nicht im luftleeren Raum. Wir bauen auf der Arbeit anderer Personen und Organisationen auf, die freundlicherweise ihre Software-Bibliotheken unter einer freizügigen Lizenz zur Verfügung gestellt haben. Nachfolgend finden Sie die in Akeeba Panopticon enthaltene Drittanbieter-Software, ihre Versionsnummern und ihre Integritätsprüfsummen – im Wesentlichen eine Software-Stückliste (SBOM), die Sie möglicherweise aus Compliance-Gründen benötigen."
+msgid "Software is not made in a vacuum, or by virgin birth. We build upon the work of other people and organisations who have kindly provided their software libraries under a permissive licence. Below, you can find the third party software which is included in Custosio, its version numbers, and its integrity checksum - essentially a Software Bill Of Materials (SBOM) which you might need for compliance reasons."
+msgstr "Software entsteht nicht im luftleeren Raum. Wir bauen auf der Arbeit anderer Personen und Organisationen auf, die freundlicherweise ihre Software-Bibliotheken unter einer freizügigen Lizenz zur Verfügung gestellt haben. Nachfolgend finden Sie die in Custosio enthaltene Drittanbieter-Software, ihre Versionsnummern und ihre Integritätsprüfsummen – im Wesentlichen eine Software-Stückliste (SBOM), die Sie möglicherweise aus Compliance-Gründen benötigen."
 
 #, phpformat
 msgctxt "PANOPTICON_ABOUT_LBL_PHP_DEPS"
@@ -9434,13 +9635,13 @@ msgstr "Beschreibung"
 
 #, phpformat
 msgctxt "PANOPTICON_BACKUPTASKS_LBL_DESCRIPTION_HELP"
-msgid "You can use Akeeba Backup variables such as <code>[DATE]</code>, <code>[SITE]</code>, etc. They will be replaced by Akeeba Backup at backup time. You can also use the variables <code>{DATE_FORMAT_LC}</code>,<code>{DATE_FORMAT_LC1}</code>…<code>{DATE_FORMAT_LC7}</code> which will be replaced by Panopticon with a formatted version of the backup time. Please note that the Panopticon variables may differ by a few seconds compared to the Akeeba Backup variables as they are processed on the server running Panopticon, not the site\'s server where Akeeba Backup runs."
-msgstr "Sie können Akeeba Backup-Variablen wie <code>[DATE]</code>, <code>[SITE]</code> usw. verwenden. Diese werden von Akeeba Backup zum Sicherungszeitpunkt ersetzt. Sie können auch die Variablen <code>{DATE_FORMAT_LC}</code>,<code>{DATE_FORMAT_LC1}</code>…<code>{DATE_FORMAT_LC7}</code> verwenden, die von Panopticon durch eine formatierte Version der Sicherungszeit ersetzt werden. Bitte beachten Sie, dass die Panopticon-Variablen um einige Sekunden von den Akeeba Backup-Variablen abweichen können, da sie auf dem Server verarbeitet werden, auf dem Panopticon läuft, und nicht auf dem Server der Website, auf dem Akeeba Backup ausgeführt wird."
+msgid "You can use Akeeba Backup variables such as <code>[DATE]</code>, <code>[SITE]</code>, etc. They will be replaced by Akeeba Backup at backup time. You can also use the variables <code>{DATE_FORMAT_LC}</code>,<code>{DATE_FORMAT_LC1}</code>…<code>{DATE_FORMAT_LC7}</code> which will be replaced by Custosio with a formatted version of the backup time. Please note that the Custosio variables may differ by a few seconds compared to the Akeeba Backup variables as they are processed on the server running Custosio, not the site\'s server where Akeeba Backup runs."
+msgstr "Sie können Akeeba Backup-Variablen wie <code>[DATE]</code>, <code>[SITE]</code> usw. verwenden. Diese werden von Akeeba Backup zum Sicherungszeitpunkt ersetzt. Sie können auch die Variablen <code>{DATE_FORMAT_LC}</code>,<code>{DATE_FORMAT_LC1}</code>…<code>{DATE_FORMAT_LC7}</code> verwenden, die von Custosio durch eine formatierte Version der Sicherungszeit ersetzt werden. Bitte beachten Sie, dass die Custosio-Variablen um einige Sekunden von den Akeeba Backup-Variablen abweichen können, da sie auf dem Server verarbeitet werden, auf dem Custosio läuft, und nicht auf dem Server der Website, auf dem Akeeba Backup ausgeführt wird."
 
 #, phpformat
 msgctxt "PANOPTICON_BACKUPTASKS_LBL_DESCRIPTION_DEFAULT"
-msgid "Scheduled remote backup with Panopticon taken on {DATE_FORMAT_LC7}"
-msgstr "Geplante Remote-Sicherung mit Panopticon, erstellt am {DATE_FORMAT_LC7}"
+msgid "Scheduled remote backup with Custosio taken on {DATE_FORMAT_LC7}"
+msgstr "Geplante Remote-Sicherung mit Custosio, erstellt am {DATE_FORMAT_LC7}"
 
 #, phpformat
 msgctxt "PANOPTICON_BACKUPTASKS_LBL_SCHEDULE"
@@ -9948,6 +10149,11 @@ msgid "All core files are intact. No modifications detected."
 msgstr "Alle Kerndateien sind intakt. Keine Änderungen erkannt."
 
 #, phpformat
+msgctxt "PANOPTICON_CORECHECKSUMS_LBL_NOT_CONFIGURED"
+msgid "Core file integrity checks are not configured: no HTTPS checksum source is set in the System Configuration. No new checks are made."
+msgstr "Die Kern-Dateiintegritätsprüfung ist nicht konfiguriert: In der Systemkonfiguration ist keine HTTPS-Prüfsummenquelle eingetragen. Es werden keine neuen Prüfungen durchgeführt."
+
+#, phpformat
 msgctxt "PANOPTICON_CORECHECKSUMS_LBL_FOUND_MODIFIED"
 msgid "%d modified core file(s) detected"
 msgstr "%d geänderte Kerndatei(en) erkannt"
@@ -10164,8 +10370,8 @@ msgstr "Geben Sie Ihren festen Code ein"
 
 #, phpformat
 msgctxt "PANOPTICON_MFA_FIXED_LBL_PREMESSAGE"
-msgid "<p>This is a demonstration Multi-factor Authentication plugin for Panopticon. You need to enter the fixed code you configured when enabling the Multi-factor Authentication for this user. It effectively works as a second password.</p>"
-msgstr "<p>Dies ist ein Demo-Multi-Faktor-Authentifizierungs-Plugin für Panopticon. Sie müssen den festen Code eingeben, den Sie bei der Aktivierung der Multi-Faktor-Authentifizierung für diesen Benutzer konfiguriert haben. Er funktioniert im Wesentlichen als zweites Passwort.</p>"
+msgid "<p>This is a demonstration Multi-factor Authentication plugin for Custosio. You need to enter the fixed code you configured when enabling the Multi-factor Authentication for this user. It effectively works as a second password.</p>"
+msgstr "<p>Dies ist ein Demo-Multi-Faktor-Authentifizierungs-Plugin für Custosio. Sie müssen den festen Code eingeben, den Sie bei der Aktivierung der Multi-Faktor-Authentifizierung für diesen Benutzer konfiguriert haben. Er funktioniert im Wesentlichen als zweites Passwort.</p>"
 
 #, phpformat
 msgctxt "PANOPTICON_MFA_FIXED_LBL_POSTMESSAGE"
@@ -11178,201 +11384,6 @@ msgid "Could not cancel the update of any selected site. The update might have a
 msgstr "Die Aktualisierung keiner ausgewählten Website konnte abgebrochen werden. Die Aktualisierung wurde möglicherweise bereits durchgeführt, ist noch im Gange oder wurde auf andere Weise entfernt."
 
 #, phpformat
-msgctxt "PANOPTICON_USAGESTATS_TITLE"
-msgid "Usage Stats"
-msgstr "Nutzungsstatistiken"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_INFO_TITLE"
-msgid "Anonymous usage statistics collection"
-msgstr "Anonyme Nutzungsstatistiken erfassen"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_INFO_BODY"
-msgid "Akeeba Panopticon collects basic information about the environment it is executing in. This information is aggregated and helps us decide on which PHP and database server versions to support in future releases. From this page you can control whether this feature will be enabled, and review the information being sent to our server."
-msgstr "Akeeba Panopticon erfasst grundlegende Informationen über die Umgebung, in der es ausgeführt wird. Diese Informationen werden aggregiert und helfen uns zu entscheiden, welche PHP- und Datenbankserverversionen wir in zukünftigen Versionen unterstützen werden. Auf dieser Seite können Sie steuern, ob diese Funktion aktiviert sein soll, und die an unseren Server gesendeten Informationen überprüfen."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_INFO_COLLECTED_HEAD"
-msgid "Information collected"
-msgstr "Erfasste Informationen"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_INFO_EXPLANATION"
-msgid "The following table shows you the information sent to the server. The Key is the URL query parameter in the request to the statistics collection server. The Value is the current value of the URL query parameter which will be sent to the server."
-msgstr "Die folgende Tabelle zeigt Ihnen die an den Server gesendeten Informationen. Der Schlüssel ist der URL-Abfrageparameter in der Anfrage an den Statistikerfassungsserver. Der Wert ist der aktuelle Wert des URL-Abfrageparameters, der an den Server gesendet wird."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_SERVER_DOMAIN"
-msgid "The usage statistics collection server\'s domain name is <code>%s</code>."
-msgstr "Der Domainname des Nutzungsstatistik-Erfassungsservers lautet <code>%s</code>."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_LAST_COLLECTION_NEVER"
-msgid "The usage statistics information has not been sent to the server yet."
-msgstr "Die Nutzungsstatistikinformationen wurden noch nicht an den Server gesendet."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_LAST_COLLECTION_DATE"
-msgid "The usage statistics was last sent to the server on %s."
-msgstr "Die Nutzungsstatistiken wurden zuletzt am %s an den Server gesendet."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_TABLE_COMMENT"
-msgid "Table of usage statistics sent to the server."
-msgstr "Tabelle der an den Server gesendeten Nutzungsstatistiken."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_KEY"
-msgid "Key"
-msgstr "Schlüssel"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_VALUE"
-msgid "Value"
-msgstr "Wert"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_WHATIS"
-msgid "What is contains"
-msgstr "Was er enthält"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DISABLED_HEAD"
-msgid "No information is collected"
-msgstr "Es werden keine Informationen erfasst"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DISABLED_MESSAGE"
-msgid "You have disabled collection of usage statistics. No information will be sent to our server."
-msgstr "Sie haben die Erfassung von Nutzungsstatistiken deaktiviert. Es werden keine Informationen an unseren Server gesendet."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_NOINFO_HEAD"
-msgid "No information is collected"
-msgstr "Es werden keine Informationen erfasst"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_NOINFO_MESSAGE"
-msgid "An internal error prevents the collection of usage statistics. No information will be sent to our server."
-msgstr "Ein interner Fehler verhindert die Erfassung von Nutzungsstatistiken. Es werden keine Informationen an unseren Server gesendet."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_SID"
-msgid "Randomly generated installation ID. Used for data deduplication. It <strong>cannot</strong> be traced back to a particular installation or person."
-msgstr "Zufällig generierte Installations-ID. Wird zur Datendeduplizierung verwendet. Sie kann <strong>nicht</strong> auf eine bestimmte Installation oder Person zurückverfolgt werden."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_SW"
-msgid "Software identifier. 17 is Akeeba Panopticon."
-msgstr "Software-Kennung. 17 steht für Akeeba Panopticon."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_PRO"
-msgid "Is this a free (0) or paid (1) edition of the software? For Panopticon, this is always 0."
-msgstr "Handelt es sich um eine kostenlose (0) oder kostenpflichtige (1) Edition der Software? Für Panopticon ist dies immer 0."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_SM"
-msgid "Software major version."
-msgstr "Software-Hauptversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_SN"
-msgid "Software minor version."
-msgstr "Software-Nebenversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_SR"
-msgid "Software patch version."
-msgstr "Software-Patch-Version."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_PM"
-msgid "PHP major version."
-msgstr "PHP-Hauptversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_PN"
-msgid "PHP minor version."
-msgstr "PHP-Nebenversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_PR"
-msgid "PHP patch version."
-msgstr "PHP-Patch-Version."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_PQ"
-msgid "PHP version additional information (if provided by PHP itself)."
-msgstr "Zusätzliche PHP-Versionsinformationen (sofern von PHP selbst bereitgestellt)."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_DT"
-msgid "Database server type."
-msgstr "Datenbankservertyp."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_DM"
-msgid "Database server major version."
-msgstr "Datenbankserver-Hauptversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_DN"
-msgid "Database server minor version."
-msgstr "Datenbankserver-Nebenversion."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_DR"
-msgid "Database server patch version."
-msgstr "Datenbankserver-Patch-Version."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_DQ"
-msgid "Database server version additional information (if provided by the database server)."
-msgstr "Zusätzliche Datenbankserver-Versionsinformationen (sofern vom Datenbankserver bereitgestellt)."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_CT"
-msgid "CMS type. 4 means “no CMS”."
-msgstr "CMS-Typ. 4 bedeutet „kein CMS\"."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_CM"
-msgid "CMS major version. Always 0 for Panopticon."
-msgstr "CMS-Hauptversion. Für Panopticon immer 0."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_CN"
-msgid "CMS minor version. Always 0 for Panopticon."
-msgstr "CMS-Nebenversion. Für Panopticon immer 0."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_LBL_DATAINFO_CR"
-msgid "CMS patch version. Always 0 for Panopticon."
-msgstr "CMS-Patch-Version. Für Panopticon immer 0."
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_BTN_DISABLE"
-msgid "Disable collection"
-msgstr "Erfassung deaktivieren"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_BTN_ENABLE"
-msgid "Enable collection"
-msgstr "Erfassung aktivieren"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_BTN_SEND"
-msgid "Collect now"
-msgstr "Jetzt erfassen"
-
-#, phpformat
-msgctxt "PANOPTICON_USAGESTATS_BTN_RESET_SID"
-msgid "Reset installation ID"
-msgstr "Installations-ID zurücksetzen"
-
-#, phpformat
 msgctxt "PANOPTICON_DBTOOLS_TITLE"
 msgid "Database Backups"
 msgstr "Datenbanksicherungen"
@@ -11486,6 +11497,11 @@ msgstr "Der gespeicherte Sicherungsstatus fehlte."
 msgctxt "PANOPTICON_DBTOOLS_ERR_BACKUP_JSON"
 msgid "Invalid stored backup state: %s"
 msgstr "Ungültiger gespeicherter Sicherungsstatus: %s"
+
+#, phpformat
+msgctxt "PANOPTICON_DBTOOLS_ERR_BACKUP_FAILED"
+msgid "The database backup failed. Please check the log."
+msgstr "Die Datenbanksicherung ist fehlgeschlagen. Bitte prüfen Sie das Protokoll."
 
 #, phpformat
 msgctxt "PANOPTICON_DBTOOLS_LBL_BACKUP_DONE"
@@ -11714,8 +11730,8 @@ msgstr "Identische E-Mails verhindern"
 
 #, phpformat
 msgctxt "PANOPTICON_UPDATESUMMARYTASKS_LBL_PREVENT_DUPLICATES_HELP"
-msgid "When enabled, Panopticon will not send you an email if the list of pending updates for the site is identical to the list of updates in the last email it sent you."
-msgstr "Wenn aktiviert, sendet Panopticon keine E-Mail, wenn die Liste der ausstehenden Aktualisierungen für die Website identisch mit der Liste der Aktualisierungen in der zuletzt gesendeten E-Mail ist."
+msgid "When enabled, Custosio will not send you an email if the list of pending updates for the site is identical to the list of updates in the last email it sent you."
+msgstr "Wenn aktiviert, sendet Custosio keine E-Mail, wenn die Liste der ausstehenden Aktualisierungen für die Website identisch mit der Liste der Aktualisierungen in der zuletzt gesendeten E-Mail ist."
 
 #, phpformat
 msgctxt "PANOPTICON_LBL_UPDATESUMMARYTASK_SAVED"
@@ -12604,13 +12620,13 @@ msgstr "Die Berechtigung für Push-Benachrichtigungen wurde verweigert. Bitte er
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_TITLE_GENERIC"
-msgid "Panopticon Notification"
-msgstr "Panopticon-Benachrichtigung"
+msgid "Custosio Notification"
+msgstr "Custosio-Benachrichtigung"
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_BODY_GENERIC"
-msgid "You have a new notification from Panopticon."
-msgstr "Sie haben eine neue Benachrichtigung von Panopticon."
+msgid "You have a new notification from Custosio."
+msgstr "Sie haben eine neue Benachrichtigung von Custosio."
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_TITLE_JOOMLAUPDATE_FOUND"
@@ -12699,8 +12715,8 @@ msgstr "Domain läuft ab"
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_TITLE_SELFUPDATE_FOUND"
-msgid "Panopticon Update Available"
-msgstr "Panopticon-Aktualisierung verfügbar"
+msgid "Custosio Update Available"
+msgstr "Custosio-Aktualisierung verfügbar"
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_TITLE_CORE_CHECKSUMS_FOUND"
@@ -12804,8 +12820,8 @@ msgstr "Die Domain für [SITE_NAME] läuft bald ab."
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_BODY_SELFUPDATE_FOUND"
-msgid "A new version of Panopticon is available."
-msgstr "Eine neue Version von Panopticon ist verfügbar."
+msgid "A new version of Custosio is available."
+msgstr "Eine neue Version von Custosio ist verfügbar."
 
 #, phpformat
 msgctxt "PANOPTICON_WEBPUSH_BODY_CORE_CHECKSUMS_FOUND"
@@ -12874,8 +12890,8 @@ msgstr "Verwenden Sie diese Basis-URL für alle API-Anfragen. Hängen Sie den AP
 
 #, phpformat
 msgctxt "PANOPTICON_APITOKENS_LBL_SECURITY_WARNING"
-msgid "API tokens grant access to your Panopticon installation. Treat them like passwords: do not share them, do not commit them to version control, and revoke any tokens you no longer need."
-msgstr "API-Token gewähren Zugriff auf Ihre Panopticon-Installation. Behandeln Sie sie wie Passwörter: Teilen Sie sie nicht, übergeben Sie sie nicht der Versionskontrolle, und widerrufen Sie Token, die Sie nicht mehr benötigen."
+msgid "API tokens grant access to your Custosio installation. Treat them like passwords: do not share them, do not commit them to version control, and revoke any tokens you no longer need."
+msgstr "API-Token gewähren Zugriff auf Ihre Custosio-Installation. Behandeln Sie sie wie Passwörter: Teilen Sie sie nicht, übergeben Sie sie nicht der Versionskontrolle, und widerrufen Sie Token, die Sie nicht mehr benötigen."
 
 #, phpformat
 msgctxt "PANOPTICON_APITOKENS_LBL_NEW_TOKEN_DESCRIPTION"
@@ -13219,8 +13235,8 @@ msgstr "Aktualisierungen durchführen"
 
 #, phpformat
 msgctxt "PANOPTICON_APITOKENS_SCOPE_SELFUPDATE_WRITE_DESC"
-msgid "Download, install, and finalise Panopticon self-updates."
-msgstr "Panopticon-Selbst-Aktualisierungen herunterladen, installieren und abschließen."
+msgid "Download, install, and finalise Custosio self-updates."
+msgstr "Custosio-Selbst-Aktualisierungen herunterladen, installieren und abschließen."
 
 #, phpformat
 msgctxt "PANOPTICON_LBL_MODIFIED_ON"
@@ -13274,8 +13290,8 @@ msgstr "MCP-Server"
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_MCP_INTRO"
-msgid "The Model Context Protocol (MCP) server lets AI agents and chatbots — such as Claude Code, Claude Desktop, Codex, Cursor, or VS Code — drive Panopticon using the same capabilities as the JSON API. Each request authenticates with a Panopticon API token sent as a Bearer Authorization header, and an agent can only see and do what the token\'s owner could through the API."
-msgstr "Der Model-Context-Protocol-(MCP)-Server ermöglicht es KI-Agenten und Chatbots — wie Claude Code, Claude Desktop, Codex, Cursor oder VS Code — Panopticon mit denselben Funktionen wie der JSON-API zu steuern. Jede Anfrage wird mit einem Panopticon-API-Token authentifiziert, das als Bearer-Authorization-Header gesendet wird, und ein Agent kann nur das sehen und tun, wozu der Besitzer des Tokens über die API berechtigt wäre."
+msgid "The Model Context Protocol (MCP) server lets AI agents and chatbots — such as Claude Code, Claude Desktop, Codex, Cursor, or VS Code — drive Custosio using the same capabilities as the JSON API. Each request authenticates with a Custosio API token sent as a Bearer Authorization header, and an agent can only see and do what the token\'s owner could through the API."
+msgstr "Der Model-Context-Protocol-(MCP)-Server ermöglicht es KI-Agenten und Chatbots — wie Claude Code, Claude Desktop, Codex, Cursor oder VS Code — Custosio mit denselben Funktionen wie der JSON-API zu steuern. Jede Anfrage wird mit einem Custosio-API-Token authentifiziert, das als Bearer-Authorization-Header gesendet wird, und ein Agent kann nur das sehen und tun, wozu der Besitzer des Tokens über die API berechtigt wäre."
 
 #, phpformat
 msgctxt "PANOPTICON_SYSCONFIG_LBL_FIELD_MCP_ENABLED"
@@ -13546,3 +13562,114 @@ msgstr "Seine Gruppe gewährt jetzt Manager-Zugriff auf ihre Websites."
 msgctxt "PANOPTICON_MAIN_PERMNOTICE_BTN_DISMISS"
 msgid "Dismiss"
 msgstr "Verwerfen"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_REGISTRATION_UNAVAILABLE"
+msgid "Registration is currently not available. Please contact the administrator."
+msgstr "Die Registrierung ist derzeit nicht verfügbar. Bitte wenden Sie sich an den Administrator."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_NO_SUCH_USER"
+msgid "There is no such user account."
+msgstr "Dieses Benutzerkonto gibt es nicht."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_CANT_BLOCK_YOURSELF"
+msgid "You cannot block your own account."
+msgstr "Sie können Ihr eigenes Benutzerkonto nicht sperren."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_CANT_BLOCK_LAST_SUPER"
+msgid "You cannot block the only active Super User account."
+msgstr "Sie können das einzige aktive Superbenutzer-Konto nicht sperren."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_BTN_UNBLOCK"
+msgid "Approve / Unblock"
+msgstr "Freischalten"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_BTN_BLOCK"
+msgid "Block"
+msgstr "Sperren"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_PENDING_APPROVAL"
+msgid "Waiting for approval"
+msgstr "Wartet auf Freischaltung"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_PENDING_ACTIVATION"
+msgid "Waiting for activation"
+msgstr "Wartet auf Aktivierung"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_BLOCKED"
+msgid "Blocked"
+msgstr "Gesperrt"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_N_BLOCKED"
+msgid "Accounts blocked: %d"
+msgstr "Gesperrte Konten: %d"
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_N_UNBLOCKED"
+msgid "Accounts approved or unblocked: %d"
+msgstr "Freigeschaltete Konten: %d"
+
+#, phpformat
+msgctxt "PANOPTICON_MFA_ERR_TOO_MANY_ATTEMPTS"
+msgid "Too many failed multi-factor authentication attempts for this account. Please wait 15 minutes and log in again."
+msgstr "Zu viele fehlgeschlagene Versuche der Mehrfaktor-Authentifizierung für dieses Konto. Bitte warten Sie 15 Minuten und melden Sie sich erneut an."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_LBL_TOKENS_STILL_VALID"
+msgid "The API tokens of this account remain valid. If someone else may know them, disable or delete them."
+msgstr "Die API-Tokens dieses Kontos bleiben gültig. Falls sie jemand anderem bekannt sein könnten, deaktivieren oder löschen Sie sie."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_PASSWORD_REPETITIVE"
+msgid "The password repeats the same characters too often. Please choose a more varied password."
+msgstr "Das Passwort wiederholt dieselben Zeichen zu oft. Bitte wählen Sie ein abwechslungsreicheres Passwort."
+
+#, phpformat
+msgctxt "PANOPTICON_MAIN_LBL_NO_SITE_URL"
+msgid "The URL of this installation (live_site) is not configured. Password reset and user registration cannot send their e-mails until you set it."
+msgstr "Die URL dieser Installation (live_site) ist nicht konfiguriert. Passwort-Zurücksetzung und Benutzerregistrierung können erst dann E-Mails senden, wenn Sie sie festlegen."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_PASSWORD_TOOLONG"
+msgid "The password is too long. Use at most 256 characters."
+msgstr "Das Passwort ist zu lang. Verwenden Sie höchstens 256 Zeichen."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_PASSWORD_INVALIDCHARS"
+msgid "The password contains a character which is not allowed."
+msgstr "Das Passwort enthält ein nicht erlaubtes Zeichen."
+
+#, phpformat
+msgctxt "PANOPTICON_APP_ERR_FORM_EXPIRED"
+msgid "This form has expired. Please try again."
+msgstr "Dieses Formular ist abgelaufen. Bitte versuchen Sie es erneut."
+
+#, phpformat
+msgctxt "PANOPTICON_APP_ERR_TEMPORARY"
+msgid "The service is temporarily unavailable. Please try again in a moment."
+msgstr "Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_BUSY"
+msgid "Another change to user accounts is in progress. Please try again in a moment."
+msgstr "Gerade läuft eine andere Änderung an Benutzerkonten. Bitte versuchen Sie es gleich noch einmal."
+
+#, phpformat
+msgctxt "PANOPTICON_POLICIES_LBL_NO_CONTENT"
+msgid "No text has been provided yet."
+msgstr "Es wurde noch kein Text hinterlegt."
+
+#, phpformat
+msgctxt "PANOPTICON_USERS_ERR_CANT_DEMOTE_LAST_SUPER"
+msgid "You cannot remove the Super User permission from the only active superuser account."
+msgstr "Dem einzigen aktiven Superuser-Konto kann die Superuser-Berechtigung nicht entzogen werden."
+

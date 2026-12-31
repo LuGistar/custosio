@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\View\Main;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Enumerations\JoomlaUpdateRunState;
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\SiteInfo\CoreChecksumsState;
 use Akeeba\Panopticon\Library\SoftwareVersions\JoomlaVersion;
 use Akeeba\Panopticon\Model\Site;
@@ -119,7 +120,9 @@ class Json extends BaseView
 						break;
 				}
 
-				$integrity = CoreChecksumsState::fromConfig($siteConfig, $cmsType);
+				$integrity = CoreChecksumsState::fromConfig(
+					$siteConfig, $cmsType, ChecksumSource::fromConfig($this->getContainer()->appConfig) !== null
+				);
 
 				return [
 					'id'                => $site->getId(),

@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Library\Enumerations\ExtensionSecurityLevel;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
@@ -52,43 +53,46 @@ class ExtensionUpdatesDirector extends AbstractCallback
 		 */
 		// Lock the #__sites and #__tasks tables
 		$db = $this->container->db;
-		$db->setQuery('SET autocommit = 0')->execute();
 		$sql = 'LOCK TABLES ' . $db->quoteName('#__sites') . ' WRITE, '
 			. $db->quoteName('#__tasks') . ' WRITE, '
 			. $db->quoteName('#__queue') . ' WRITE';
-		$db->setQuery($sql)->execute();
 
-		$siteIDs = $this->getSiteIDs($limitStart, $limit, $force, $filterIDs);
+		$siteIDs = TableLock::transaction(
+			$db,
+			fn() => $db->setQuery($sql)->execute(),
+			function () use ($db, $limitStart, $limit, $force, $filterIDs): ?array {
+				$siteIDs = $this->getSiteIDs($limitStart, $limit, $force, $filterIDs);
 
-		if (empty($siteIDs))
+				if (empty($siteIDs))
+				{
+					return null;
+				}
+
+				$this->logger->info(sprintf(
+					'Found a further %d site(s) to process for automatic extension updates.',
+					count($siteIDs)
+				));
+
+				// Set `extensions.lastAutoUpdateEnqueueTime` to current timestamp for all sites to be processed
+				$query = $db->getQuery(true)
+							->update($db->quoteName('#__sites'));
+				$query->set(
+					$db->quoteName('config') . '= JSON_SET(' . $db->quoteName('config') . ',' .
+					$db->quote('$.extensions.lastAutoUpdateEnqueueTime') . ',' . $db->quote(time()) . ')'
+				)
+					  ->where($db->quoteName('id') . ' IN(' . implode(',', $siteIDs) . ')');
+				$db->setQuery($query)->execute();
+
+				return $siteIDs;
+			}
+		);
+
+		if ($siteIDs === null)
 		{
 			$this->logger->info('No more sites in need of automatic extension updates.');
 
-			$db->unlockTables();
-			$db->setQuery('SET autocommit = 1')->execute();
-
 			return Status::OK->value;
 		}
-
-		$this->logger->info(sprintf(
-			'Found a further %d site(s) to process for automatic extension updates.',
-			count($siteIDs)
-		));
-
-		// Set `extensions.lastAutoUpdateEnqueueTime` to current timestamp for all sites to be processed
-		$query = $db->getQuery(true)
-					->update($db->quoteName('#__sites'));
-		$query->set(
-			$db->quoteName('config') . '= JSON_SET(' . $db->quoteName('config') . ',' .
-			$db->quote('$.extensions.lastAutoUpdateEnqueueTime') . ',' . $db->quote(time()) . ')'
-		)
-			  ->where($db->quoteName('id') . ' IN(' . implode(',', $siteIDs) . ')');
-		$db->setQuery($query)->execute();
-
-		// End the transaction
-		$db->setQuery('COMMIT')->execute();
-		$db->unlockTables();
-		$db->setQuery('SET autocommit = 1')->execute();
 
 		/** @var Site $site */
 		$site = $this->container->mvcFactory->makeTempModel('Site');
@@ -381,11 +385,11 @@ class ExtensionUpdatesDirector extends AbstractCallback
 			$db->quoteName('enabled') . ' = 1',
 		]);
 
-		// Only fetch Joomla! sites. NB! Legacy records do not have a cmsType.
-		$query->andWhere([
-			$query->jsonExtract($db->quoteName('config'), '$.cmsType') . ' = ' . $db->quote('joomla'),
-			$query->jsonExtract($db->quoteName('config'), '$.cmsType') . ' IS NULL'
-		]);
+		// Only fetch Joomla! sites. NB! Legacy records have no cmsType; like Site::cmsType(), so do null and "".
+		$cmsType = 'JSON_UNQUOTE(' . $query->jsonExtract($db->quoteName('config'), '$.cmsType') . ')';
+		$query->where(
+			'IFNULL(' . $cmsType . ", '') IN (" . $db->quote('joomla') . ", 'null', '')"
+		);
 
 		if (!$force)
 		{

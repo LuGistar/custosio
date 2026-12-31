@@ -163,7 +163,7 @@ JS;
                             addUseDefault: true
                         ) }}
                         <div class="form-text">
-                            @sprintf('PANOPTICON_USERS_LBL_FIELD_FIELD_LANGUAGE_HELP', $this->getContainer()->appConfig->get('language', 'en-GB'))
+                            @sprintf('PANOPTICON_USERS_LBL_FIELD_FIELD_LANGUAGE_HELP', $this->escape($this->getContainer()->appConfig->get('language', 'en-GB')))
                         </div>
                     </div>
                 </div>
@@ -192,7 +192,7 @@ JS;
                                 selected: $user->getParameters()->get('main_layout', [])
                             ) }}
                         <div class="form-text">
-                            @sprintf('PANOPTICON_USERS_LBL_FIELD_MAIN_LAYOUT_HELP', $this->getContainer()->appConfig->get('language', 'en-GB'))
+                            @sprintf('PANOPTICON_USERS_LBL_FIELD_MAIN_LAYOUT_HELP', $this->escape($this->getContainer()->appConfig->get('language', 'en-GB')))
                         </div>
                     </div>
                 </div>
@@ -294,7 +294,7 @@ JS;
     </div>
     @endif
 
-    <input type="hidden" name="id" value="{{ $model->getId() ?? 0 }}">
+    <input type="hidden" name="id" value="{{{ $model->getId() ?? 0 }}}">
     <input type="hidden" name="token" value="@token()">
     <input type="hidden" name="task" id="task" value="browse">
     <input type="hidden" name="collapseForMFA" id="collapseForMFA" value="{{ $this->collapseForMFA ? 1 : 0 }}">

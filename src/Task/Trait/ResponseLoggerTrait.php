@@ -9,6 +9,8 @@ namespace Akeeba\Panopticon\Task\Trait;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter;
+use Akeeba\Panopticon\Model\Site;
 use Psr\Http\Message\ResponseInterface;
 
 /**
@@ -33,7 +35,9 @@ trait ResponseLoggerTrait
 	 *
 	 * @return  array{status: int, content_type: string, headers: array, response_body: string}
 	 */
-	private function formatResponseLog(ResponseInterface $response, ?string $preReadBody = null): array
+	private function formatResponseLog(
+		ResponseInterface $response, ?string $preReadBody = null, ?Site $site = null
+	): array
 	{
 		$contentType = $response->getHeaderLine('Content-Type');
 		$status      = $response->getStatusCode();
@@ -67,6 +71,11 @@ trait ResponseLoggerTrait
 				$responseBody = $this->sanitizeJson($responseBody);
 			}
 		}
+
+		$redact  = static fn(string $text): string => $site?->redactSecrets($text)
+			?? SiteSecretsFilter::response($text, null, null);
+		$headers = array_map(fn(array $values): array => array_map(fn($value) => $redact((string) $value), $values), $headers);
+		$responseBody = $redact((string) $responseBody);
 
 		return [
 			'status'        => $status,

@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\CliCommand;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\CliCommand\Attribute\ConfigAssertion;
 use Akeeba\Panopticon\CliCommand\Trait\ConsoleLoggerTrait;
 use Akeeba\Panopticon\Factory;
@@ -44,7 +45,6 @@ class TaskRun extends AbstractCommand
 
 		// Mark our last execution time
 		$db = $container->db;
-		$db->lockTable('#__akeeba_common');
 		$query = $db
 			->getQuery(true)
 			->replace($db->quoteName('#__akeeba_common'))
@@ -52,8 +52,7 @@ class TaskRun extends AbstractCommand
 				$db->quote('panopticon.task.last.execution'),
 				$db->quote($container->dateFactory()->toSql()),
 			]));
-		$db->setQuery($query)->execute();
-		$db->unlockTables();
+		TableLock::write($db, '#__akeeba_common', fn() => $db->setQuery($query)->execute());
 
 		/**
 		 * @var  Task $model The Task model.

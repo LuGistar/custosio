@@ -27,4 +27,7 @@ enum IntegrityState: string
 
 	/** The check could not be performed, and there is no problem report from a previous check. */
 	case Failed = 'failed';
+
+	/** No checksum source is configured, so no check is made, and there is no problem report from a previous check. */
+	case NotConfigured = 'not_configured';
 }

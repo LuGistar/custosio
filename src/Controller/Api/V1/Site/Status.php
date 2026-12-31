@@ -14,6 +14,7 @@ use Akeeba\Panopticon\Library\Enumerations\ApiScope;
 use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Enumerations\HealthStatus;
 use Akeeba\Panopticon\Library\Enumerations\IntegrityState;
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\SiteInfo\CoreChecksumsState;
 use Akeeba\Panopticon\Library\SoftwareVersions\JoomlaVersion;
 use Akeeba\Panopticon\Library\SoftwareVersions\PhpVersion;
@@ -243,7 +244,9 @@ class Status extends AbstractApiHandler
 		// Unknown version (not in PHP's EOL database)
 		if ($versionInfo?->unknown ?? false)
 		{
-			return $this->area(HealthStatus::Unknown, array_merge($detail, ['reason' => 'unknown_version']));
+			return $this->area(HealthStatus::Unknown, array_merge(
+				$detail, ['reason' => $phpVersion->isEnabled() ? 'unknown_version' : 'lookup_disabled']
+			));
 		}
 
 		if ($phpVersion->isEOL($php))
@@ -474,7 +477,7 @@ class Status extends AbstractApiHandler
 	 * | ok      | Last check ran and all checksums matched, and no newer attempt failed |
 	 * | warning | Last check found modified core files (even if the latest attempt failed afterwards) |
 	 * | error   | The latest check attempt failed, and no modified files were reported |
-	 * | unknown | Not a Joomla or WordPress site, or the check has never run |
+	 * | unknown | Not a Joomla or WordPress site, the check has never run, or no checksum source is configured (unless modified files are on record) |
 	 *
 	 * The detail also contains `last_failure` (?int, time of the last failed attempt) and
 	 * `latest_attempt_failed` (bool, whether the latest attempt failed, even if the status is `warning`).
@@ -483,7 +486,9 @@ class Status extends AbstractApiHandler
 	 */
 	private function getCoreChecksumsStatus(Registry $config, CMSType $cmsType): array
 	{
-		$info = CoreChecksumsState::fromConfig($config, $cmsType);
+		$info = CoreChecksumsState::fromConfig(
+			$config, $cmsType, ChecksumSource::fromConfig($this->container->appConfig) !== null
+		);
 
 		if ($info === null)
 		{
@@ -512,6 +517,11 @@ class Status extends AbstractApiHandler
 			'last_status'    => $lastStatus !== null ? (bool) $lastStatus : null,
 			'modified_count' => $info['modifiedCount'],
 		], $failureDetail);
+
+		if ($info['state'] === IntegrityState::NotConfigured)
+		{
+			return $this->area(HealthStatus::Unknown, array_merge(['reason' => 'not_configured'], $detail));
+		}
 
 		return match ($info['state'])
 		{

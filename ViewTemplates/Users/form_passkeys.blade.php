@@ -85,7 +85,7 @@ elseif (!$hasBcMath && !$hasBcMath)
                 </thead>
                 <tbody>
                 @foreach ($credentials as $method)
-                    <tr data-credential_id="<?= $method['id'] ?>">
+                    <tr data-credential_id="<?= $this->escape($method['id']) ?>">
                         <th scope="row" class="passkey-cell">
                         <span class="passkey-label flex-grow-1">
                             {{{ $method['label'] }}}

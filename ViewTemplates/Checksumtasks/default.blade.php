@@ -77,12 +77,19 @@ $favIcon = $this->site->getFavicon(asDataUrl: true, onlyIfCached: true);
         </div>
     </div>
 
+    @if (\Akeeba\Panopticon\Library\SiteInfo\ChecksumSource::fromConfig($this->container->appConfig) === null)
+        <div class="alert alert-warning">
+            <span class="fa fa-circle-question" aria-hidden="true"></span>
+            @lang('PANOPTICON_CORECHECKSUMS_LBL_NOT_CONFIGURED')
+        </div>
+    @endif
+
     <div class="alert alert-info">
         <span class="fa fa-info-circle" aria-hidden="true"></span>
         @sprintf(
           'PANOPTICON_CHECKSUMTASKS_LBL_TIMEZONE_NOTICE',
 		  'https://en.wikipedia.org/wiki/Cron#Cron_expression',
-          (new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName()
+          $this->escape((new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName())
         )
     </div>
 

@@ -66,7 +66,7 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                         @if(($serverInfo->os?->os ?? null))
                             <span>{{{ $serverInfo->os?->os }}}</span>
                         @else
-                            @lang('PANOPTICON_SITE_LBL_SERVER_OS_' . $serverInfo->os->family)
+                            {{{ $this->getLanguage()->text('PANOPTICON_SITE_LBL_SERVER_OS_' . $serverInfo->os->family) }}}
                         @endif
                         @if(($serverInfo->os?->kernel ?? null))
                             <span class="text-body-tertiary">({{{ $serverInfo->os?->kernel }}})</span>
@@ -207,7 +207,7 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                 <div class="alert alert-warning my-3">
                     <h4 class="h5 alert-heading">
                         <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"></span>
-                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_IOWAIT', $ioWait)
+                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_IOWAIT', $this->escape($ioWait))
                     </h4>
                     <div>
                         @lang('PANOPTICON_SITE_LBL_SERVER_WARN_IOWAIT_WHAT')
@@ -220,7 +220,7 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                 <div class="alert alert-warning my-3">
                     <h4 class="h5 alert-heading">
                         <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"></span>
-                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_CPU', 100 - $freeCpu)
+                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_CPU', $this->escape(100 - $freeCpu))
                     </h4>
                     <div>
                         @lang('PANOPTICON_SITE_LBL_SERVER_WARN_CPU_WHAT')
@@ -270,7 +270,7 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                          data-bs-toggle="tooltip" data-bs-placement="bottom"
                          data-bs-title="@lang('PANOPTICON_SITE_LBL_SERVER_RAM_TYPE_USED'): {{{ sprintf('%u MiB', $used) }}}"
                     >
-                        <div class="progress-bar {{ $class }}"></div>
+                        <div class="progress-bar {{{ $class }}}"></div>
                     </div>
 
                     <div class="progress" role="progressbar"
@@ -339,9 +339,9 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                         </div>
 
                         <div class="small text-secondary mt-1">
-                            @sprintf('PANOPTICON_SITE_LBL_SERVER_USED', $used, $total)
+                            @sprintf('PANOPTICON_SITE_LBL_SERVER_USED', $this->escape($used), $this->escape($total))
                             &bull;
-                            @sprintf('PANOPTICON_SITE_LBL_SERVER_FREE', $free)
+                            @sprintf('PANOPTICON_SITE_LBL_SERVER_FREE', $this->escape($free))
                         </div>
                     </td>
                 </tr>
@@ -377,9 +377,9 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                         </div>
 
                         <div class="small text-secondary mt-1">
-                            @sprintf('PANOPTICON_SITE_LBL_SERVER_USED', $used, $total)
+                            @sprintf('PANOPTICON_SITE_LBL_SERVER_USED', $this->escape($used), $this->escape($total))
                             &bull;
-                            @sprintf('PANOPTICON_SITE_LBL_SERVER_FREE', $free)
+                            @sprintf('PANOPTICON_SITE_LBL_SERVER_FREE', $this->escape($free))
                         </div>
                     </td>
                 </tr>
@@ -392,9 +392,9 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
                 <h4 class="h5 alert-heading">
                     <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"></span>
                     @if ($sameDisk)
-                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_SITE_DISK', 100 - $freeSite)
+                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_SITE_DISK', $this->escape(100 - $freeSite))
                     @else
-                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_COMMON_DISK', 100 - $freeSite)
+                        @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_COMMON_DISK', $this->escape(100 - $freeSite))
                     @endif
                 </h4>
                 <div>
@@ -413,7 +413,7 @@ $freeDb     = !empty($serverInfo->dbDisk->free ?? 0)
             <div class="alert alert-warning my-3">
                 <h4 class="h5 alert-heading">
                     <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"></span>
-                    @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_DB_DISK', 100 - $freeDb)
+                    @sprintf('PANOPTICON_SITE_LBL_SERVER_WARN_DB_DISK', $this->escape(100 - $freeDb))
                 </h4>
                 <div>
                     @lang('PANOPTICON_SITE_LBL_SERVER_WARN_DB_DISK_WHAT')

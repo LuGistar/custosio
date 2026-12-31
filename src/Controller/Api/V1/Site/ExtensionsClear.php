@@ -97,7 +97,8 @@ class ExtensionsClear extends AbstractApiHandler
 		}
 		catch (\Throwable $e)
 		{
-			$this->sendJsonError(500, 'Failed to clear extensions update error: ' . $e->getMessage());
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+			$this->sendJsonError(500, 'Failed to clear extensions update error.');
 		}
 
 		AuditLog::record(

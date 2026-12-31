@@ -77,7 +77,13 @@ defined('AKEEBA') || die;
 @stop
 
 @section('dashIntegrityIcon')
-    <div v-if="site.integrity.state === 'never_run'">
+    <div v-if="site.integrity.state === 'not_configured'">
+        <span class="fa fa-fw fa-circle-question text-secondary" aria-hidden="true"
+              v-bs:tooltip.raw="@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NOT_CONFIGURED')"
+        ></span>
+        <span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NOT_CONFIGURED')</span>
+    </div>
+    <div v-else-if="site.integrity.state === 'never_run'">
         <span class="fa fa-fw fa-fingerprint text-secondary" aria-hidden="true"
               v-bs:tooltip.raw="@lang('PANOPTICON_MAIN_SITES_LBL_INTEGRITY_NEVER_RUN')"
         ></span>

@@ -27,7 +27,7 @@ $i     = 1;
         @else
             <div class="alert alert-info d-flex align-items-center gap-2 mb-2">
                 <span class="fa fa-circle-info" aria-hidden="true"></span>
-                @sprintf('PANOPTICON_APITOKENS_LBL_QUOTA_STATUS', $this->tokenCount, $this->tokenLimit)
+                @sprintf('PANOPTICON_APITOKENS_LBL_QUOTA_STATUS', $this->escape($this->tokenCount), $this->escape($this->tokenLimit))
             </div>
         @endif
     @endif
@@ -132,7 +132,7 @@ $i     = 1;
                             );
                         ?>
                         <div class="small text-muted">
-                            @sprintf('PANOPTICON_APITOKENS_LBL_EXPIRES_ON', $expiresFormatted)
+                            @sprintf('PANOPTICON_APITOKENS_LBL_EXPIRES_ON', $this->escape($expiresFormatted))
                         </div>
                     @endif
                 </td>

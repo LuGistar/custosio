@@ -81,12 +81,14 @@ $extensionNameHuman = match ($site->cmsType())
                     “{{{ strip_tags($item['name']) }}}”
                     @if (!empty(trim($item['author'] ?? '')))
                         by
-                        @if (!empty(trim($item['author_url'] ?? '')))
-								<?php
-								$uri = new \Awf\Uri\Uri(trim(strip_tags($item['author_url'] ?? '')));
-								$uri->setScheme($uri->getScheme() ?: 'http://');
+                        <?php
+								// Only web addresses are linked; a bare host name gets the http scheme
+								$authorUrl = trim(strip_tags($item['author_url'] ?? ''));
+								$authorUrl = ($authorUrl === '' || preg_match('#^[a-z][a-z0-9+.\-]*:#i', $authorUrl))
+									? $authorUrl : 'http://' . ltrim($authorUrl, '/');
 								?>
-                            <a href="{{{ $uri->toString() }}}">{{{ strip_tags($item['author']) }}}</a>
+                        @if (preg_match('#^https?://[^\x00-\x20]+$#iD', $authorUrl))
+                            <a href="{{{ $authorUrl }}}">{{{ strip_tags($item['author']) }}}</a>
                         @else
                             {{{ strip_tags($item['author']) }}}
                         @endif

@@ -23,6 +23,12 @@ trait PasskeyTrait
 			return false;
 		}
 
+		// Nobody can be required to use what is switched off, or can not work on this server.
+		if (!Factory::getContainer()->mvcFactory->makeTempModel('Passkeys')->isEnabled())
+		{
+			return false;
+		}
+
 		// Get the application configuration
 		$appConfig  = Factory::getContainer()->appConfig;
 
@@ -84,6 +90,12 @@ trait PasskeyTrait
 		$view = strtolower(Factory::getContainer()->input->get('view', 'main'));
 
 		if (in_array($view, $this->mfaAllowedViews))
+		{
+			return false;
+		}
+
+		// A second factor which is forced too has to be set up first.
+		if ($view === 'mfamethod' && $this->isForcedMFAEnabled($user))
 		{
 			return false;
 		}

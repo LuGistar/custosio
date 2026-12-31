@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Controller\Api\V1\Selfupdate;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Api\AbstractApiHandler;
+use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Model\AuditLog;
 use Akeeba\Panopticon\Model\Selfupdate as SelfupdateModel;
 use RuntimeException;
@@ -25,12 +26,16 @@ use Akeeba\Panopticon\Library\Enumerations\ApiScope;
  * The staged package is installed only if its SHA-256 checksum matches the one published for the latest release.
  * A leftover, incomplete or tampered file, or a release with no known checksum, is refused.
  *
+ * Scheduled tasks are paused before the installation and stay paused until {@see Postinstall} succeeds.
+ *
  * Super-user only.
  *
  * @since  1.4.0
  */
 class Install extends AbstractApiHandler
 {
+	use TasksPausedTrait;
+
 	public function handle(): void
 	{
 		$this->requireScope(ApiScope::SelfupdateWrite);
@@ -38,6 +43,17 @@ class Install extends AbstractApiHandler
 
 		/** @var SelfupdateModel $model */
 		$model = $this->container->mvcFactory->makeTempModel('Selfupdate');
+
+		if ($model->isRunningInDocker())
+		{
+			$this->sendJsonError(
+				409,
+				'Self-update cannot be used under Docker. Update the container image instead.',
+				'selfupdate.docker'
+			);
+
+			return;
+		}
 
 		$stagedPath = $model->resolveUpdatePackagePath();
 
@@ -65,20 +81,13 @@ class Install extends AbstractApiHandler
 		}
 
 		$installed = defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : 'dev';
-		$latest    = null;
 
 		try
 		{
-			$latest = $model->getLatestVersion(false);
-		}
-		catch (\Throwable)
-		{
-			// Best-effort: we can still try to install. Audit `to_version` will be NULL.
-		}
+			// Paused until postinstall has succeeded, also when the process dies half-way.
+			$this->pauseTasksForUpdate();
 
-		try
-		{
-			$model->performInstall($stagedPath);
+			$version = $model->performInstall($stagedPath);
 		}
 		catch (RuntimeException $e)
 		{
@@ -110,7 +119,7 @@ class Install extends AbstractApiHandler
 			null,
 			[
 				'from_version' => $installed,
-				'to_version'   => $latest?->version,
+				'to_version'   => $version,
 			]
 		);
 

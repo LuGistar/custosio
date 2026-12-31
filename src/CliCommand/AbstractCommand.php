@@ -135,7 +135,7 @@ abstract class AbstractCommand extends Command implements ContainerAwareInterfac
 
 		if (!BootstrapUtilities::hasConfiguration())
 		{
-			throw new \RuntimeException('You need to configure Akeeba Panopticon before running this command.', 125);
+			throw new \RuntimeException('You need to configure Custosio before running this command.', 125);
 		}
 
 		$container->appConfig->loadConfiguration();

@@ -190,7 +190,7 @@ JS;
                 @else
                     <div>
                         @if($hasAvatars)
-                        <img src="{{ $item->created_by->getAvatar(64) }}" alt="" class="rounded" style="height: 1.75em; filter: grayscale(80%)">
+                        <img src="{{{ $item->created_by->getAvatar(64) }}}" alt="" class="rounded" style="height: 1.75em; filter: grayscale(80%)">
                         @else
                             <span class="fa fa-fw fa-user fs-4 text-body-tertiary" aria-hidden="true"></span>
                         @endif

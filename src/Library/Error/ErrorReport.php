@@ -57,7 +57,7 @@ final class ErrorReport
 	public static function build(array $exceptions, array $logs, string $output, array $environment): array
 	{
 		return [
-			'generator'  => 'Akeeba Panopticon error report',
+			'generator'  => 'Custosio error report',
 			'created'    => gmdate('Y-m-d\TH:i:s\Z'),
 			'exceptions' => array_map([self::class, 'normaliseException'], array_values($exceptions)),
 			'logs'       => array_map([self::class, 'normaliseLog'], array_values($logs)),
@@ -210,15 +210,16 @@ final class ErrorReport
 	{
 		$redacted = self::REDACTED;
 
-		// scheme://user:password@host
-		$text = preg_replace('#([a-z][a-z0-9+.\-]*://)[^/\s:@]+:[^/\s@]+@#i', '$1' . $redacted . '@', $text) ?? $text;
+		// scheme://user:password@host. The patterns only start matching where a match can begin, so that they stay fast on
+		// very long values.
+		$text = preg_replace('#(?<=[a-z0-9+.\-]://)[^/\s:@]+:[^/\s@]+@#i', $redacted . '@', $text) ?? $text;
 
 		// Authorization: Bearer xxx / Basic xxx
 		$text = preg_replace('/\b(Bearer|Basic)\s+[A-Za-z0-9+\/=_\-.]+/i', '$1 ' . $redacted, $text) ?? $text;
 
 		// key=value, key: value, "key": "value" for secret-looking key names
 		$text = preg_replace_callback(
-			'/(["\']?)([A-Za-z0-9_.\-]*(?:token|secret|passw|pwd|passphrase|apikey|api[_-]key|nonce|csrf|credential|dsn)'
+			'/(["\']?)(?<![A-Za-z0-9_.\-])([A-Za-z0-9_.\-]*(?:token|secret|passw|pwd|passphrase|apikey|api[_-]key|nonce|csrf|credential|dsn)'
 			. '[A-Za-z0-9_.\-]*)\1(\s*[=:]\s*)(["\']?)[^\s"\'&,;]+\4/i',
 			fn(array $m) => $m[1] . $m[2] . $m[1] . $m[3] . $m[4] . $redacted . $m[4],
 			$text

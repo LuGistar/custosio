@@ -27,6 +27,13 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 	 */
 	private static $allowedImageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'svg'];
 
+	/**
+	 * Template variables holding HTML built by Panopticon itself, inserted into the HTML body as they are.
+	 *
+	 * Whatever builds these values is responsible for escaping the data in them. Every other variable is text.
+	 */
+	private const RAW_HTML_VARIABLES = ['RENDERED_HTML', 'NAMESERVERS_HTML'];
+
 	public function __construct($container = null)
 	{
 		$this->setContainer($container ?? Factory::getContainer());
@@ -41,7 +48,7 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 		$config->set('mail.smtpsecure', $config->get('smtpsecure', 'none'));
 		$config->set('mail.smtpport', $config->get('smtpport', 25));
 		$config->set('mail.mailfrom', $config->get('mailfrom'));
-		$config->set('mail.fromname', $config->get('fromname'));
+		$config->set('mail.fromname', $config->get('fromname', 'Custosio'));
 		$config->set('mail.mailer', $config->get('mailer'));
 
 		parent::__construct($this->getContainer());
@@ -63,7 +70,7 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 		$smtpsecure = $config->get('smtpsecure', 'none');
 		$smtpport   = $config->get('smtpport', 25);
 		$mailfrom   = $config->get('mailfrom');
-		$fromname   = $config->get('fromname');
+		$fromname   = $config->get('fromname', 'Custosio');
 		$mailer     = $config->get('mailer');
 
 		$this->SetFrom($mailfrom, $fromname);
@@ -84,8 +91,8 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 		}
 
 		$this->clearReplyTos();
-		$this->addReplyTo($config->get('mailfrom'), $config->get('fromname'));
-		$this->XMailer = 'Panopticon ' . (defined('AKEEBA_PANOPTICON_VERSION') ? constant('AKEEBA_PANOPTICON_VERSION') : 'dev');
+		$this->addReplyTo($config->get('mailfrom'), $config->get('fromname', 'Custosio'));
+		$this->XMailer = 'Custosio ' . (defined('AKEEBA_PANOPTICON_VERSION') ? constant('AKEEBA_PANOPTICON_VERSION') : 'dev');
 	}
 
 	/**
@@ -181,7 +188,7 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 	 *
 	 * @param   string  $url
 	 *
-	 * @return  string|null  The local file path. NULL if the URL is not internal.
+	 * @return  string|null  The local file path. NULL if the URL is not an image file inside this installation.
 	 */
 	private static function getLocalAbsolutePath($url)
 	{
@@ -192,7 +199,20 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 			return null;
 		}
 
-		return Factory::getContainer()->basePath . '/' . ltrim(substr($url, strlen($base) + 1), '/');
+		$root = realpath(Factory::getContainer()->basePath);
+		// realpath() resolves "..", and symbolic links
+		$path = realpath(Factory::getContainer()->basePath . '/' . ltrim(substr($url, strlen($base) + 1), '/'));
+
+		if (
+			$root === false || $path === false
+			|| !str_starts_with($path, rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR)
+			|| !self::isInlineableFileExtension($path)
+		)
+		{
+			return null;
+		}
+
+		return $path;
 	}
 
 	/**
@@ -265,6 +285,40 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 		}
 	}
 
+	/**
+	 * Build the placeholder maps for the plain text (subject and text body) and the HTML body of an email.
+	 *
+	 * Variables whose name ends in URL must be web addresses; anything else is removed. In the HTML body all values are
+	 * escaped, except for the ones listed in RAW_HTML_VARIABLES.
+	 *
+	 * @param   array  $replacements  Variable name => value
+	 *
+	 * @return  array{0: array<string, string>, 1: array<string, string>}  The text and the HTML map
+	 */
+	private static function prepareReplacements(array $replacements): array
+	{
+		$text = [];
+		$html = [];
+
+		foreach ($replacements as $name => $value)
+		{
+			$name  = strtoupper((string) $name);
+			$value = is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
+
+			if (str_ends_with($name, 'URL') && !preg_match('#^https?://[^\x00-\x20\x7F]*$#iD', $value))
+			{
+				$value = '';
+			}
+
+			$text['[' . $name . ']'] = $value;
+			$html['[' . $name . ']'] = in_array($name, self::RAW_HTML_VARIABLES, true)
+				? $value
+				: htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+		}
+
+		return [$text, $html];
+	}
+
 	public function initialiseWithTemplate(string $type, string $language = 'en-GB', array $replacements = []): void
 	{
 		/** @var Mailtemplates $model */
@@ -297,7 +351,9 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 				$carry ?? ($item->language === 'en-GB' ? $item : null)
 		);
 
-		if (empty($template))
+		// A template without content must not turn into an empty HTML document which looks like a message.
+		if (empty($template)
+		    || (trim((string) $template->html) === '' && trim((string) $template->plaintext) === ''))
 		{
 			return;
 		}
@@ -305,23 +361,24 @@ class Mailer extends AWFMailer implements ContainerAwareInterface
 		$replacements = array_merge([
 			'URL' => rtrim(Uri::base(false, $this->getContainer()), '/'),
 		], $replacements);
-		$replaceFrom  = array_map(
-			fn(string $x) => '[' . strtoupper($x) . ']',
-			array_keys($replacements)
-		);
-		$replaceTo    = array_values($replacements);
+		[$textValues, $htmlValues] = self::prepareReplacements($replacements);
 
 		$inlineImages = $this->container->appConfig->get('mail_inline_images', false);
 
-		$subject = str_replace($replaceFrom, $replaceTo, $template->subject);
-		$html    = str_replace($replaceFrom, $replaceTo, $template->html);
+		// strtr() replaces in a single pass: placeholders inside a value are not expanded
+		$subject = preg_replace('/[\x00-\x1F\x7F]+/', ' ', strtr((string) $template->subject, $textValues));
+		$html    = (string) $template->html;
 
 		if ($inlineImages)
 		{
-			$html = self::inlineImages($html, $this);
+			// Only the template's own images are embedded, so inline them before the variables go in
+			$html = self::inlineImages(strtr($html, ['[URL]' => $htmlValues['[URL]']]), $this);
+			unset($htmlValues['[URL]']);
 		}
 
-		$plaintext  = str_replace($replaceFrom, $replaceTo, $template->plaintext);
+		$html = strtr($html, $htmlValues);
+
+		$plaintext  = strtr((string) $template->plaintext, $textValues);
 		$css        = $template->getCommonCSS();
 		$subjectAlt = htmlentities($subject);
 		// This prevents SpamAssassin from killing our emails…

@@ -217,7 +217,7 @@ $mainModel = $this->getModel('main');
         <input type="hidden" name="filter_order" id="filter_order" value="{{{ $this->lists->order }}}">
         <input type="hidden" name="filter_order_Dir" id="filter_order_Dir" value="{{{ $this->lists->order_Dir }}}">
         @if ($this->getLayout() !== 'default')
-            <input type="hidden" name="layout" id="layout" value="{{ $this->getLayout() }}">
+            <input type="hidden" name="layout" id="layout" value="{{{ $this->getLayout() }}}">
         @endif
     </form>
 @else

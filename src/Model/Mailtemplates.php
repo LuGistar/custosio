@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Model;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Helper\Html2Text;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Container\Container;
 use Awf\Mvc\DataModel;
 
@@ -25,6 +26,8 @@ use Awf\Mvc\DataModel;
  */
 class Mailtemplates extends DataModel
 {
+	use SafeUserStateTrait;
+
 	private const CSS_KEY = 'mail.common_css';
 
 	public function __construct(?Container $container = null)
@@ -105,6 +108,10 @@ class Mailtemplates extends DataModel
 			'joomlaupdate_will_install' => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_JOOMLAUPDATE_WILL_INSTALL',
 			'joomlaupdate_installed'    => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_JOOMLAUPDATE_INSTALLED',
 			'joomlaupdate_failed'       => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_JOOMLAUPDATE_FAILED',
+			'wordpressupdate_found'        => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_WORDPRESSUPDATE_FOUND',
+			'wordpressupdate_will_install' => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_WORDPRESSUPDATE_WILL_INSTALL',
+			'wordpressupdate_installed'    => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_WORDPRESSUPDATE_INSTALLED',
+			'wordpressupdate_failed'       => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_WORDPRESSUPDATE_FAILED',
 			'extension_update_found'    => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_EXTENSION_UPDATE_FOUND',
 			'extension_security_update_found' => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_EXTENSION_SECURITY_UPDATE_FOUND',
 			'extensions_update_done'    => 'PANOPTICON_MAILTEMPLATES_OPT_TYPE_EXTENSIONS_UPDATE_DONE',

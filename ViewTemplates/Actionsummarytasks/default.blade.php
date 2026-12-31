@@ -56,7 +56,7 @@ $favIcon  = $this->site->getFavicon(asDataUrl: true, onlyIfCached: true);
         @sprintf(
           'PANOPTICON_ACTIONSUMMARYTASKS_LBL_TIMEZONE_NOTICE',
 		  'https://en.wikipedia.org/wiki/Cron#Cron_expression',
-          (new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName()
+          $this->escape((new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName())
         )
     </div>
 
@@ -133,7 +133,7 @@ $favIcon  = $this->site->getFavicon(asDataUrl: true, onlyIfCached: true);
                               data-bs-title="@lang('PANOPTICON_ACTIONSUMMARYTASKS_LBL_PERIOD')"></span>
                         <span class="visually-hidden">@lang('PANOPTICON_ACTIONSUMMARYTASKS_LBL_PERIOD')</span>
                         <span class="fa-stack">
-                            @lang('PANOPTICON_ACTIONSUMMARYTASKS_LBL_PERIOD_' . $period->value)
+                            {{{ $this->getLanguage()->text('PANOPTICON_ACTIONSUMMARYTASKS_LBL_PERIOD_' . $period->value) }}}
                         </span>
                     </div>
                 </td>

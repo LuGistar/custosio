@@ -37,27 +37,8 @@ class Info extends AbstractApiHandler
 		/** @var SelfupdateModel $model */
 		$model = $this->container->mvcFactory->makeTempModel('Selfupdate');
 
-		if ($force)
-		{
-			$model->bustCache();
-		}
-
-		try
-		{
-			$updateInfo    = $model->getUpdateInformation($force);
-			$latestVersion = $model->getLatestVersion(false);
-			$hasUpdate     = $model->hasUpdate(false);
-		}
-		catch (\Throwable $e)
-		{
-			$this->sendJsonError(
-				500,
-				'Failed to retrieve update information: ' . $e->getMessage(),
-				'selfupdate.info_failed'
-			);
-
-			return;
-		}
+		$updateInfo    = $model->getUpdateInformation($force);
+		$latestVersion = $updateInfo->latest;
 
 		$installed = defined('AKEEBA_PANOPTICON_VERSION') ? AKEEBA_PANOPTICON_VERSION : 'dev';
 
@@ -77,15 +58,17 @@ class Info extends AbstractApiHandler
 
 		$this->sendJsonResponse([
 			'installed_version'  => $installed,
+			'configured'         => !$updateInfo->notConfigured,
+			'update_channel'     => $model->effectiveChannel(),
 			'latest_version'     => $latestVersion?->version,
-			'has_update'         => $hasUpdate,
-			'release_date'       => $latestVersion?->date,
-			'release_notes_url'  => null,
+			'has_update'         => $updateInfo->hasUpdate,
+			'release_date'       => null,
+			'release_notes_url'  => $latestVersion?->infoUrl,
 			'release_notes'      => $latestVersion?->releaseNotes,
 			'download_url'       => $latestVersion?->downloadUrl,
-			'loaded_update'      => $updateInfo->loadedUpdate,
-			'stuck'              => $updateInfo->stuck,
-			'error'              => $updateInfo->error,
+			'loaded_update'      => !$updateInfo->notConfigured && $updateInfo->error === null,
+			'stuck'              => $updateInfo->error !== null,
+			'error'              => $updateInfo->error?->value,
 		]);
 	}
 }

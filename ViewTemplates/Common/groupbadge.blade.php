@@ -17,6 +17,6 @@ defined('AKEEBA') || die;
 $colour  = $this->container->helper->colour->sanitise($colour ?? null);
 $fgClass = $colour ? $this->container->helper->colour->foregroundClass($colour) : '';
 ?>
-<span class="badge {{ $colour ? $fgClass : 'bg-secondary' }}"
+<span class="badge {{{ $colour ? $fgClass : 'bg-secondary' }}}"
 	@if ($colour) style="background-color: {{{ $colour }}}" @endif
 >{{{ $title }}}</span>

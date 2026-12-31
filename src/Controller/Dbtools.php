@@ -65,7 +65,7 @@ class Dbtools extends Controller
 		$export->setLogger($this->getContainer()->logger);
 
 		$session = $this->getContainer()->segment;
-		$session->set('dbtools.backup.export', json_encode($export));
+		$session->set('dbtools.backup.export', json_encode($export, JSON_THROW_ON_ERROR));
 
 		$this->display();
 
@@ -92,24 +92,31 @@ class Dbtools extends Controller
 		{
 			$export = Export::fromJson($json);
 			$export->setLogger($this->getContainer()->logger);
+
+			$timer = $this->getTimer();
+
+			do
+			{
+				$lastStatus = $export->execute();
+			}
+			while ($lastStatus && $timer->getTimeLeft() > 0);
+
+			$session->set('dbtools.backup.export', $lastStatus ? json_encode($export, JSON_THROW_ON_ERROR) : null);
 		}
 		catch (\JsonException $e)
 		{
+			$session->set('dbtools.backup.export', null);
 			$this->setRedirect($returnUrl, $this->getLanguage()->sprintf('PANOPTICON_DBTOOLS_ERR_BACKUP_JSON', $e->getMessage()), 'error');
 
 			return;
 		}
-
-		$timer = new Timer(5, 75);
-
-		while ($timer->getTimeLeft())
+		catch (\Throwable $e)
 		{
-			$lastStatus = $export->execute();
+			$this->getContainer()->logger->error(sprintf('Database backup failed: %s', $e->getMessage()));
+			$session->set('dbtools.backup.export', null);
+			$this->setRedirect($returnUrl, $this->getLanguage()->text('PANOPTICON_DBTOOLS_ERR_BACKUP_FAILED'), 'error');
 
-			if (!$lastStatus)
-			{
-				break;
-			}
+			return;
 		}
 
 		if ($lastStatus === false)
@@ -120,5 +127,10 @@ class Dbtools extends Controller
 		}
 
 		$this->display();
+	}
+
+	protected function getTimer(): Timer
+	{
+		return new Timer(5, 75);
 	}
 }

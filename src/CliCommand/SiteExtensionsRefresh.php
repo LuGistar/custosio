@@ -10,10 +10,11 @@ namespace Akeeba\Panopticon\CliCommand;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\CliCommand\Trait\ConsoleLoggerTrait;
+use Akeeba\Panopticon\CliCommand\Trait\RunTaskTrait;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\CallbackInterface;
-use Akeeba\Panopticon\Library\Task\Status;
+use Akeeba\Panopticon\Library\Task\RefreshOutcomeInterface;
 use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Task\LogRotate as LogRotateTask;
 use Awf\Registry\Registry;
@@ -30,6 +31,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 class SiteExtensionsRefresh extends AbstractCommand
 {
 	use ConsoleLoggerTrait;
+	use RunTaskTrait;
 	use TasksPausedTrait;
 
 	protected function execute(InputInterface $input, OutputInterface $output)
@@ -56,10 +58,41 @@ class SiteExtensionsRefresh extends AbstractCommand
 		$registry->set('force', $input->getOption('force'));
 		$registry->set('filter.ids', $input->getOption('id'));
 
-		do
+		if ($callback instanceof RefreshOutcomeInterface)
 		{
-			$return = $callback($dummy, $registry);
-		} while ($return === Status::WILL_RESUME->value);
+			$callback->resetRefreshOutcome();
+		}
+
+		if ($this->runTaskToCompletion($callback, $dummy, $registry) !== Command::SUCCESS)
+		{
+			return Command::FAILURE;
+		}
+
+		$failed = $callback instanceof RefreshOutcomeInterface ? $callback->getFailedSiteIDs() : [];
+
+		if (!empty($failed))
+		{
+			$this->ioStyle->error(sprintf('Could not refresh the information of site(s): %s', implode(', ', $failed)));
+
+			return Command::FAILURE;
+		}
+
+		// A site named explicitly and forced must not be skipped silently (unknown or disabled).
+		if ($input->getOption('force') && $callback instanceof RefreshOutcomeInterface)
+		{
+			$skipped = array_diff(
+				array_filter(array_map('intval', (array) $input->getOption('id'))), $callback->getAttemptedSiteIDs()
+			);
+
+			if (!empty($skipped))
+			{
+				$this->ioStyle->error(
+					sprintf('Not refreshed, unknown or disabled site(s): %s', implode(', ', $skipped))
+				);
+
+				return Command::FAILURE;
+			}
+		}
 
 		return Command::SUCCESS;
 	}

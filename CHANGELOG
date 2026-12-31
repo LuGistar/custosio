@@ -1,4 +1,73 @@
 <?php die(); ?>
+Custosio 3.0.0-beta.1
+================================================================================
+! Security: a flaw in the permission checks of the web interface is fixed. It affects 2.6.0; please upgrade
+! Security: Removed passkeys are no longer accepted as a second factor
+! Security: One-time codes and backup codes are accepted for one login only
+! Security: access to API tokens is checked more strictly; replace existing tokens if there are accounts other than Super Users
+! Security: updated PHPMailer 7.5.2, league/commonmark 2.12.1 and nette/utils 4.1.7, which fix denial of service issues
+! Docker: the Compose files use MySQL 8.4 instead of 8.0 (no way back for the database) and no longer use wait4x
+! The product is now called Custosio; technical names (paths, commands, API routes, variables) are unchanged
+! Database backups taken in the browser or by the scheduled task can continue over several requests or runs
+~ Database backup files are only readable by the user who created them; abandoned unfinished files are removed after a day
+! A database backup which cannot be written (e.g. full disk) now fails and leaves no unfinished file
+! Database backups: empty values were written as the text 'NULL', such a backup could not be restored; the file now declares its character set
+! Without a stored sender name, e-mails and passkey prompts now use "Custosio"; saved settings and templates are kept
+! The limit on failed logins now takes effect; repeated failures lock the IP address out (see the release notes)
++ A switch for the domain registration (WHOIS) lookups and their expiration warnings
++ A switch for the requests to endoflife.date (PHP and WordPress support dates)
+! Sites with no stored core update setting now follow the global one (default: patch) and may update automatically
+! Docker: there is no built-in database password; Compose requires MYSQL_PASSWORD and "--env-file .env.docker"
+! Docker: a new installation requires a strong ADMIN_PASSWORD; user:create and user:add reject weak passwords
+! Docker: config/config.php is kept across restarts; changed database variables are no longer copied into it
+! Docker: the container exits if the database or the configuration is not usable at startup
+! Docker: the container exits if the database migration fails or leaves tables or columns missing; upgrades need CREATE and ALTER
+! Docker: log/ and cache/ data are now named volumes; copy them out of the old container once before upgrading
+! Docker: the container refuses to start if a volume or bind mount replaces the program files of the image
+! Self-update only accepts signed update information, needs the PHP sodium extension, and is off until an update server and keys are set
+! Custom user_code plugins must declare their config[...] site form fields through the onSiteConfigKeys event
+! Email template variables are escaped in HTML; variables ending in URL must be http or https addresses
+! New or changed site addresses must be web addresses; other values are refused
+~ Unknown layouts, formats and list filter values are ignored (a wrong multiple-choice filter is cleared); an unsupported format gives 404
+~ With a valid API token, unknown API addresses answer with 404 Not Found
+~ Only Super Users see a site's connector API token; others can enter a new one, and need one to change the site URL or CMS type
+~ The stored Akeeba Backup connection is only used with the site's own address, and is detected again after the site URL, token or CMS type changes
+~ A missing or outdated security token on the site pages is refused with 403 instead of a server error
+! Authenticated requests only follow redirects to the same scheme, host and port; check redirecting site URLs
+! Everybody has to log in again after the upgrade; a password change now ends the account's other sessions
+! New passwords need 12 to 256 characters and are refused when they only repeat a few characters
+! Password reset and user registration e-mails require the site URL (live_site) to be configured
++ Update channel setting for self-update (stable releases, pre-releases or off); a stable installation only gets pre-releases when chosen
++ Super Users can approve, block and unblock user accounts
+~ A user name and password in a site address are no longer part of site links and lists, e-mail site addresses, site:list, the API site list and MCP
+~ The personal data export leaves out user names and passwords in the name and address of a site the user does not manage
+~ Intended: whoever manages a site can see a password in its address; Super Users can see other users' API tokens
+~ Errors of failed HTTP requests no longer quote the server's response; config:set no longer prints the value
+~ Fetching a site's icon has connection and total time limits
+~ The options which block loopback addresses cover more forms of such addresses
+~ Docker: the web server only publishes the front controller and static assets, and sends security headers
+~ Docker: PANOPTICON_USING_ENV defaults to 0, PANOPTICON_CRON_JOBS to 1; restarts no longer add CRON entries
+~ Docker: both images ship the same PHP extensions; the Apache image gains bcmath, gmp, intl, pdo_mysql, redis, sockets and zip
+~ Automatic core updates only select sites which report that they can be upgraded
+~ Boolean words such as "yes" or "off" in site settings are stored as true or false
+~ Multi-factor authentication allows a limited number of attempts per account
+~ Failed second factors are recorded in the login log
+~ Refused and unknown pages report their proper HTTP status instead of 500
+~ The "source code" link leads to the source code of this fork; releases include NOTICE and the third-party licences
+~ The About page lists the original contributors without contacting GitHub
+~ The connector check uses extension identifiers instead of display names; a missing or disabled connector is reported
+# [HIGH] Docker (FrankenPHP): upgrading the image kept running the old program files from an anonymous volume
+# [HIGH] Scheduled tasks resumed after a failed self-update as soon as somebody opened the dashboard
+# [HIGH] An incomplete database update was reported as a success by the setup wizard, self-update and Composer
+# [HIGH] A self-update without write permission or free disk space deleted the dependencies before failing
+# [HIGH] A failure while a database table was locked could leave it locked and lose later writes
+# [HIGH] What was written after saving a site, e.g. audit log entries and task states, could be lost
+# [HIGH] Uptime monitor: on MySQL 8, sites configured through the web form were not checked
+# [MEDIUM] Self-registration, user consent and legal text pages did not work correctly
+# [LOW] The e-mail about an expired registration was not delivered
+# [MEDIUM] Links in registration emails and push notifications contained the site address twice
+# [LOW] An empty certificate or domain warning period now means the default period
+
 Akeeba Panopticon 2.6.0
 ================================================================================
 ! Security release: fixes critical issues in earlier versions; update as soon as possible

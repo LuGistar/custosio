@@ -37,7 +37,7 @@ $eolDate                  = $versionFamilyInfo?->dates?->eol ?? null;
 	<?php
 	$siteInfoLastErrorModalID = 'silem-' . hash('md5', 'wpupdate-' . $this->item->id); ?>
     <div class="btn btn-danger btn-sm px-1 py-0" aria-hidden="true"
-         data-bs-toggle="modal" data-bs-target="#{{ $siteInfoLastErrorModalID }}"
+         data-bs-toggle="modal" data-bs-target="#{{{ $siteInfoLastErrorModalID }}}"
     >
         <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -45,13 +45,13 @@ $eolDate                  = $versionFamilyInfo?->dates?->eol ?? null;
               data-bs-content="{{{ $lastError }}}"></span>
     </div>
 
-    <div class="modal fade" id="{{ $siteInfoLastErrorModalID }}"
-         tabindex="-1" aria-labelledby="{{ $siteInfoLastErrorModalID }}_label" aria-hidden="true">
+    <div class="modal fade" id="{{{ $siteInfoLastErrorModalID }}}"
+         tabindex="-1" aria-labelledby="{{{ $siteInfoLastErrorModalID }}}_label" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5"
-                        id="{{ $siteInfoLastErrorModalID }}_label">
+                        id="{{{ $siteInfoLastErrorModalID }}}_label">
                         @lang('PANOPTICON_MAIN_SITES_LBL_ERROR_SITEINFO')
                     </h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -137,7 +137,7 @@ $eolDate                  = $versionFamilyInfo?->dates?->eol ?? null;
             <span class="fa fa-fw fa-warning" aria-hidden="true"></span>
             @sprintf(
                 'PANOPTICON_SITE_LBL_WPUPDATE_EOL_DATE',
-                $versionFamilyInfo?->series,
+                $this->escape($versionFamilyInfo?->series),
                 $this->formatDate($eolDate)
             )
         </p>
@@ -155,6 +155,12 @@ $eolDate                  = $versionFamilyInfo?->dates?->eol ?? null;
             @endif
         </div>
     @endif
+@stop
+
+@section('wpUpdateEolOff')
+    @unless($wpVersionHelper->isEnabled())
+        <p class="text-muted small">@lang('PANOPTICON_SITE_LBL_EOL_LOOKUPS_OFF')</p>
+    @endunless
 @stop
 
 @section('wpUpdateSchedule')
@@ -268,6 +274,7 @@ $eolDate                  = $versionFamilyInfo?->dates?->eol ?? null;
         @yield('wpUpdateStatus')
 
         {{-- Scheduling status and controls --}}
+        @yield('wpUpdateEolOff')
         @yield('wpUpdateSchedule')
 
         {{-- Where did I get my data? --}}

@@ -223,13 +223,13 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
         <strong>@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_APIERROR_CODE')</strong>: {{ $this->backupRecords->getCode() }}
     </p>
     <p>
-        <strong>@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_APIERROR_MESSAGE')</strong>: {{{ $this->backupRecords->getMessage() }}}
+        <strong>@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_APIERROR_MESSAGE')</strong>: {{{ $this->item->redactSecrets($this->backupRecords->getMessage()) }}}
     </p>
     @if (defined('AKEEBADEBUG') && AKEEBADEBUG)
         <p>
             <strong>@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_APIERROR_TROUBLESHOOTING')</strong>:
         </p>
-        <pre>{{{ $this->backupRecords->getTraceAsString() }}}</pre>
+        <pre>{{{ $this->item->redactTrace($this->backupRecords->getTraceAsString()) }}}</pre>
     @endif
 </div>
 @endrepeatable
@@ -258,7 +258,7 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
     @if($allPending)
         <div class="alert alert-info">
             <span class="fa fa-play" aria-hidden="true"></span>
-            @plural('PANOPTICON_SITES_LBL_AKEEBABACKUP_EXECUTION_PENDING', $allPending)
+            @plural('PANOPTICON_SITES_LBL_AKEEBABACKUP_EXECUTION_PENDING', $this->escape($allPending))
         </div>
     @endif
     @if($manualError)
@@ -266,7 +266,7 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
             <div class="d-flex flex-column flex-lg-row gap-0 gap-lg-2 align-items-center">
                 <div class="flex-grow-1">
                     <span class="fa fa-xmark-circle" aria-hidden="true"></span>
-                    @plural('PANOPTICON_SITES_LBL_AKEEBABACKUP_MANUAL_ERROR', $manualError)
+                    @plural('PANOPTICON_SITES_LBL_AKEEBABACKUP_MANUAL_ERROR', $this->escape($manualError))
                 </div>
                 <div>
                     @if ($this->canRun)
@@ -397,7 +397,7 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
                     <tr>
                         {{-- Backup ID --}}
                         <td class="d-none d-md-table-cell" valign="middle" data-label="@lang('PANOPTICON_LBL_TABLE_HEAD_NUM')">
-								<?= $record->id ?>
+								<?= $this->escape($record->id) ?>
                         </td>
 
                         {{-- Frozen --}}
@@ -421,7 +421,7 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
                             <div class="d-flex flex-column flex-lg-row gap-1">
                                 {{-- Origin --}}
                                 <div>
-                                <span class="{{ $originIcon }} fa-fw" aria-hidden="true"
+                                <span class="{{{ $originIcon }}} fa-fw" aria-hidden="true"
                                       data-bs-toggle="tooltip" data-bs-placement="bottom"
                                       data-bs-title="@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_ORIGIN'): {{{ $originDescription }}}"
                                 ></span>
@@ -435,9 +435,9 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
                                 @if (!empty($record->comment))
                                     <div>
                                         <button type="button" class="btn btn-sm btn-primary"
-                                                data-bs-toggle="collapse" href="#akeebaBackupComment-{{ $record->id }}"
+                                                data-bs-toggle="collapse" href="#akeebaBackupComment-{{{ $record->id }}}"
                                                 aria-expanded="false"
-                                                aria-controls="akeebaBackupComment-{{ $record->id }}"
+                                                aria-controls="akeebaBackupComment-{{{ $record->id }}}"
                                                 data-bs-tooltip="tooltip" data-bs-placement="bottom"
                                                 data-bs-title="@lang('PANOPTICON_LBL_EXPAND_COLLAPSE')"
                                         >
@@ -451,7 +451,7 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
                             {{-- Row: Comment --}}
                             @if (!empty($record->comment))
                                 <div class="collapse m-2 p-2 border rounded-2 bg-body-tertiary"
-                                     id="akeebaBackupComment-{{ $record->id }}">
+                                     id="akeebaBackupComment-{{{ $record->id }}}">
                                     {{ \Akeeba\Panopticon\Library\Html\Purifier::purify($record->comment) }}
                                 </div>
                             @endif
@@ -510,13 +510,13 @@ $lastRefreshResponse = $this->siteConfig->get('akeebabackup.lastRefreshResponse'
 
                         {{-- Status --}}
                         <td valign="middle" class="text-center" data-label="@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_STATUS')">
-                            <div class="badge rounded-pill fs-6 {{ $statusClass }}"
+                            <div class="badge rounded-pill fs-6 {{{ $statusClass }}}"
                                  data-bs-toggle="tooltip" data-bs-placement="bottom"
-                                 data-bs-title="@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_STATUS_' . $record->meta)"
+                                 data-bs-title="{{{ $this->getLanguage()->text('PANOPTICON_SITES_LBL_AKEEBABACKUP_STATUS_' . $record->meta) }}}"
                             >
                                 <div class="my-1">
-                                    <span class="{{ $statusIcon }}" aria-hidden="true"></span>
-                                    <span class="visually-hidden">@lang('PANOPTICON_SITES_LBL_AKEEBABACKUP_STATUS_' . $record->meta)</span>
+                                    <span class="{{{ $statusIcon }}}" aria-hidden="true"></span>
+                                    <span class="visually-hidden">{{{ $this->getLanguage()->text('PANOPTICON_SITES_LBL_AKEEBABACKUP_STATUS_' . $record->meta) }}}</span>
                                 </div>
                             </div>
                         </td>

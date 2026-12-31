@@ -119,6 +119,8 @@ JS;
 		$document->addScriptDeclaration($js);
 
 		$contentAlt = htmlentities($content);
+		// The submitted value is text inside the textarea; it must not be able to close it.
+		$content = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 		return <<<HTML
 <textarea id="{$id}_textarea" name="$name" class="d-none">$content</textarea>

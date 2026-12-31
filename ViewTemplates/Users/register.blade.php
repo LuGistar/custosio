@@ -21,6 +21,7 @@ $captchaHtml = $captcha?->renderChallenge() ?? '';
 ?>
 
 <form action="@route('index.php?view=users&task=register')" method="post">
+    <input type="hidden" name="{{{ $this->getContainer()->session->getCsrfToken()->getValue() }}}" value="1">
     <div class="card card-body">
         <h2 class="card-title mb-4">
             @lang('PANOPTICON_USERS_LBL_REGISTER_HEAD')

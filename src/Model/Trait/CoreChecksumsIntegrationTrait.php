@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Model\Trait;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\Task\Status;
 use Akeeba\Panopticon\Model\Task;
 use Awf\User\User;
@@ -33,6 +34,13 @@ trait CoreChecksumsIntegrationTrait
 	 */
 	public function coreChecksumsScanEnqueue(?User $user = null): void
 	{
+		if (ChecksumSource::fromConfig($this->container->appConfig) === null)
+		{
+			throw new \RuntimeException(
+				$this->container->language->text('PANOPTICON_CORECHECKSUMS_LBL_NOT_CONFIGURED')
+			);
+		}
+
 		$tasks = $this->coreChecksumsGetEnqueuedTasks();
 
 		if ($tasks->count())

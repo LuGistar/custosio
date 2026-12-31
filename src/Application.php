@@ -14,6 +14,7 @@ use Akeeba\Panopticon\Library\MultiFactorAuth\MFATrait;
 use Akeeba\Panopticon\Library\MultiFactorAuth\Plugin\PassKeys;
 use Akeeba\Panopticon\Library\MultiFactorAuth\Plugin\TOTP;
 use Akeeba\Panopticon\Library\Passkey\PasskeyTrait;
+use Akeeba\Panopticon\Library\User\SessionGuard;
 use Akeeba\Panopticon\Library\Version\Version;
 use Awf\Application\Application as AWFApplication;
 use Awf\Application\TransparentAuthentication;
@@ -237,22 +238,27 @@ class Application extends AWFApplication
 		$container = Factory::getContainer();
 		$hasAvatar = $container->appConfig->get('avatars', false);
 		$user      = $container->userManager->getUser();
+		// The menu renderer writes titles as HTML
+		$username = htmlspecialchars($user->getUsername() ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
 		if (!$hasAvatar)
 		{
-			return '<span class="fa fa-fw fa-user me-1" aria-hidden="true"></span>' . $user->getUsername();
+			return '<span class="fa fa-fw fa-user me-1" aria-hidden="true"></span>' . $username;
 		}
 
 		$avatar = $user->getAvatar(64);
 
 		return "<img src=\"$avatar\" alt=\"\" class=\"me-1\" style=\"width: 1.25em; border-radius: 0.625em \" >"
-		       . $user->getUsername();
+		       . $username;
 	}
 
 	public static function getUserNameTitle(): string
 	{
 		return sprintf(
-			'<span class="small text-muted">%s</span>', Factory::getContainer()->userManager->getUser()->getName()
+			'<span class="small text-muted">%s</span>',
+			htmlspecialchars(
+				Factory::getContainer()->userManager->getUser()->getName() ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'
+			)
 		);
 	}
 
@@ -375,6 +381,9 @@ class Application extends AWFApplication
 		// Set up the session
 		$this->container->session->start();
 
+		// End sessions which may not go on, before anything asks for the current user.
+		(new SessionGuard($this->container))->enforce();
+
 		// HTTP 103 early hints
 		$this->preloadHints();
 
@@ -417,12 +426,18 @@ class Application extends AWFApplication
 			$this->applyTimezonePreference();
 			$this->applySessionTimeout();
 
-			if (!$this->needsMFA())
+			// needsMFA() only says that the user has a second factor, not that it is still outstanding.
+			if (!$this->needsMFA() || $this->getMfaCheckedFlag())
 			{
-				$this->conditionalRedirectToConsent();
-				$this->conditionalRedirectToCaptiveSetup();
-				$this->conditionalRedirectToPasskeySetup();
-				$this->conditionalRedirectToCronSetup();
+				// An update which was just installed has to finish before the user is sent anywhere else.
+				if (strtolower($this->container->input->getCmd('view', '')) !== 'selfupdate'
+				    || strtolower($this->container->input->getCmd('task', '')) !== 'postinstall')
+				{
+					$this->conditionalRedirectToConsent();
+					$this->conditionalRedirectToCaptiveSetup();
+					$this->conditionalRedirectToPasskeySetup();
+					$this->conditionalRedirectToCronSetup();
+				}
 
 				if (
 					!$this->getMfaCheckedFlag()
@@ -960,9 +975,29 @@ class Application extends AWFApplication
 			return;
 		}
 
+		$this->rememberUrlForAfterMfa();
+
 		$captiveUrl = $this->container->router->route('index.php?view=captive');
 
 		$this->redirect($captiveUrl);
+	}
+
+	/**
+	 * Remember the requested page, so the captive page can return to it. Only page loads count: a background request
+	 * must not replace it. The captive controller only follows addresses of this installation.
+	 */
+	private function rememberUrlForAfterMfa(): void
+	{
+		$input = $this->container->input;
+
+		if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'
+		    || !in_array($input->getCmd('format', 'html'), ['', 'html'], true)
+		    || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest')
+		{
+			return;
+		}
+
+		$this->container->segment->set('com_loginguard.return_url', Uri::getInstance()->toString());
 	}
 
 	private function conditionalRedirectToCaptiveSetup(): void

@@ -58,7 +58,7 @@ $RESULTS = is_array($RESULTS) ? $RESULTS : (array) $RESULTS;
             <tr>
                 <td style="border: 1px solid #ddd; padding: 8px;">{{{ $siteName }}}</td>
                 <td style="border: 1px solid #ddd; padding: 8px;">
-                    <span style="color: {{ $color }}; font-weight: bold;">{{ $label }}</span>
+                    <span style="color: {{{ $color }}}; font-weight: bold;">{{{ $label }}}</span>
                 </td>
                 <td style="border: 1px solid #ddd; padding: 8px;">{{{ $message }}}</td>
             </tr>

@@ -81,6 +81,11 @@ class Html extends BaseHtmlView
 		$model = $this->getModel();
 		$user  = $this->getContainer()->userManager->getUser();
 
+		if ($model->getId() && !$user->getPrivilege('panopticon.super') && (int) $model->user_id !== (int) $user->getId())
+		{
+			throw new \RuntimeException($this->container->language->text('AWF_APPLICATION_ERROR_ACCESS_FORBIDDEN'), 403);
+		}
+
 		$siteSecret       = $this->getContainer()->appConfig->get('secret', '');
 		$this->tokenValue = ($model->seed && $model->user_id)
 			? Apitoken::computeToken($model->seed, (int) $model->user_id, $siteSecret)

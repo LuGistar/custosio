@@ -76,7 +76,7 @@ class Pushsubscriptions extends DataModel
 
 		$forbidden = ForbiddenIpRanges::fromConfig($this->getContainer());
 
-		// The policy is disabled by default. Do no work — and no DNS lookup — when there are no ranges.
+		// The operator has emptied the list: the policy is off. Do no work — and no DNS lookup — when there are no ranges.
 		if (!$forbidden->isEmpty() && $forbidden->isForbiddenHost($parts['host']))
 		{
 			// As for site URLs, the detail goes to the log and the user only gets a generic message.

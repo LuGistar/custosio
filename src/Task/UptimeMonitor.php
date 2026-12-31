@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Task;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Library\DBUtils\TableLock;
 use Akeeba\Panopticon\Helper\LanguageListTrait;
 use Akeeba\Panopticon\Library\Task\AbstractCallback;
 use Akeeba\Panopticon\Library\Task\Attribute\AsTask;
@@ -53,7 +54,7 @@ class UptimeMonitor extends AbstractCallback
 		if (!$enabled)
 		{
 			$this->logger->debug(
-				'Uptime monitoring using Panopticon\'s own code is disabled in System Configuration. Exiting.'
+				'Uptime monitoring using Custosio\'s own code is disabled in System Configuration. Exiting.'
 			);
 
 			return Status::OK->value;
@@ -110,20 +111,18 @@ class UptimeMonitor extends AbstractCallback
 		 *
 		 * @see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
 		 */
-		$db->setQuery('SET autocommit = 0')->execute();
-		$db->lockTable('#__sites');
+		return TableLock::transaction(
+			$db,
+			fn() => $db->lockTable('#__sites'),
+			function () use ($db, $limit, $limitStart, $onlyTheseIDs): array {
+				$query = $this->buildSiteIDsForFetchInfoQuery($onlyTheseIDs);
 
-		$query = $this->buildSiteIDsForFetchInfoQuery($onlyTheseIDs);
+				$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
+				$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
 
-		$siteIDs = $db->setQuery($query, $limitStart, $limit)->loadColumn() ?: [];
-		$siteIDs = array_filter(ArrayHelper::toInteger($siteIDs, []));
-
-		// For the reasoning of this code see https://dev.mysql.com/doc/refman/5.7/en/lock-tables.html
-		$db->setQuery('COMMIT')->execute();
-		$db->unlockTables();
-		$db->setQuery('SET autocommit = 1')->execute();
-
-		return $siteIDs;
+				return $siteIDs;
+			}
+		);
 	}
 
 	/**
@@ -145,10 +144,15 @@ class UptimeMonitor extends AbstractCallback
 			->from($db->quoteName('#__sites'))
 			->where($db->quoteName('enabled') . ' = 1');
 
+		// The switch is stored as true, 1 or "1", and JSON null means "default", i.e. enabled. Compare the unquoted
+		// text: MySQL does not consider a JSON true equal to the number 1.
+		$enable = $query->jsonExtract($db->quoteName('config'), '$.uptime.enable');
+
 		$query->andWhere(
 			[
-				$query->jsonExtract($db->quoteName('config'), '$.uptime.enable') . ' IS NULL',
-				$query->jsonExtract($db->quoteName('config'), '$.uptime.enable') . ' = 1',
+				$enable . ' IS NULL',
+				'JSON_UNQUOTE(' . $enable . ') IN (' . $db->quote('true') . ', ' . $db->quote('1') . ', '
+				. $db->quote('null') . ')',
 			]
 		);
 
@@ -214,7 +218,7 @@ class UptimeMonitor extends AbstractCallback
 				$options[RequestOptions::ALLOW_REDIRECTS] = true;
 
 				$config = $site->getConfig();
-				$url    = $site->getBaseUrl();
+				$url    = $site->getConnectionBaseUrl();
 				$path   = trim((string) $config->get('uptime.path', ''));
 
 				if (!empty($path))

@@ -127,7 +127,8 @@ trait SiteJoomlaUpdateDoctorTrait
 		$version           = $this->getConfig()->get('core.current.version', '4.0.4');
 		$out->isRestore    = version_compare((string) $version, '4.0.3', 'le');
 		$scriptName        = $out->isRestore ? 'restore.php' : 'extract.php';
-		$out->endpoint     = $this->getBaseUrl() . '/administrator/components/com_joomlaupdate/' . $scriptName;
+		$path              = '/administrator/components/com_joomlaupdate/' . $scriptName;
+		$out->endpoint     = $this->getBaseUrl() . $path;
 
 		$client  = $this->container->httpFactory->makeClient(cache: false, singleton: false);
 		$options = $this->container->httpFactory->getDefaultRequestOptions();
@@ -159,7 +160,7 @@ trait SiteJoomlaUpdateDoctorTrait
 
 		try
 		{
-			$response = $client->post($out->endpoint, $options);
+			$response = $client->post($this->getConnectionBaseUrl() . $path, $options);
 		}
 		catch (GuzzleException $e)
 		{

@@ -83,14 +83,10 @@ trait WebPushSendingTrait
 		// The click URL and the email variables are the same regardless of the recipient's language.
 		$emailVars       = (array) $data->get('email_variables', []);
 		$emailVarsByLang = (array) $data->get('email_variables_by_lang', []);
-		$clickUrl  = Uri::base();
-
-		if ($siteId)
-		{
-			$clickUrl .= $container->router->route(
-				sprintf('index.php?view=site&task=read&id=%d', $siteId)
-			);
-		}
+		// route() already returns an absolute address
+		$clickUrl = $siteId
+			? $container->router->route(sprintf('index.php?view=site&task=read&id=%d', $siteId))
+			: Uri::base();
 
 		// Bucket the subscriptions by the language of the user they belong to.
 		$userLanguages   = $this->getRecipientLanguages($userIds);

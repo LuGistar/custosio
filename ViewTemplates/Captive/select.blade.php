@@ -45,7 +45,7 @@ $shownMethods = [];
 		   class="row link-underline link-offset-2 link-underline-opacity-0 link-underline-opacity-75-hover"
         >
             <div class="col-12 col-md-6 col-lg-3 col-xl-2">
-				<img src="{{ Uri::root() . ($method?->image ?: 'media/mfa/images/emergency.svg') }}"
+				<img src="{{{ Uri::root() . ($method?->image ?: 'media/mfa/images/emergency.svg') }}}"
 					 alt="{{{ strip_tags($record->title) }}}"
 					 class="img-fluid bg-light p-2 rounded-2">
 			</div>
@@ -54,7 +54,7 @@ $shownMethods = [];
 				@if (!$this->allowEntryBatching || !$allowEntryBatching)
 					@if ($record->method === 'backupcodes')
 						<span class="fs-4 fw-bold text-body">
-							{{ $methodName }}
+							{{{ $methodName }}}
 						</span>
 						<span class="text-muted small">
 							@lang('PANOPTICON_MFA_LBL_BACKUPCODES_USE_WHEN_LOCKED_OUT')
@@ -64,12 +64,12 @@ $shownMethods = [];
 							{{{ $record->title }}}
 						</span>
 						<span class="text-muted small">
-							{{ $methodName }}
+							{{{ $methodName }}}
 						</span>
 					@endif
 				@else
 					<span class="fs-4 fw-bold text-body">
-				    	{{ $methodName }}
+				    	{{{ $methodName }}}
 					</span>
 				@endif
 			</div>

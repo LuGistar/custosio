@@ -87,7 +87,7 @@ $logCategoryMap = [
                     <div class="fw-semibold text-danger-emphasis">@lang('PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_ERROR_HEAD')</div>
                     <p>@lang('PANOPTICON_SITES_LBL_UPDATE_DOCTOR_CHECK_EXTRACT_ERROR_BODY')</p>
                     @if ($extract?->exception)
-                        <p class="small text-muted">{{{ $extract->exception->getMessage() }}}</p>
+                        <p class="small text-muted">{{{ $this->item->redactSecrets($extract->exception->getMessage()) }}}</p>
                     @endif
                 </div>
             @endif
@@ -115,12 +115,12 @@ $logCategoryMap = [
                         @if ($finding->category === 'extraction_blocked' && $finding->httpCode)
                             @sprintf($headKey, (int) $finding->httpCode)
                         @else
-                            @lang($headKey)
+                            {{{ $this->getLanguage()->text($headKey) }}}
                         @endif
                     </div>
-                    <p>@lang($bodyKey)</p>
+                    <p>{{{ $this->getLanguage()->text($bodyKey) }}}</p>
                     <p class="small text-muted mb-1">@lang('PANOPTICON_SITES_LBL_UPDATE_DOCTOR_LOG_LAST_ERROR')</p>
-                    <pre class="overflow-x-auto small bg-body-tertiary p-2 rounded">{{{ $finding->message }}}</pre>
+                    <pre class="overflow-x-auto small bg-body-tertiary p-2 rounded">{{{ $this->item->redactSecrets((string) $finding->message) }}}</pre>
                 </div>
             @else
                 <div class="fs-4 text-success"><span class="fa fa-fw fa-circle-check" aria-hidden="true"></span></div>
@@ -166,7 +166,7 @@ $logCategoryMap = [
             @endif
 
             @if (!$results->logMissing)
-                <a href="@route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($results->logFileName)))"
+                <a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($results->logFileName))) }}}"
                    class="btn btn-outline-secondary" role="button">
                     <span class="fa fa-file-lines" aria-hidden="true"></span>
                     @lang('PANOPTICON_SITES_LBL_UPDATE_DOCTOR_VIEW_LOG')

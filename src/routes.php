@@ -17,7 +17,7 @@ defined('AKEEBA') || die;
  * are placeholders captured into `$vars` under the placeholder name (sans colon). The
  * placeholder names `id` and `extId` additionally require the segment to be a non-negative
  * integer (i.e. `ctype_digit()` true); all other placeholders accept any non-empty segment.
- * First match wins; an unmatched request returns null so the dispatcher emits a 404.
+ * First match wins; an unmatched request under `api` is given to the API view without a handler, which emits a 404.
  *
  * @since  1.4.0
  */
@@ -45,9 +45,12 @@ $apiParseCallable = function (string $path): ?array
 	$apiPath = ($path === 'api') ? '' : substr($path, 4);
 	$apiPath = trim($apiPath, '/');
 
+	// Anything under `api` which is not a known endpoint belongs to the API, which answers with a JSON "not found".
+	$unknown = ['view' => 'api', 'handler' => ''];
+
 	if (empty($apiPath))
 	{
-		return null;
+		return $unknown;
 	}
 
 	$method   = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -146,7 +149,7 @@ $apiParseCallable = function (string $path): ?array
 		return $vars;
 	}
 
-	return null;
+	return $unknown;
 };
 
 $router->addRule(new Rule([

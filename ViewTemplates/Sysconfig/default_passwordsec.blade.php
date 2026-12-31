@@ -72,19 +72,6 @@ $config = $this->container->appConfig;
             </div>
         </div>
 
-        {{-- pwreset_maxfails --}}
-        <div class="row mb-3" data-showon='[{"field":"options[pwreset]","values":["1"],"sign":"=","op":""}]'>
-            <label for="pwreset_maxfails" class="col-sm-3 col-form-label">
-                @lang('PANOPTICON_SYSCONFIG_LBL_FIELD_PWRESET_MAXFAILS')
-            </label>
-            <div class="col-sm-9">
-                <input type="number" class="form-control" id="pwreset_maxfails" name="options[pwreset_maxfails]"
-                       value="{{{ $config->get('pwreset_maxfails', 3) }}}"
-                       min="0" required
-                >
-            </div>
-        </div>
-
         {{-- pwreset_mfa --}}
         <div class="row mb-3" data-showon='[{"field":"options[pwreset]","values":["1"],"sign":"=","op":""}]'>
             <div class="col-sm-9 offset-sm-3">
@@ -223,7 +210,7 @@ $config = $this->container->appConfig;
             </label>
             <div class="col-sm-9">
                 <input type="number" min="1" max="1000"
-                       name="mfa_max_tries" id="mfa_max_tries"
+                       name="options[mfa_max_tries]" id="mfa_max_tries"
                        class="form-control"
                        value="{{ (int) $config->get('mfa_max_tries', 3) ?: 3 }}" />
             </div>

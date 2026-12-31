@@ -43,15 +43,15 @@ $view          = $this->getContainer()->input->getCmd('view', 'main') ?: 'main';
 
 ?>
 <!DOCTYPE html>
-<html lang="<?= $langCode ?>">
+<html lang="<?= htmlspecialchars($langCode ?? '', ENT_COMPAT) ?>">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title><?= $text->text('PANOPTICON_APP_TITLE') ?></title>
 
 	<?php // See https://medium.com/swlh/are-you-using-svg-favicons-yet-a-guide-for-modern-browsers-836a6aace3df ?>
-	<link rel="icon" href="<?= Template::parsePath('media://images/logo_colour.svg', app: Factory::getApplication()) ?>">
-	<link rel="mask-icon" href="<?= Template::parsePath('media://images/logo_bw.svg', app: Factory::getApplication()) ?>" color="#000000">
+	<link rel="icon" href="<?= htmlspecialchars(Template::parsePath('media://images/logo_colour.svg', app: Factory::getApplication()) ?? '', ENT_COMPAT) ?>">
+	<link rel="mask-icon" href="<?= htmlspecialchars(Template::parsePath('media://images/logo_bw.svg', app: Factory::getApplication()) ?? '', ENT_COMPAT) ?>" color="#000000">
 
 	<?php // Client-side options ?>
 	<script type="application/json" class="akeeba-script-options new"><?= json_encode($this->getScriptOptions(), $isDebug ? JSON_PRETTY_PRINT : 0) ?: '{}' ?></script>
@@ -61,7 +61,7 @@ $view          = $this->getContainer()->input->getCmd('view', 'main') ?: 'main';
 	<?php endif ?>
 	<?php // Stylesheet files ?>
 	<?php foreach ($this->getStyles() as $url => $params): ?>
-		<link rel="stylesheet" href="<?= $url ?>"<?= ($params['media']) ? " media=\"{$params['media']}\"" : '' ?><?= ($params['attribs'] ?? null) ? ' ' . \Awf\Utils\ArrayHelper::toString($params['attribs']) : '' ?>>
+		<link rel="stylesheet" href="<?= htmlspecialchars($url ?? '', ENT_COMPAT) ?>"<?= ($params['media']) ? " media=\"{$params['media']}\"" : '' ?><?= ($params['attribs'] ?? null) ? ' ' . \Awf\Utils\ArrayHelper::toString($params['attribs']) : '' ?>>
 	<?php endforeach ?>
 	<?php // Inline Stylesheets ?>
 	<?php foreach ($this->getStyleDeclarations() as $type => $content): ?>
@@ -69,20 +69,20 @@ $view          = $this->getContainer()->input->getCmd('view', 'main') ?: 'main';
 	<?php endforeach ?>
 	<?php // Script files ?>
 	<?php foreach ($this->getScripts() as $url => $params): ?>
-		<script type="<?= $params['mime'] ?>" src="<?= $url ?>"<?= ($params['defer'] ?? false) ? ' defer="defer"' : '' ?><?= ($params['async'] ?? false) ? ' async="async"' : '' ?>></script>
+		<script type="<?= htmlspecialchars($params['mime'] ?? '', ENT_COMPAT) ?>" src="<?= htmlspecialchars($url ?? '', ENT_COMPAT) ?>"<?= ($params['defer'] ?? false) ? ' defer="defer"' : '' ?><?= ($params['async'] ?? false) ? ' async="async"' : '' ?>></script>
 	<?php endforeach ?>
 	<?php foreach ($this->getScriptDeclarations() as $type => $content): ?>
-		<script type="<?= $type ?>"><?= $content ?></script>
+		<script type="<?= htmlspecialchars($type ?? '', ENT_COMPAT) ?>"><?= $content ?></script>
 	<?php endforeach ?>
 
 	<?php if ($darkModeValue): ?>
-	<meta name="color-scheme" content="<?= $darkModeValue ?>">
+	<meta name="color-scheme" content="<?= htmlspecialchars($darkModeValue ?? '', ENT_COMPAT) ?>">
 	<?php endif ?>
 	<?php if (!empty($themeColor)): ?>
-	<meta name="theme-color" content="<?= $themeColor ?>">
+	<meta name="theme-color" content="<?= htmlspecialchars($themeColor ?? '', ENT_COMPAT) ?>">
 	<?php endif; ?>
 </head>
-<body data-bs-theme="<?= $darkModeValue ?: '' ?>" class="panopticon-view-<?= $view ?>">
+<body data-bs-theme="<?= htmlspecialchars($darkModeValue ?: '', ENT_COMPAT) ?>" class="panopticon-view-<?= htmlspecialchars($view ?? '', ENT_COMPAT) ?>">
 
 <?php // Page chrome: top header and toolbar. Sticky as a single unit, so the toolbar needs no top offset (GitHub #1025) ?>
 <div id="pnpChrome" class="<?= $stickyChrome ? 'sticky-top' : '' ?>">
@@ -116,7 +116,7 @@ $view          = $this->getContainer()->input->getCmd('view', 'main') ?: 'main';
 				</div>
 			<?php else: ?>
 				<a class="navbar-brand ps-2 d-flex flex-row"
-				   href="<?= Uri::base() ?>">
+				   href="<?= htmlspecialchars(Uri::base() ?? '', ENT_COMPAT) ?>">
 					<?= file_get_contents(APATH_MEDIA . '/images/logo_colour.svg') ?>
 					<div>
 						<?= $text->text('PANOPTICON_APP_TITLE_SHORT') ?>
@@ -228,7 +228,7 @@ $toolbarButtons = $this->getToolbar()->getButtons();
 				<div class="mt-0 mb-0 text-muted d-flex flex-row gap-2">
 					<div>
 						<span class="fab fa-github text-white" aria-hidden="true"></span>
-						<a href="https://github.com/getpanopticon/panopticon" target="_blank">
+						<a href="<?= htmlentities(\Akeeba\Panopticon\Library\Version\SourceCode::url(), ENT_QUOTES, 'UTF-8') ?>" target="_blank">
 							<?= $text->text('PANOPTICON_APP_LBL_SOURCE_CODE') ?>
 						</a>
 					</div>

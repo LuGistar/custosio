@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Controller;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Security\ReturnUrl;
+use Akeeba\Panopticon\Library\User\SessionGuard;
 use Akeeba\Panopticon\Model\Loginfailures;
 use Awf\Mvc\Controller;
 use Awf\User\Exception\InvalidUser;
@@ -24,20 +25,28 @@ class Login extends Controller
 		/** @var LoggerInterface $logger */
 		$logger = $this->container->loggerFactory->get('login');
 
-		// Do not remove. This will throw an error if the database connection is broken.
 		try
 		{
-			$this->container->db->setQuery('SELECT 1')->execute();
+			$this->csrfProtection();
 		}
-		catch (Throwable $e)
+		catch (Exception)
 		{
 			$this->setRedirect(
 				$this->container->router->route('index.php?view=login'),
-				$e->getMessage(),
+				$this->getLanguage()->text('PANOPTICON_APP_ERR_FORM_EXPIRED'),
 				'error'
 			);
 
 			return true;
+		}
+
+		try
+		{
+			$this->container->db->setQuery('SELECT 1')->execute();
+		}
+		catch (Throwable)
+		{
+			throw new \RuntimeException($this->getLanguage()->text('PANOPTICON_APP_ERR_TEMPORARY'), 503);
 		}
 
 		/** @var Loginfailures $loginFailureModel */
@@ -45,12 +54,11 @@ class Login extends Controller
 
 		try
 		{
-			$this->csrfProtection();
-
-			// Get the username and password from the request
-			$username = $this->input->get('username', '', 'raw');
-			$password = $this->input->get('password', '', 'raw');
-			$secret   = $this->input->get('secret', '', 'raw');
+			// Get the username and password from the request. Anything but text is a failed login like any other.
+			[$username, $password, $secret] = array_map(
+				fn(string $key): string => is_string($value = $this->input->get($key, '', 'raw')) ? $value : '',
+				['username', 'password', 'secret']
+			);
 
 			// Make sure password login is allowed
 			if (!$this->getModel()->canUserLoginWithPassword($username))
@@ -74,6 +82,11 @@ class Login extends Controller
 			// Try to log in the user
 			$manager = $this->container->userManager;
 			$manager->loginUser($username, $password, ['secret' => $secret]);
+
+			// This login has not passed the second factor, whatever happened earlier in the same session.
+			$this->container->segment->remove('panopticon.mfa_checked');
+			$this->container->segment->remove('panopticon.mfa.tries');
+			(new SessionGuard($this->container))->stamp($manager->getUser());
 
 			// Check if the user is blocked (e.g. pending registration approval)
 			$loggedInUser = $manager->getUser();
@@ -111,6 +124,11 @@ class Login extends Controller
 		}
 		catch (Exception $e)
 		{
+			if ($e->getCode() === 503)
+			{
+				throw new \RuntimeException($this->getLanguage()->text('PANOPTICON_APP_ERR_TEMPORARY'), 503);
+			}
+
 			$logger->error('Failed login', [
 				'username' => $username, 'error' => $e->getMessage(), 'source' => $e->getFile() . ':' . $e->getLine(),
 			]);

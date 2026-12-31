@@ -26,7 +26,7 @@ $model = $this->getModel();
     @if (!empty($this->renderOptions['help_url']))
         <span class="flex-shrink-1">
         <a
-                href="<?= $this->renderOptions['help_url'] ?>"
+                href="<?= $this->escape($this->renderOptions['help_url']) ?>"
                 class="btn btn-sm btn-secondary"
                 target="_blank"
                 title="@lang('PANOPTICON_MFA_LBL_HELP')"
@@ -64,12 +64,12 @@ $model = $this->getModel();
                 </label>
             @endif
             <div class="col-sm-9 <?= $this->renderOptions['label'] ? '' : 'offset-sm-3' ?>">
-                <input type="<?= $this->renderOptions['input_type'] ?>"
+                <input type="<?= $this->escape($this->renderOptions['input_type']) ?>"
                        name="code"
                        class="form-control"
                        value=""
                        @if (!empty($this->renderOptions['placeholder']))
-                           placeholder="<?= $this->renderOptions['placeholder'] ?>"
+                           placeholder="<?= $this->escape($this->renderOptions['placeholder']) ?>"
                        @endif
                        id="mfaCode"
                 >

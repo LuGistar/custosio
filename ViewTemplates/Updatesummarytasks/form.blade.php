@@ -157,7 +157,7 @@ JS;
             @sprintf(
               'PANOPTICON_UPDATESUMMARYTASKS_LBL_TIMEZONE_NOTICE',
               'https://en.wikipedia.org/wiki/Cron#Cron_expression',
-              (new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName()
+              $this->escape((new DateTimeZone($this->container->appConfig->get('timezone', 'UTC')))->getName())
             )
         </div>
 

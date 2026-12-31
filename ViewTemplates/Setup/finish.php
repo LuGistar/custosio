@@ -31,7 +31,7 @@ defined('AKEEBA') || die;
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_HEAD') ?>
 			</h4>
 			<p>
-				<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_INFO', $this->maxExec) ?>
+				<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_INFO', (int) $this->maxExec) ?>
 			</p>
 			<p>
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_FINISH_MAXEXEC_TOOLOW_CAUTION') ?>
@@ -47,7 +47,7 @@ defined('AKEEBA') || die;
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_FINISH_MAXEXEC_LOW_HEAD') ?>
 			</h4>
 			<p>
-				<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_FINISH_MAXEXEC_LOW_INFO', $this->maxExec) ?>
+				<?= $this->getLanguage()->sprintf('PANOPTICON_SETUP_FINISH_MAXEXEC_LOW_INFO', (int) $this->maxExec) ?>
 			</p>
 			<p>
 				<?= $this->getLanguage()->text('PANOPTICON_SETUP_FINISH_MAXEXEC_LOW_CAUTION') ?>

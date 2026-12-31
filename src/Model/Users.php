@@ -9,11 +9,17 @@ namespace Akeeba\Panopticon\Model;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\AccessDenied;
+use Akeeba\Panopticon\Exception\RegistrationRejected;
 use Akeeba\Panopticon\Factory;
 use Akeeba\Panopticon\Helper\ForbiddenUsernames;
-use Complexify\Complexify;
+use Akeeba\Panopticon\Library\User\AccountLock;
 use Akeeba\Panopticon\Library\MultiFactorAuth\MFATrait;
 use Akeeba\Panopticon\Library\Passkey\PasskeyTrait;
+use Akeeba\Panopticon\Library\Password\PasswordRejected;
+use Akeeba\Panopticon\Library\Password\PasswordStrength;
+use Akeeba\Panopticon\Library\SiteInfo\SiteSecretsFilter;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Akeeba\Panopticon\Model\Trait\UserAvatarTrait;
 use Akeeba\Panopticon\Task\Trait\EmailSendingTrait;
 use Awf\Container\Container;
@@ -38,10 +44,14 @@ use RuntimeException;
  */
 class Users extends DataModel
 {
+	use SafeUserStateTrait;
 	use UserAvatarTrait;
 	use EmailSendingTrait;
 	use PasskeyTrait;
 	use MFATrait;
+
+	/** How long a password reset token can be used, in seconds. */
+	public const PASSWORD_RESET_LIFETIME = 3600;
 
 	public function __construct(?Container $container = null)
 	{
@@ -135,19 +145,21 @@ class Users extends DataModel
 
 		// Check minimum time between password resets
 		$lastReset = $user->getParameters()->get('pwreset.timestamp', null);
-		$minTime   = $appConfig->get('pwreset_mintime', 300);
+		$lastReset = is_numeric($lastReset) ? (int) $lastReset : 0;
+		$minTime   = (int) $appConfig->get('pwreset_mintime', 300);
 
-		if (!empty($lastReset) && is_numeric($lastReset) && $minTime > 0 && time() - intval($lastReset) < $minTime)
+		if ($lastReset > 0 && $minTime > 0 && time() - $lastReset < $minTime)
 		{
 			return;
 		}
 
-		// Check maximum number of password reset attempts
-		$resetCount = $user->getParameters()->get('pwreset.count', 0);
-		$maxCount   = $appConfig->get('pwreset_maxfails', 3);
-
-		if ($resetCount >= $maxCount)
+		// The mailed link must not depend on the Host header of the (anonymous) request, so it needs a configured URL.
+		if (!$this->hasUsableSiteUrl())
 		{
+			Factory::getContainer()->loggerFactory->get('login')->error(
+				'Cannot send the password reset email: set live_site to the URL of this installation.'
+			);
+
 			return;
 		}
 
@@ -158,27 +170,57 @@ class Users extends DataModel
 		$userManager->saveUser($user);
 
 		// Send the email.
-		$data = new Registry();
+		$token = hash_hmac(
+			'sha1',
+			implode(':', [$user->getEmail(), $user->getUsername(), $user->getPassword()]),
+			$pwResetSecret
+		);
+		$data  = new Registry();
 		$data->set('template', 'pwreset');
 		$data->set(
 			'email_variables', [
-				'NAME'     => $user->getName(),
-				'USERNAME' => $user->getUsername(),
-				'EMAIL'    => $user->getEmail(),
-				'USERID'   => $user->getId(),
-				'TOKEN'    => hash_hmac(
-					'sha1',
-					implode(':', [$user->getEmail(), $user->getUsername(), $user->getPassword()]),
-					$pwResetSecret
+				'NAME'      => $user->getName(),
+				'USERNAME'  => $user->getUsername(),
+				'EMAIL'     => $user->getEmail(),
+				'USERID'    => $user->getId(),
+				'TOKEN'     => $token,
+				'RESET_URL' => Factory::getContainer()->router->route(
+					sprintf('index.php?view=users&task=confirmreset&id=%d&token=%s', $user->getId(), $token)
 				),
+				'SITENAME'  => $appConfig->get('fromname', 'Custosio'),
 			]
 		);
 		$data->set('recipient_id', $user->getId());
 
 		$logger = Factory::getContainer()->loggerFactory->get('login');
-		$logger->debug('Sending email pwreset: password reset', $data->toArray());
+		$logData                                 = $data->toArray();
+		$logData['email_variables']['TOKEN']     = '***';
+		$logData['email_variables']['RESET_URL'] = '***';
+		$logger->debug('Sending email pwreset: password reset', $logData);
 
-		$this->enqueueEmail($data, null);
+		// Always queued: sending within the request would make the response time depend on whether the account exists.
+		$this->enqueueEmail($data, null, allowImmediate: false);
+	}
+
+	/**
+	 * Is live_site set to a URL which links in e-mails can be built on, independently of the current request?
+	 */
+	public function hasUsableSiteUrl(): bool
+	{
+		$liveSite = trim((string) Factory::getContainer()->appConfig->get('live_site', ''));
+
+		return preg_match('#^https?://[^/]#i', $liveSite) === 1;
+	}
+
+	/**
+	 * Does the account have API tokens which still work? A password change does not revoke them.
+	 */
+	public function hasEnabledApiTokens(int $userId): bool
+	{
+		/** @var Apitoken $model */
+		$model = Factory::getContainer()->mvcFactory->makeTempModel('Apitoken');
+
+		return $model->getEnabledTokensForUser($userId) !== [];
 	}
 
 	/**
@@ -193,8 +235,8 @@ class Users extends DataModel
 	{
 		$appConfig = Factory::getContainer()->appConfig;
 
-		// Do I have a valid user?
-		if (!$user->getId())
+		// Do I have a valid user? A blocked account (also one waiting for activation or approval) may not.
+		if (!$user->getId() || $user->getParameters()->get('block', false))
 		{
 			return false;
 		}
@@ -233,6 +275,57 @@ class Users extends DataModel
 		}
 
 		return true;
+	}
+
+	private function assertResetRequest(UserInterface $user, string $token): void
+	{
+		if (!$this->canResetPassword($user))
+		{
+			throw new RuntimeException('The user is not allowed to reset their password at this time.');
+		}
+
+		$timestamp            = $user->getParameters()->get('pwreset.timestamp', 0);
+		$pwResetSecretEncoded = $user->getParameters()->get('pwreset.secret', '');
+
+		if (empty($timestamp) || empty($pwResetSecretEncoded))
+		{
+			throw new RuntimeException('The user had not requested a password reset.');
+		}
+
+		if ($timestamp > time())
+		{
+			throw new RuntimeException('Password reset request is in the future.');
+		}
+
+		if (time() - (int) $timestamp >= self::PASSWORD_RESET_LIFETIME)
+		{
+			throw new RuntimeException('The password reset request has expired.');
+		}
+
+		try
+		{
+			$pwResetSecret = @base64_decode((string) $pwResetSecretEncoded);
+		}
+		catch (\Exception)
+		{
+			$pwResetSecret = '';
+		}
+
+		if (empty($pwResetSecret))
+		{
+			throw new RuntimeException('The password reset secret is empty or invalid.');
+		}
+
+		$canonicalToken = hash_hmac(
+			'sha1',
+			implode(':', [$user->getEmail(), $user->getUsername(), $user->getPassword()]),
+			$pwResetSecret
+		);
+
+		if (!hash_equals($canonicalToken, $token))
+		{
+			throw new RuntimeException('The password reset token is invalid.');
+		}
 	}
 
 	/**
@@ -280,55 +373,37 @@ class Users extends DataModel
 			);
 		}
 
-		if (!$this->canResetPassword($user))
-		{
-			throw new RuntimeException('The user is not allowed to reset their password at this time.');
-		}
+		$this->assertResetRequest($user, $token);
 
-		$timestamp            = $user->getParameters()->get('pwreset.timestamp', 0);
-		$pwResetSecretEncoded = $user->getParameters()->get('pwreset.secret', '');
-
-		if (empty($timestamp) || empty($pwResetSecretEncoded))
-		{
-			throw new RuntimeException('The user had not requested a password reset.');
-		}
-
-		if ($timestamp > time())
-		{
-			throw new RuntimeException('Password reset request is in the future.');
-		}
-
-		try
-		{
-			$pwResetSecret = @base64_decode((string) $pwResetSecretEncoded);
-		}
-		catch (\Exception)
-		{
-			$pwResetSecret = '';
-		}
-
-		if (empty($pwResetSecret))
-		{
-			throw new RuntimeException('The password reset secret is empty or invalid.');
-		}
-
-		$canonicalToken = hash_hmac(
-			'sha1',
-			implode(':', [$user->getEmail(), $user->getUsername(), $user->getPassword()]),
-			$pwResetSecret
-		);
-
-		if (!hash_equals($canonicalToken, $token))
-		{
-			throw new RuntimeException('The password reset token is invalid.');
-		}
+		// The token is valid: from here on the person may be told why the password is not acceptable.
+		$this->assertStrongPassword($password);
 
 		// Reset password
-		$user->setPassword($password);
-		$user->getParameters()->set('pwreset.timestamp', null);
-		$user->getParameters()->set('pwreset.secret', null);
-		$user->getParameters()->set('pwreset.count', null);
-		Factory::getContainer()->userManager->saveUser($user);
+		try
+		{
+			$hash = $user->preparePassword($password);
+		}
+		catch (RuntimeException $e)
+		{
+			throw new PasswordRejected($e->getMessage(), 0, $e);
+		}
+
+		$user = (new AccountLock($this->container))->run(function () use ($user, $token, $hash): User {
+			$current = $this->container->userManager->getUser($user->getId());
+
+			if (!$current || !$current->getId())
+			{
+				throw new RuntimeException('No user provided.');
+			}
+
+			$this->assertResetRequest($current, $token);
+			$current->setPreparedPassword($hash);
+			$current->getParameters()->set('pwreset.timestamp', null);
+			$current->getParameters()->set('pwreset.secret', null);
+			$this->container->userManager->saveUser($current);
+
+			return $current;
+		});
 
 		$appConfig = Factory::getContainer()->appConfig;
 		$logger = Factory::getContainer()->loggerFactory->get('login');
@@ -371,6 +446,21 @@ class Users extends DataModel
 	}
 
 	/**
+	 * @throws  PasswordRejected  When the password does not satisfy the password rules
+	 */
+	public function assertStrongPassword(string $password): void
+	{
+		$problem = PasswordStrength::getProblem($password);
+
+		if ($problem !== null)
+		{
+			throw new PasswordRejected(
+				Factory::getContainer()->language->text(PasswordStrength::getLanguageKey($problem))
+			);
+		}
+	}
+
+	/**
 	 * Create a new user registration.
 	 *
 	 * @param   string  $username  The desired username
@@ -391,7 +481,17 @@ class Users extends DataModel
 
 		if (!in_array($registrationType, ['admin', 'self'], true))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_REGISTRATION_DISABLED'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_REGISTRATION_DISABLED'));
+		}
+
+		// Registration is anonymous and mails links, so it needs a configured URL.
+		if (!$this->hasUsableSiteUrl())
+		{
+			$container->loggerFactory->get('login')->error(
+				'Cannot accept user registrations: set live_site to the URL of this installation.'
+			);
+
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_REGISTRATION_UNAVAILABLE'));
 		}
 
 		// Validate username
@@ -399,19 +499,19 @@ class Users extends DataModel
 
 		if (empty($username))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_SETUP_ERR_USER_EMPTYUSERNAME'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_SETUP_ERR_USER_EMPTYUSERNAME'));
 		}
 
 		// Check forbidden usernames
 		if (ForbiddenUsernames::isForbidden($username, $container))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_FORBIDDEN_USERNAME'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_FORBIDDEN_USERNAME'));
 		}
 
 		// Check username uniqueness
 		if ($userManager->getUserByUsername($username) !== null)
 		{
-			throw new RuntimeException(
+			throw new RegistrationRejected(
 				$lang->sprintf('PANOPTICON_USERS_ERR_USERNAME_EXISTS', htmlentities($username))
 			);
 		}
@@ -421,7 +521,7 @@ class Users extends DataModel
 
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false)
 		{
-			throw new RuntimeException(
+			throw new RegistrationRejected(
 				$lang->sprintf('PANOPTICON_USERS_ERR_INVALID_EMAIL', htmlentities($email))
 			);
 		}
@@ -430,15 +530,11 @@ class Users extends DataModel
 		$this->validateEmailDomain($email);
 
 		// Check email uniqueness
-		$db    = $this->getDbo();
-		$query = $db->getQuery(true)
-			->select('COUNT(*)')
-			->from($db->quoteName('#__users'))
-			->where($db->quoteName('email') . ' = ' . $db->quote($email));
+		$db = $this->getDbo();
 
-		if ((int) $db->setQuery($query)->loadResult() > 0)
+		if ($this->isEmailTaken($email))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_EMAIL_EXISTS'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_EMAIL_EXISTS'));
 		}
 
 		// Validate name
@@ -446,39 +542,20 @@ class Users extends DataModel
 
 		if (empty($name))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_EMPTY_NAME'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_EMPTY_NAME'));
 		}
 
 		// Validate password
 		if (empty($password))
 		{
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_NEEDS_PASSWORD'));
+			throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_NEEDS_PASSWORD'));
 		}
 
 		// Validate password complexity
-		$complexify = new Complexify([
-			'minimumChars' => 12,
-			'encoding'     => 'UTF-8',
-		]);
-
-		$result = $complexify->evaluateSecurity($password);
-
-		if (!$result->valid)
-		{
-			if (in_array('banned', $result->errors))
-			{
-				throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_PASSWORD_BANNED'));
-			}
-			elseif (in_array('tooshort', $result->errors))
-			{
-				throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_PASSWORD_TOOSHORT'));
-			}
-
-			throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_PASSWORD_WEAK'));
-		}
+		$this->assertStrongPassword($password);
 
 		// Create the user (blocked by default)
-		$user = new User();
+		$user = $userManager->getUser(0);
 		$user->setUsername($username);
 		$user->setName($name);
 		$user->setEmail($email);
@@ -500,7 +577,36 @@ class Users extends DataModel
 		// Block the user (pending activation or admin approval)
 		$user->getParameters()->set('block', true);
 
-		$userManager->saveUser($user);
+		// The password is hashed by now: nothing slow happens while other registrations wait for the lock.
+		$id = (new AccountLock($container))->run(
+			function () use ($db, $userManager, $user, $username, $email, $lang): int {
+				// Another registration may have taken the name or the address since they were checked above.
+				if ($userManager->getUserByUsername($username) !== null)
+				{
+					throw new RegistrationRejected(
+						$lang->sprintf('PANOPTICON_USERS_ERR_USERNAME_EXISTS', htmlentities($username))
+					);
+				}
+
+				if ($this->isEmailTaken($email))
+				{
+					throw new RegistrationRejected($lang->text('PANOPTICON_USERS_ERR_EMAIL_EXISTS'));
+				}
+
+				$userManager->saveUser($user);
+
+				// saveUser() does not set the ID of a new record on the object; the emails and their links need it.
+				$query = $db->getQuery(true)
+					->select('MAX(' . $db->quoteName('id') . ')')
+					->from($db->quoteName('#__users'))
+					->where($db->quoteName('username') . ' = ' . $db->quote($username))
+					->where($db->quoteName('email') . ' = ' . $db->quote($email));
+
+				return (int) $db->setQuery($query)->loadResult();
+			}
+		);
+
+		$user = $userManager->getUser($id);
 
 		// Send appropriate email
 		if ($registrationType === 'admin')
@@ -578,15 +684,22 @@ class Users extends DataModel
 			return false;
 		}
 
-		// Verify the HMAC token
-		try
-		{
-			$secret = base64_decode($secretEncoded);
-		}
-		catch (\Throwable)
+		return $this->isActivationToken($user, $token);
+	}
+
+	/**
+	 * Is this the activation token which was sent to the user?
+	 */
+	public function isActivationToken(User $user, string $token): bool
+	{
+		$secretEncoded = (string) $user->getParameters()->get('registration.secret', '');
+
+		if ($secretEncoded === '')
 		{
 			return false;
 		}
+
+		$secret = base64_decode($secretEncoded);
 
 		$expectedToken = hash_hmac(
 			'sha1',
@@ -602,25 +715,37 @@ class Users extends DataModel
 	 *
 	 * @param   User  $user  The user to activate
 	 *
-	 * @return  void
+	 * @return  bool  Whether the account was still awaiting this activation.
 	 */
-	public function activateRegistration(User $user): void
+	public function activateRegistration(User $user): bool
 	{
-		$container = Factory::getContainer();
+		$current = (new AccountLock($this->container))->run(function () use ($user): ?User {
+			$current = $this->pendingRegistration($user);
+			$config  = $this->container->appConfig;
 
-		// Unblock user
-		$user->getParameters()->set('block', false);
+			if (!$current || $current->getParameters()->get('registration.type') !== 'self'
+				|| !$current->getParameters()->get('registration.secret')
+				|| (int) $current->getParameters()->get('registration.activation_tries') >= (int) $config->get('user_registration_activation_tries', 3)
+				|| time() > (int) $current->getParameters()->get('registration.created') + 86400 * (int) $config->get('user_registration_activation_days', 7))
+			{
+				return null;
+			}
 
-		// Clear registration parameters
-		$user->getParameters()->set('registration.created', null);
-		$user->getParameters()->set('registration.type', null);
-		$user->getParameters()->set('registration.activation_tries', null);
-		$user->getParameters()->set('registration.secret', null);
+			$current->getParameters()->set('block', false);
+			$this->clearRegistrationParameters($current);
+			$this->container->userManager->saveUser($current);
 
-		$container->userManager->saveUser($user);
+			return $current;
+		});
 
-		// Send approval email
-		$this->sendRegistrationApprovedEmail($user);
+		if (!$current)
+		{
+			return false;
+		}
+
+		$this->sendRegistrationApprovedEmail($current);
+
+		return true;
 	}
 
 	/**
@@ -661,20 +786,16 @@ class Users extends DataModel
 				$params = new Registry($userRecord->parameters);
 				$created = (int) $params->get('registration.created', 0);
 
-				if ($created > 0 && $created < $maxTime)
+				$user = $container->userManager->getUser($userRecord->id);
+
+				// An account which is no longer blocked has been approved; its registration values are obsolete.
+				if (!$user->getParameters()->get('block', false))
 				{
-					$user = $container->userManager->getUser($userRecord->id);
-
-					// Send expired notification
-					$this->sendRegistrationExpiredEmail($user);
-
-					// Delete the user
-					$deleteQuery = $db->getQuery(true)
-						->delete($db->quoteName('#__users'))
-						->where($db->quoteName('id') . ' = ' . (int) $userRecord->id);
-
-					$db->setQuery($deleteQuery)->execute();
-
+					$this->clearRegistrationParameters($user);
+					$container->userManager->saveUser($user);
+				}
+				elseif ($created > 0 && $created < $maxTime && $this->sendExpiredAndDelete($user))
+				{
 					$deleted++;
 				}
 			}
@@ -707,39 +828,171 @@ class Users extends DataModel
 
 		$regType = $user->getParameters()->get('registration.type', null);
 
+		$this->clearRegistrationParameters($user);
+
+		Factory::getContainer()->userManager->saveUser($user);
+
+		// Only accounts which waited for an administrator are told about the approval.
 		if ($regType !== 'admin')
 		{
 			return;
 		}
-
-		// Clear registration parameters
-		$user->getParameters()->set('registration.created', null);
-		$user->getParameters()->set('registration.type', null);
-		$user->getParameters()->set('registration.activation_tries', null);
-
-		Factory::getContainer()->userManager->saveUser($user);
 
 		// Send approval email
 		$this->sendRegistrationApprovedEmail($user);
 	}
 
 	/**
-	 * Send an expiration email and delete the user.
+	 * Block an account, or unblock it (which also approves a pending registration).
+	 *
+	 * @param   int   $id       The account
+	 * @param   bool  $blocked  The new state
+	 *
+	 * @return  bool  True if the state changed
+	 * @throws  RuntimeException  When the account does not exist, or must not be blocked
+	 */
+	public function setBlocked(int $id, bool $blocked): bool
+	{
+		$container   = Factory::getContainer();
+		$userManager = $container->userManager;
+		$lang        = $container->language;
+
+		// Under the lock: two Super Users blocking each other at the same time must not leave none.
+		[$changed, $user, $wasBlocked] = (new AccountLock($container))->run(
+			function () use ($id, $blocked, $userManager, $lang): array {
+				$actor = $this->getActingUser();
+
+				if ($actor !== null && !$actor->getPrivilege('panopticon.super'))
+				{
+					throw new AccessDenied();
+				}
+
+				$user = $id > 0 ? $userManager->getUser($id) : null;
+
+				if ($user === null || (int) $user->getId() !== $id)
+				{
+					throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_NO_SUCH_USER'), 404);
+				}
+
+				$wasBlocked = (bool) $user->getParameters()->get('block', false);
+
+				if ($wasBlocked === $blocked)
+				{
+					// An account awaiting approval stays as it is. An activation link must stop working, though.
+					if (!$blocked || $user->getParameters()->get('registration.type') !== 'self')
+					{
+						return [false, $user, $wasBlocked];
+					}
+				}
+				elseif ($blocked)
+				{
+					if ($id === (int) $userManager->getUser()->getId())
+					{
+						throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_CANT_BLOCK_YOURSELF'), 403);
+					}
+
+					if ($this->isLastSuperUserAccount($id))
+					{
+						throw new RuntimeException($lang->text('PANOPTICON_USERS_ERR_CANT_BLOCK_LAST_SUPER'), 403);
+					}
+				}
+
+				if ($blocked)
+				{
+					// Left-over values would let the old activation link or the clean-up task act on the account.
+					$this->clearRegistrationParameters($user);
+				}
+
+				$user->getParameters()->set('block', $blocked);
+				$userManager->saveUser($user);
+
+				return [true, $user, $wasBlocked];
+			}
+		);
+
+		if ($changed)
+		{
+			$this->handleAdminApproval($user, $wasBlocked, $blocked);
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * Send an expiration email and delete the user, unless the stored account is no longer blocked.
 	 *
 	 * @param   User  $user  The user to expire
 	 *
-	 * @return  void
+	 * @return  bool  True if the account was deleted
 	 */
-	public function sendExpiredAndDelete(User $user): void
+	public function sendExpiredAndDelete(User $user): bool
 	{
-		$this->sendRegistrationExpiredEmail($user);
+		$current = (new AccountLock($this->container))->run(function () use ($user): ?User {
+			$current = $this->pendingRegistration($user);
 
-		$db = $this->getDbo();
+			if ($current)
+			{
+				$this->container->userManager->deleteUser($current->getId());
+			}
+
+			return $current;
+		});
+
+		if (!$current)
+		{
+			return false;
+		}
+
+		$this->sendRegistrationExpiredEmail($current);
+
+		return true;
+	}
+
+	/** Recheck the identity and the pending registration under AccountLock. */
+	private function pendingRegistration(User $expected): ?User
+	{
+		$current = $this->container->userManager->getUser($expected->getId());
+
+		if (!$current || !$current->getId() || !$current->getParameters()->get('block')
+			|| !$current->getParameters()->get('registration.created')
+			|| $current->getUsername() !== $expected->getUsername()
+			|| $current->getEmail() !== $expected->getEmail()
+			|| $current->getPassword() !== $expected->getPassword())
+		{
+			return null;
+		}
+
+		foreach (['registration.created', 'registration.type', 'registration.secret'] as $key)
+		{
+			if ($current->getParameters()->get($key) !== $expected->getParameters()->get($key))
+			{
+				return null;
+			}
+		}
+
+		return $current;
+	}
+
+	private function isEmailTaken(string $email): bool
+	{
+		$db    = $this->getDbo();
 		$query = $db->getQuery(true)
-			->delete($db->quoteName('#__users'))
-			->where($db->quoteName('id') . ' = ' . (int) $user->getId());
+			->select('COUNT(*)')
+			->from($db->quoteName('#__users'))
+			->where($db->quoteName('email') . ' = ' . $db->quote($email));
 
-		$db->setQuery($query)->execute();
+		return (int) $db->setQuery($query)->loadResult() > 0;
+	}
+
+	/**
+	 * Remove the values which mark an account as a pending registration.
+	 */
+	private function clearRegistrationParameters(User $user): void
+	{
+		foreach (['created', 'type', 'activation_tries', 'secret'] as $key)
+		{
+			$user->getParameters()->set('registration.' . $key, null);
+		}
 	}
 
 	/**
@@ -808,8 +1061,8 @@ class Users extends DataModel
 			'NAME'     => $user->getName(),
 			'USERNAME' => $user->getUsername(),
 			'EMAIL'    => $user->getEmail(),
-			'SITENAME' => $container->appConfig->get('fromname', 'Panopticon'),
-			'SITEURL'  => Uri::base(),
+			'SITENAME' => $container->appConfig->get('fromname', 'Custosio'),
+			'SITEURL'  => Uri::base(false, $container),
 		]);
 		$data->set('recipient_id', $user->getId());
 
@@ -828,15 +1081,15 @@ class Users extends DataModel
 		$container = Factory::getContainer();
 		$data      = new Registry();
 
-		$adminUrl = Uri::base() . $container->router->route('index.php?view=users');
+		$adminUrl = $container->router->route('index.php?view=users');
 
 		$data->set('template', 'registration_notify_admin');
 		$data->set('email_variables', [
 			'NAME'      => $user->getName(),
 			'USERNAME'  => $user->getUsername(),
 			'EMAIL'     => $user->getEmail(),
-			'SITENAME'  => $container->appConfig->get('fromname', 'Panopticon'),
-			'SITEURL'   => Uri::base(),
+			'SITENAME'  => $container->appConfig->get('fromname', 'Custosio'),
+			'SITEURL'   => Uri::base(false, $container),
 			'ADMIN_URL' => $adminUrl,
 		]);
 		$data->set('audience', 'superusers');
@@ -869,7 +1122,7 @@ class Users extends DataModel
 		$container->userManager->saveUser($user);
 
 		// Build the activation URL
-		$activationUrl = Uri::base() . $container->router->route(
+		$activationUrl = $container->router->route(
 			sprintf(
 				'index.php?view=users&task=activate&id=%d&token=%s',
 				$user->getId(),
@@ -885,8 +1138,8 @@ class Users extends DataModel
 			'EMAIL'          => $user->getEmail(),
 			'ACTIVATION_URL' => $activationUrl,
 			'TOKEN'          => $token,
-			'SITENAME'       => $appConfig->get('fromname', 'Panopticon'),
-			'SITEURL'        => Uri::base(),
+			'SITENAME'       => $appConfig->get('fromname', 'Custosio'),
+			'SITEURL'        => Uri::base(false, $container),
 			'EXPIRY_DAYS'    => (string) (int) $appConfig->get('user_registration_activation_days', 7),
 		]);
 		$data->set('recipient_id', $user->getId());
@@ -906,15 +1159,15 @@ class Users extends DataModel
 		$container = Factory::getContainer();
 		$data      = new Registry();
 
-		$loginUrl = Uri::base() . $container->router->route('index.php?view=login');
+		$loginUrl = $container->router->route('index.php?view=login');
 
 		$data->set('template', 'registration_approved');
 		$data->set('email_variables', [
 			'NAME'      => $user->getName(),
 			'USERNAME'  => $user->getUsername(),
 			'EMAIL'     => $user->getEmail(),
-			'SITENAME'  => $container->appConfig->get('fromname', 'Panopticon'),
-			'SITEURL'   => Uri::base(),
+			'SITENAME'  => $container->appConfig->get('fromname', 'Custosio'),
+			'SITEURL'   => Uri::base(false, $container),
 			'LOGIN_URL' => $loginUrl,
 		]);
 		$data->set('recipient_id', $user->getId());
@@ -939,10 +1192,19 @@ class Users extends DataModel
 			'NAME'     => $user->getName(),
 			'USERNAME' => $user->getUsername(),
 			'EMAIL'    => $user->getEmail(),
-			'SITENAME' => $container->appConfig->get('fromname', 'Panopticon'),
-			'SITEURL'  => Uri::base(),
+			'SITENAME' => $container->appConfig->get('fromname', 'Custosio'),
+			// Anyone can trigger this email, so never take the address from the request.
+			'SITEURL'  => $this->hasUsableSiteUrl() ? Uri::base(false, $container) : '',
 		]);
 		$data->set('recipient_id', $user->getId());
+		// The account is deleted before a queued email is sent, so the address has to travel with the email.
+		$data->set(
+			'recipient', [
+				'email'    => $user->getEmail(),
+				'name'     => $user->getName(),
+				'language' => (string) $user->getParameters()->get('language', ''),
+			]
+		);
 
 		$this->enqueueEmail($data, null);
 	}
@@ -1085,8 +1347,12 @@ class Users extends DataModel
 		{
 			$siteNode = $sitesNode->addChild('site');
 			$siteNode->addChild('id', (string) $site->id);
-			$siteNode->addChild('name', htmlspecialchars($site->name, ENT_XML1));
-			$siteNode->addChild('url', htmlspecialchars($site->url, ENT_XML1));
+			$keepCredentials = $user->canManageSite((int) $site->id);
+			$name            = $keepCredentials ? $site->name : SiteSecretsFilter::text($site->name, $site->url);
+			$url             = $keepCredentials ? $site->url : SiteSecretsFilter::url($site->url);
+
+			$siteNode->addChild('name', htmlspecialchars($name, ENT_XML1));
+			$siteNode->addChild('url', htmlspecialchars($url, ENT_XML1));
 			$siteNode->addChild('created_on', $site->created_on ?? '');
 		}
 
@@ -1134,12 +1400,56 @@ class Users extends DataModel
 		return $xml->asXML();
 	}
 
+	/**
+	 * Deleting an account and the checks before it happen under the lock, see onBeforeDelete().
+	 */
+	public function delete($id = null)
+	{
+		return (new AccountLock($this->container))->run(fn() => parent::delete($id));
+	}
+
+	/**
+	 * The account which is making a change, as it is stored now. Call this under the lock: the account of the request
+	 * was read before it, and may have been blocked or lost its permissions since.
+	 *
+	 * @return  User|null  NULL if nobody is logged in (command line)
+	 * @throws  RuntimeException  When the account does not exist any more, or is blocked
+	 */
+	public function getActingUser(): ?User
+	{
+		$userManager = $this->container->userManager;
+		$id          = (int) $userManager->getUser()->getId();
+
+		if ($id <= 0)
+		{
+			return null;
+		}
+
+		$actor = $userManager->getUser($id);
+
+		if ($actor === null || (int) $actor->getId() !== $id || $actor->getParameters()->get('block', false)
+			|| $actor->getPassword() !== $userManager->getUser()->getPassword())
+		{
+			throw new AccessDenied();
+		}
+
+		return $actor;
+	}
+
 	protected function onBeforeDelete($id): void
 	{
 		$mySelf = $this->container->userManager->getUser();
 
 		// Allow self-deletion when the self_delete state flag is set
 		$selfDelete = (bool) $this->getState('self_delete', false);
+
+		// Only Super Users delete other accounts.
+		$actor = $this->getActingUser();
+
+		if ($actor !== null && !($selfDelete && $id == $mySelf->getId()) && !$actor->getPrivilege('panopticon.super'))
+		{
+			throw new AccessDenied();
+		}
 
 		if ($selfDelete && $id == $mySelf->getId())
 		{
@@ -1168,7 +1478,10 @@ class Users extends DataModel
 		}
 	}
 
-	private function isLastSuperUserAccount(int $id): bool
+	/**
+	 * Is this a Super User, and is there no other Super User who can still log in?
+	 */
+	public function isLastSuperUserAccount(int $id): bool
 	{
 		$thatUser = $this->container->userManager->getUser($id);
 
@@ -1180,13 +1493,19 @@ class Users extends DataModel
 		$db    = $this->getDbo();
 		$query = $db
 			->getQuery(true)
-			->select('COUNT(*)')
-			->from('#__users')
-			->where($db->quoteName('id') . ' != ' . $db->quote((int) $id));
-		$query->where($query->jsonExtract($db->quoteName('parameters'), '$.acl.panopticon.super') . ' = TRUE');
+			->select($db->quoteName('parameters'))
+			->from($db->quoteName('#__users'))
+			->where($db->quoteName('id') . ' != ' . $db->quote((int) $id))
+			->where($this->container->accessPolicy->superuserCondition());
 
-		$howManySuperUsersLeft = $db->setQuery($query)->loadResult() ?: 0;
+		foreach ($db->setQuery($query)->loadColumn() ?: [] as $parameters)
+		{
+			if (!(new Registry($parameters))->get('block', false))
+			{
+				return false;
+			}
+		}
 
-		return $howManySuperUsersLeft < 1;
+		return true;
 	}
 }

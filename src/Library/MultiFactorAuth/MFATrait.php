@@ -16,7 +16,22 @@ use Exception;
 
 trait MFATrait
 {
+	/** Views which the forced set-up redirections leave alone. */
 	private $mfaAllowedViews = ['cron', 'captive', 'mfamethods', 'passkeys', 'login', 'logout', 'policies', 'userconsent'];
+
+	/**
+	 * What is reachable while the second factor is still outstanding, as view => tasks (NULL: all tasks).
+	 *
+	 * Everything which is not listed leads to the captive page. Do not add anything which shows or changes data of the
+	 * account or of the installation.
+	 */
+	private $preMfaAccess = [
+		'captive'  => null,
+		'login'    => null,
+		'cron'     => null,
+		'passkeys' => ['challenge', 'login'],
+		'policies' => ['', 'default', 'tos', 'privacy'],
+	];
 
 	/**
 	 * Does the user need to add any new MFA records to have at least one valid record?
@@ -40,8 +55,9 @@ trait MFATrait
 
 		if ($lastUserId != $user->getId())
 		{
-			$lastUserId = $user->getId();
+			// The ID last: a failed read must not leave the cache looking filled.
 			$records    = Helper::getUserMfaRecords($this->getContainer(), $user->getId());
+			$lastUserId = $user->getId();
 		}
 
 		// No MFA Methods?
@@ -96,8 +112,9 @@ trait MFATrait
 
 		if ($lastUserId != $user->getId())
 		{
-			$lastUserId = $user->getId();
+			// The ID last: a failed read must not leave the cache looking filled.
 			$records    = Helper::getUserMfaRecords($this->getContainer(), $user->getId());
+			$lastUserId = $user->getId();
 		}
 
 		// No MFA Methods? Then we obviously don't need to display a Captive login page.
@@ -155,10 +172,12 @@ trait MFATrait
 			return false;
 		}
 
-		// Always allow access to the cron, captive, MFA method select, login, and logout pages
-		$view = strtolower(Factory::getContainer()->input->get('view', 'main'));
+		$input = Factory::getContainer()->input;
+		$view  = strtolower($input->get('view', 'main'));
 
-		if (in_array($view, $this->mfaAllowedViews))
+		if (array_key_exists($view, $this->preMfaAccess)
+		    && ($this->preMfaAccess[$view] === null
+		        || in_array(strtolower($input->getCmd('task', '')), $this->preMfaAccess[$view], true)))
 		{
 			return false;
 		}

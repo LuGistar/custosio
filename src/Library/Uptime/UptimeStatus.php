@@ -33,4 +33,17 @@ class UptimeStatus extends AbstractDataShape
 	protected bool $isScheduled = false;
 
 	protected ?string $detailsUrl = null;
+
+	public function __construct($array = [])
+	{
+		parent::__construct($array);
+
+		$this->setDetailsUrl($this->detailsUrl);
+	}
+
+	/** The URL is supplied by a third party integration and used as a link: only web addresses are accepted. */
+	protected function setDetailsUrl(?string $url): void
+	{
+		$this->detailsUrl = preg_match('#^https?://#i', $url ?? '') ? $url : null;
+	}
 }

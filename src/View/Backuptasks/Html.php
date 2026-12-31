@@ -90,7 +90,7 @@ JS;
 
 		try
 		{
-			$profiles = $profilesBySite[$this->site->id] ??= $this->site->akeebaBackupGetProfiles(true);
+			$profiles = $profilesBySite[$this->site->id] ??= $this->site->akeebaBackupGetProfiles(true, false);
 		}
 		catch (AkeebaBackupNoInfoException)
 		{

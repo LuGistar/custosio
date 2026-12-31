@@ -13,6 +13,7 @@ use Akeeba\Panopticon\Library\Enumerations\CMSType;
 use Akeeba\Panopticon\Library\Enumerations\IntegrityState;
 use Akeeba\Panopticon\Library\Enumerations\JoomlaUpdateRunState;
 use Akeeba\Panopticon\Library\Enumerations\WordPressUpdateRunState;
+use Akeeba\Panopticon\Library\SiteInfo\ChecksumSource;
 use Akeeba\Panopticon\Library\SiteInfo\CoreChecksumsState;
 use Akeeba\Panopticon\Library\Toolbar\DropdownButton;
 use Akeeba\Panopticon\Model\Site;
@@ -99,6 +100,8 @@ class Html extends DataViewHtml
 	protected ?bool $coreChecksumsLastStatus = null;
 
 	protected IntegrityState $coreChecksumsState = IntegrityState::NeverRun;
+
+	protected bool $coreChecksumsSourceConfigured = false;
 
 	protected bool $coreChecksumsLatestAttemptFailed = false;
 
@@ -332,7 +335,7 @@ class Html extends DataViewHtml
 		$useCache = !$this->item->getState('akeebaBackupForce', false, 'bool');
 		try
 		{
-			$profiles ??= $this->getModel()->akeebaBackupGetProfiles($useCache);
+			$profiles ??= $this->getModel()->akeebaBackupGetProfiles($useCache, false);
 		}
 		catch (Exception)
 		{
@@ -493,8 +496,9 @@ class Html extends DataViewHtml
 			$this->backupRecords  = $this->item->akeebaBackupGetBackups(
 				$useCache, $this->item->getState('akeebaBackupFrom', 0, 'int'),
 				$this->item->getState('akeebaBackupLimit', 20, 'int'),
+				persist: false
 			);
-			$this->backupProfiles = $this->item->akeebaBackupGetProfiles($useCache);
+			$this->backupProfiles = $this->item->akeebaBackupGetProfiles($useCache, false);
 		}
 		catch (Throwable $e)
 		{
@@ -528,7 +532,11 @@ class Html extends DataViewHtml
 			$lastStatus                       = $this->siteConfig->get('core.coreChecksums.lastStatus', null);
 			$this->coreChecksumsLastStatus    = $lastStatus === null ? null : (bool) $lastStatus;
 
-			$integrity = CoreChecksumsState::fromConfig($this->siteConfig, $this->item->cmsType());
+			$this->coreChecksumsSourceConfigured = ChecksumSource::fromConfig($this->container->appConfig) !== null;
+
+			$integrity = CoreChecksumsState::fromConfig(
+				$this->siteConfig, $this->item->cmsType(), $this->coreChecksumsSourceConfigured
+			);
 
 			if ($integrity !== null)
 			{

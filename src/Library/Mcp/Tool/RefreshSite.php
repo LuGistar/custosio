@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Library\Mcp\Tool;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteRefreshFailed;
 use Akeeba\Panopticon\Library\Enumerations\ApiScope;
 use Akeeba\Panopticon\Library\Mcp\AbstractTool;
 use Akeeba\Panopticon\Model\AuditLog;
@@ -66,9 +67,15 @@ class RefreshSite extends AbstractTool
 		{
 			$site->doRefreshSiteInformation();
 		}
-		catch (\Throwable $e)
+		catch (SiteRefreshFailed $e)
 		{
 			throw new \RuntimeException('Failed to refresh site information: ' . $e->getMessage());
+		}
+		catch (\Throwable $e)
+		{
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+
+			throw new \RuntimeException('Failed to refresh site information.');
 		}
 
 		AuditLog::record(

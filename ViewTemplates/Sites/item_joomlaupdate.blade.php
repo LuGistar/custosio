@@ -42,7 +42,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
 	<?php
 	$siteInfoLastErrorModalID = 'silem-' . hash('md5', 'joomlaupdate-' . $this->item->id); ?>
     <div class="btn btn-danger btn-sm px-1 py-0" aria-hidden="true"
-         data-bs-toggle="modal" data-bs-target="#{{ $siteInfoLastErrorModalID }}"
+         data-bs-toggle="modal" data-bs-target="#{{{ $siteInfoLastErrorModalID }}}"
     >
         <span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -50,13 +50,13 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
               data-bs-content="{{{ $lastError }}}"></span>
     </div>
 
-    <div class="modal fade" id="{{ $siteInfoLastErrorModalID }}"
-         tabindex="-1" aria-labelledby="{{ $siteInfoLastErrorModalID }}_label" aria-hidden="true">
+    <div class="modal fade" id="{{{ $siteInfoLastErrorModalID }}}"
+         tabindex="-1" aria-labelledby="{{{ $siteInfoLastErrorModalID }}}_label" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5"
-                        id="{{ $siteInfoLastErrorModalID }}_label">
+                        id="{{{ $siteInfoLastErrorModalID }}}_label">
                         @lang('PANOPTICON_MAIN_SITES_LBL_ERROR_SITEINFO')
                     </h1>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -166,7 +166,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
             </h4>
             <p class="my-1 fw-medium">
                 <span class="fa fa-fw fa-skull" aria-hidden="true"></span>
-                @sprintf('PANOPTICON_SITE_LBL_JUPDATE_EOL_MAJOR', $versionFamilyInfo?->series)
+                @sprintf('PANOPTICON_SITE_LBL_JUPDATE_EOL_MAJOR', $this->escape($versionFamilyInfo?->series))
             </p>
             {{-- Is there a new version available, which cannot be installed? --}}
             @if (version_compare($latestVersion, $currentVersion, 'lt'))
@@ -183,7 +183,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
             <span class="fa fa-fw fa-warning" aria-hidden="true"></span>
             @sprintf(
                 'PANOPTICON_SITE_LBL_JUPDATE_EOL_DATE',
-                $versionFamilyInfo?->series,
+                $this->escape($versionFamilyInfo?->series),
                 $this->formatDate($eolDate)
             )
         </p>
@@ -194,7 +194,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
             </h4>
             <p class="my-1 fw-medium">
                 <span class="fa fa-fw fa-book-dead" aria-hidden="true"></span>
-                @sprintf('PANOPTICON_SITE_LBL_JUPDATE_EOL_MINOR', $versionCurrent?->versionFamily())
+                @sprintf('PANOPTICON_SITE_LBL_JUPDATE_EOL_MINOR', $this->escape($versionCurrent?->versionFamily()))
             </p>
             {{-- Is there a new version available, which cannot be installed? --}}
             @if (version_compare($latestVersion, $currentVersion, 'lt'))
@@ -228,7 +228,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
                 <span class="fa fa-fw fa-warning" aria-hidden="true"></span>
                 @sprintf(
                     'PANOPTICON_SITE_LBL_JUPDATE_SECURITY_DATE',
-                    $versionFamilyInfo?->series,
+                    $this->escape($versionFamilyInfo?->series),
                     $this->formatDate($supportDate),
                     $this->formatDate($eolDate)
                 )
@@ -238,7 +238,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
                 <span class="fa fa-fw fa-check-circle" aria-hidden="true"></span>
                 @sprintf(
                     'PANOPTICON_SITE_LBL_JUPDATE_LAST_STABLE_DATE',
-                   $versionFamilyInfo?->series,
+                   $this->escape($versionFamilyInfo?->series),
                     $this->formatDate($supportDate),
                     $this->formatDate($eolDate)
                 )
@@ -248,7 +248,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
                 <span class="fa fa-fw fa-check-circle" aria-hidden="true"></span>
                 @sprintf(
                     'PANOPTICON_SITE_LBL_JUPDATE_STABLE_DATE',
-                   $versionCurrent?->versionFamily(),
+                   $this->escape($versionCurrent?->versionFamily()),
                     $this->formatDate($supportDate),
                     $this->formatDate($branchEolDate)
                 )
@@ -346,7 +346,7 @@ $isSecurity               = $versionFamilyInfo?->security ?? null;
         <div class="alert alert-warning mt-4">
             <h4 class="alert-heading fs-5">
                 <span class="fa fa-arrows-to-eye fa-fw" aria-hidden="true"></span>
-                @sprintf('PANOPTICON_SITE_LBL_TEMPLATE_OVERRIDES_CHANGED_N', $overridesChanged)
+                @sprintf('PANOPTICON_SITE_LBL_TEMPLATE_OVERRIDES_CHANGED_N', $this->escape($overridesChanged))
             </h4>
             <p class="mt-2 mb-0 py-1">
                 <a href="@route(sprintf('index.php?view=overrides&site_id=%d', $this->item->id))"

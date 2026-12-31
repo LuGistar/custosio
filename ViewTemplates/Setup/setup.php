@@ -28,7 +28,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="text" class="form-control" id="name" name="user_name"
-			       value="<?= $this->params['user.name'] ?>">
+			       value="<?= $this->escape($this->params['user.name']) ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_USER_NAME_HELP') ?>
@@ -41,7 +41,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="email" class="form-control" id="email" name="user_email"
-			       value="<?= $this->params['user.email'] ?>">
+			       value="<?= $this->escape($this->params['user.email']) ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_USER_EMAIL_HELP') ?>
@@ -54,7 +54,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="text" class="form-control" id="username" name="user_username"
-			       value="<?= $this->params['user.username'] ?>">
+			       value="<?= $this->escape($this->params['user.username']) ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_USER_USERNAME_HELP') ?>
@@ -67,7 +67,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="password" class="form-control" id="password" name="user_password"
-			       value="<?= $this->params['user.password'] ?>">
+			       value="<?= $this->escape($this->params['user.password']) ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_USER_PASSWORD_HELP') ?>
@@ -80,7 +80,7 @@ defined('AKEEBA') || die;
 		</label>
 		<div class="col-sm-9">
 			<input type="password" class="form-control" id="password2" name="user_password2"
-			       value="<?= $this->params['user.password2'] ?>">
+			       value="<?= $this->escape($this->params['user.password2']) ?>">
 		</div>
 		<div class="form-text collapse">
 			<?= $this->getLanguage()->text('PANOPTICON_SETUP_LBL_USER_PASSWORD2_HELP') ?>

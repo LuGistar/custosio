@@ -40,7 +40,7 @@ call_user_func(function () {
 	Factory::getApplication();
 
 	$application = new Application();
-	$application->setName('Akeeba Panopticon CLI');
+	$application->setName('Custosio CLI');
 	$application->setVersion(AKEEBA_PANOPTICON_VERSION);
 
 	// Automatically populate the commands

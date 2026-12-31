@@ -28,9 +28,9 @@ if ($this->phpVersionInfo === null || $this->phpVersionInfo->unknown)
             @sprintf(
                 'PANOPTICON_MAIN_PHP_EOL_BODY',
                 PHP_VERSION,
-                $this->phpVersionInfo->dates->eol->format($this->getLanguage()->text('DATE_FORMAT_LC')),
-                (new PhpVersion())->getMinimumSupportedBranch(),
-                (new PhpVersion())->getRecommendedSupportedBranch()
+                $this->escape($this->phpVersionInfo->dates->eol->format($this->getLanguage()->text('DATE_FORMAT_LC'))),
+                $this->escape((new PhpVersion())->getMinimumSupportedBranch()),
+                $this->escape((new PhpVersion())->getRecommendedSupportedBranch())
             )
         </p>
     </div>
@@ -45,8 +45,8 @@ if ($this->phpVersionInfo === null || $this->phpVersionInfo->unknown)
                 @sprintf(
                     'PANOPTICON_MAIN_PHP_SECURITY_BODY',
                     PHP_VERSION,
-                    $this->phpVersionInfo->dates->eol->format($this->getLanguage()->text('DATE_FORMAT_LC')),
-                    (new PhpVersion())->getRecommendedSupportedBranch()
+                    $this->escape($this->phpVersionInfo->dates->eol->format($this->getLanguage()->text('DATE_FORMAT_LC'))),
+                    $this->escape((new PhpVersion())->getRecommendedSupportedBranch())
                 )
             </p>
         </details>
@@ -62,7 +62,7 @@ if ($this->phpVersionInfo === null || $this->phpVersionInfo->unknown)
                 @sprintf(
                     'PANOPTICON_MAIN_PHP_UPDATE_BODY',
                     PHP_VERSION,
-                    $this->phpVersionInfo->latest
+                    $this->escape($this->phpVersionInfo->latest)
                 )
             </p>
         </details>

@@ -66,6 +66,9 @@ $hasError                = !empty(trim($this->siteConfig->get('core.lastErrorMes
 
                 @lang('PANOPTICON_SITE_LBL_PHP_MISSING_INFO')
             </div>
+        @elseif(!$phpVersion->isEnabled())
+            <h3 class="h5">@sprintf('PANOPTICON_SITE_LBL_PHP_PHP', $this->escape($php))</h3>
+            <p class="text-muted">@lang('PANOPTICON_SITE_LBL_EOL_LOOKUPS_OFF')</p>
         @elseif($isUnknown)
             <div class="alert alert-info">
                 <h3 class="alert-heading h5 m-0 mb-2">

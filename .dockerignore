@@ -1,5 +1,6 @@
 ### Application stuff
 config.php
+/config/
 /cache/**
 !/cache/.htaccess
 !/cache/web.config
@@ -10,6 +11,14 @@ config.php
 !/log/.htaccess
 !/log/web.config
 /.htaccess
+
+### Backups and rescue copies an operator may have put next to the sources
+/rescue
+/*.sql
+/*.sql.*
+/custosio-backup-*
+/backup-*
+/config.php.*
 
 ### User code dir
 /user_code/*
@@ -24,8 +33,12 @@ config.php
 /assets
 !/assets/php.ini
 !/assets/docker-entrypoint.sh
+!/assets/docker-slim.sh
+!/assets/Caddyfile
+!/assets/apache-panopticon.conf
 /build
 /release
+/scripts
 /src/.not_docker
 /.dockerignore
 /.editorconfig

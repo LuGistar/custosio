@@ -11,7 +11,6 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Factory;
-use Akeeba\Panopticon\Library\Cache\CallbackController;
 use Akeeba\Panopticon\Library\Version\Version;
 use DateInterval;
 use DateTime;
@@ -20,6 +19,8 @@ use GuzzleHttp\ClientInterface;
 
 class PhpVersion
 {
+	use EolDataTrait;
+
 	private const API_ENDPOINT = 'https://endoflife.date/api/php.json';
 
 	private DateTime $expiration;
@@ -28,11 +29,12 @@ class PhpVersion
 	{
 		$this->container ??= Factory::getContainer();
 
+		$today            = $this->container->dateFactory();
+		$this->expiration = (clone $today)->add(new DateInterval('P1W'));
+
 		if (empty($this->httpClient))
 		{
-			$today            = $this->container->dateFactory();
-			$this->expiration = (clone $today)->add(new DateInterval('P1W'));
-			$interval         = $today->diff($this->expiration);
+			$interval = $today->diff($this->expiration);
 
 			$this->httpClient = $this->container->httpFactory->makeClient(
 				cacheTTL: $interval->days * 86400
@@ -75,32 +77,36 @@ class PhpVersion
 		return $ret;
 	}
 
-	public function getMinimumSupportedBranch(): string
+	public function getMinimumSupportedBranch(): ?string
 	{
 		$phpInfo = $this->getPhpEolInformation();
 
-		return array_keys($phpInfo)[2];
+		// NULL when the EOL data is unavailable (B28 family) or has too few branches.
+		return isset(array_keys($phpInfo)[2]) ? (string) array_keys($phpInfo)[2] : null;
 	}
 
-	public function getRecommendedSupportedBranch(): string
+	public function getRecommendedSupportedBranch(): ?string
 	{
 		$phpInfo = $this->getPhpEolInformation();
 
-		return array_keys($phpInfo)[1];
+		// NULL when the EOL data is unavailable (B28 family) or has too few branches.
+		return isset(array_keys($phpInfo)[1]) ? (string) array_keys($phpInfo)[1] : null;
 	}
 
-	public function getLatestBranch(): string
+	public function getLatestBranch(): ?string
 	{
 		$phpInfo = $this->getPhpEolInformation();
 
-		return array_keys($phpInfo)[0];
+		// NULL when the EOL data is unavailable (B28 family) or has too few branches.
+		return isset(array_keys($phpInfo)[0]) ? (string) array_keys($phpInfo)[0] : null;
 	}
 
 	public function isEOL(string $version): bool
 	{
 		$versionInformation = $this->getVersionInformation($version);
 
-		return $versionInformation->unknown || $versionInformation->eol;
+		// Without the lookups nothing is known about any version, which is no reason to warn.
+		return $this->isEnabled() && ($versionInformation->unknown || $versionInformation->eol);
 	}
 
 	public function isSecurity(string $version): bool
@@ -112,38 +118,20 @@ class PhpVersion
 
 	public function getPhpEolInformation(): array
 	{
-		$cacheController = new CallbackController(
-			container: $this->container,
-			pool: $this->container->cacheFactory->pool('system'),
-		);
-
-		return $cacheController->get(
-			function () {
-				$options = $this->container->httpFactory->getDefaultRequestOptions();
-				$json    = $this->httpClient->get(self::API_ENDPOINT, $options)?->getBody()?->getContents() ?: [];
-
-				try
-				{
-					$rawData = @json_decode($json);
-				}
-				catch (\Throwable)
-				{
-					$rawData = [];
-				}
-
-				$ret = [];
-
-				try
-				{
-					$timezone = new DateTimeZone('UTC');
-				}
-				catch (\Throwable)
-				{
-					$timezone = null;
-				}
+		return $this->getEolData(
+			self::API_ENDPOINT,
+			'php_versions',
+			function (array $rawData): array {
+				$timezone = new DateTimeZone('UTC');
+				$ret      = [];
 
 				foreach ($rawData as $rawItem)
 				{
+					if (!is_object($rawItem) || !isset($rawItem->cycle, $rawItem->support, $rawItem->eol, $rawItem->releaseDate, $rawItem->latest))
+					{
+						throw new \UnexpectedValueException('Malformed PHP release entry');
+					}
+
 					$ret[$rawItem->cycle] = (object) [
 						'activeSupport' => new DateTime($rawItem->support, $timezone),
 						'eol'           => new DateTime($rawItem->eol, $timezone),
@@ -153,9 +141,7 @@ class PhpVersion
 				}
 
 				return $ret;
-			},
-			id: 'php_versions',
-			expiration: $this->expiration
+			}
 		);
 	}
 }

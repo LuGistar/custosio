@@ -43,9 +43,16 @@ class FixJoomlaCoreUpdate extends AbstractApiHandler
 		{
 			$site->fixCoreUpdateSite();
 		}
+		catch (\GuzzleHttp\Exception\GuzzleException)
+		{
+			$this->sendJsonError(
+				502, 'Failed to fix the Joomla core update site: the request to the site failed.', 'site.request_failed'
+			);
+		}
 		catch (\Throwable $e)
 		{
-			$this->sendJsonError(500, 'Failed to fix the Joomla core update site: ' . $e->getMessage());
+			$this->container->loggerFactory->get('api')->error($e->getMessage(), ['exception' => $e]);
+			$this->sendJsonError(500, 'Failed to fix the Joomla core update site.');
 		}
 
 		AuditLog::record(

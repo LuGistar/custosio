@@ -23,7 +23,7 @@ $isArchived = str_ends_with($fileName, '.gz');
 $suffix = '.log' . $suffix;
 ?>
 @if (!$isArchived)
-    <a href="@route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($fileName)))"
+    <a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($fileName))) }}}"
        class="text-decoration-none">
 @endif
 <span class="{{ $isArchived ? 'text-muted' : 'fw-bold' }}">{{{ $prefix }}}</span><span
@@ -59,7 +59,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
 ?>
 
 @if (!$isArchived)
-    <a href="@route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($fileName)))"
+    <a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=read&logfile=%s', urlencode($fileName))) }}}"
         class="btn btn-sm btn-primary">
         <span class="fa fa-fw fa-eye" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -78,7 +78,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
     </button>
 @endif
 
-<a href="@route(sprintf('index.php?view=log&task=download&logfile=%s&%s=1', urlencode($fileName), $token))"
+<a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=download&logfile=%s&%s=1', urlencode($fileName), $token)) }}}"
    class="btn btn-sm btn-secondary">
         <span class="fa fa-fw fa-download" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -87,7 +87,7 @@ $token = $this->container->session->getCsrfToken()->getValue();
     <span class="visually-hidden">@lang('PANOPTICON_LOGS_LBL_DOWNLOAD') {{{ $fileName }}}</span>
 </a>
 
-<a href="@route(sprintf('index.php?view=log&task=delete&logfile=%s&%s=1', urlencode($fileName), $token))"
+<a href="{{{ $this->container->router->route(sprintf('index.php?view=log&task=delete&logfile=%s&%s=1', urlencode($fileName), $token)) }}}"
    class="btn btn-sm btn-danger">
         <span class="fa fa-fw fa-trash" aria-hidden="true"
               data-bs-toggle="tooltip" data-bs-placement="bottom"

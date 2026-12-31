@@ -10,6 +10,7 @@ namespace Akeeba\Panopticon\Controller;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Trait\ACLTrait;
+use Akeeba\Panopticon\Controller\Trait\MfaPassedTrait;
 use Akeeba\Panopticon\View\Passkeys\Json;
 use Awf\Mvc\Controller;
 use Webauthn\AttestationStatement\AttestationStatementSupportManager;
@@ -19,6 +20,7 @@ use Webauthn\Denormalizer\WebauthnSerializerFactory;
 class Passkeys extends Controller
 {
 	use ACLTrait;
+	use MfaPassedTrait;
 
 	/**
 	 * Generate and return the public key creation options.
@@ -32,6 +34,7 @@ class Passkeys extends Controller
 	public function initCreate(): void
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		/** @var Json $view */
 		$view           = $this->getView();
@@ -74,6 +77,7 @@ class Passkeys extends Controller
 	public function create()
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		/**
 		 * Fundamental sanity check: this callback is only allowed after a Public Key has been created server-side and
@@ -131,6 +135,7 @@ class Passkeys extends Controller
 	public function saveLabel()
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		$credentialId = $this->input->getBase64('credential_id', '');
 		$newLabel     = $this->input->getString('new_label', '');
@@ -150,6 +155,7 @@ class Passkeys extends Controller
 	public function delete()
 	{
 		$this->csrfProtection();
+		$this->assertMfaPassed();
 
 		$credentialId = $this->input->getBase64('credential_id', '');
 
@@ -207,6 +213,13 @@ class Passkeys extends Controller
 	protected function onBeforeExecute(): bool
 	{
 		$this->disableLegacyHashes();
+
+		// Only logging in with a passkey is possible without the second factor. A passkey login skips it, so changing
+		// the passkeys of an account must not be possible with the password alone.
+		if (!in_array(strtolower((string) $this->task), ['challenge', 'login'], true))
+		{
+			$this->assertMfaPassed();
+		}
 
 		return true;
 	}

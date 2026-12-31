@@ -31,7 +31,7 @@ $lastError     = $this->getLastExtensionsUpdateError($config);
 		   data-bs-title="@lang('PANOPTICON_SITE_BTN_EXTENSIONS_RELOAD')"
 		>
 			<span class="fa fa-refresh" aria-hidden="true"></span>
-			<span class="visually-hidden">@sprintf('PANOPTICON_SITE_BTN_EXTENSIONS_RELOAD_SR', $item->name)</span>
+			<span class="visually-hidden">@sprintf('PANOPTICON_SITE_BTN_EXTENSIONS_RELOAD_SR', $this->escape($item->name))</span>
 		</a>
 	</div>
 	<div class="d-flex flex-column flex-md-row gap-2">
@@ -39,7 +39,7 @@ $lastError     = $this->getLastExtensionsUpdateError($config);
 			<?php $extensionsLastErrorModalID = 'exlem-' . hash('md5', random_bytes(120)); ?>
 			<div>
 				<div class="btn btn-danger btn-sm" aria-hidden="true"
-					 data-bs-toggle="modal" data-bs-target="#{{ $extensionsLastErrorModalID }}"
+					 data-bs-toggle="modal" data-bs-target="#{{{ $extensionsLastErrorModalID }}}"
 				>
 					<span class="fa fa-fw fa-exclamation-circle" aria-hidden="true"
 						  data-bs-toggle="tooltip" data-bs-placement="bottom"
@@ -47,13 +47,13 @@ $lastError     = $this->getLastExtensionsUpdateError($config);
 						  data-bs-content="{{{ $lastError }}}"></span>
 				</div>
 
-				<div class="modal fade" id="{{ $extensionsLastErrorModalID }}"
-					 tabindex="-1" aria-labelledby="{{ $extensionsLastErrorModalID }}_label" aria-hidden="true">
+				<div class="modal fade" id="{{{ $extensionsLastErrorModalID }}}"
+					 tabindex="-1" aria-labelledby="{{{ $extensionsLastErrorModalID }}}_label" aria-hidden="true">
 					<div class="modal-dialog">
 						<div class="modal-content">
 							<div class="modal-header">
 								<h1 class="modal-title fs-5"
-									id="{{ $extensionsLastErrorModalID }}_label">
+									id="{{{ $extensionsLastErrorModalID }}}_label">
 									@lang('PANOPTICON_MAIN_SITES_LBL_ERROR_EXTENSIONS')
 								</h1>
 								<button type="button" class="btn-close" data-bs-dismiss="modal"
@@ -134,7 +134,7 @@ $lastError     = $this->getLastExtensionsUpdateError($config);
 						<span class="fa ta-fw fa-box-open" aria-hidden="true"></span>
 						<span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_EXT_UPGRADES_FOUND')</span>
 						@if ($numSecurity > 0)
-							<span class="visually-hidden">@plural('PANOPTICON_MAIN_SITES_LBL_EXT_SECURITY_UPGRADE_N', $numSecurity)</span>
+							<span class="visually-hidden">@plural('PANOPTICON_MAIN_SITES_LBL_EXT_SECURITY_UPGRADE_N', $this->escape($numSecurity))</span>
 						@endif
 						{{ $numUpdates }}
 					</div>
@@ -153,7 +153,7 @@ $lastError     = $this->getLastExtensionsUpdateError($config);
 				<div>
 					<div class="badge bg-danger"
 						 data-bs-toggle="tooltip" data-bs-placement="bottom"
-						 data-bs-title="@plural('PANOPTICON_MAIN_SITES_LBL_EXT_KEYS_MISSING_N', $numKeyMissing)"
+						 data-bs-title="@plural('PANOPTICON_MAIN_SITES_LBL_EXT_KEYS_MISSING_N', $this->escape($numKeyMissing))"
 					>
 						<span class="fa fa-key" aria-hidden="true"></span>
 						<span class="visually-hidden">@lang('PANOPTICON_MAIN_SITES_LBL_EXT_KEYS_MISSING')</span>

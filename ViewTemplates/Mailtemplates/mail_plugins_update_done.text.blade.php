@@ -32,17 +32,17 @@ $moreThanOne = count($updateStatus) > 1;
 ?>
 @if ($hasFailed && !$hasSuccess)
 @if($moreThanOne)
-The software updates for {{{ $site->name }}} have failed.
+The software updates for {{ $site->name }} have failed.
 @else
-The software update for {{{ $site->name }}} has failed.
+The software update for {{ $site->name }} has failed.
 @endif
 @elseif ($hasFailed)
-Some software updates for {{{ $site->name }}} have failed.
+Some software updates for {{ $site->name }} have failed.
 @else
 @if($moreThanOne)
-The software updates for {{{ $site->name }}} were successful.
+The software updates for {{ $site->name }} were successful.
 @else
-The software update for {{{ $site->name }}} was successful.
+The software update for {{ $site->name }} was successful.
 @endif
 @endif
 
@@ -72,12 +72,12 @@ The following software has been updated successfully:
     $newVersion = is_scalar($info['newVersion'] ?? null) ? trim((string) $info['newVersion']) : '';
 ?>
 
-@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{{ strip_tags($info['name']) }}}”.
+@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{ strip_tags($info['name']) }}”.
 
 @if ($oldVersion !== '' && $newVersion !== '')
-  Updated from version {{{ $oldVersion }}} to version {{{ $newVersion }}}.
+  Updated from version {{ $oldVersion }} to version {{ $newVersion }}.
 @elseif ($newVersion !== '')
-  Updated to version {{{ $newVersion }}}.
+  Updated to version {{ $newVersion }}.
 @endif
 
 @if (!empty($info['messages']))
@@ -110,13 +110,13 @@ $messages = array_map(function($item) {
 $oldVersion = is_scalar($info['oldVersion'] ?? null) ? trim((string) $info['oldVersion']) : '';
 $newVersion = is_scalar($info['newVersion'] ?? null) ? trim((string) $info['newVersion']) : '';
 ?>
-@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{{ strip_tags($info['name']) }}}”.
+@lang('PANOPTICON_SYSCONFIG_LBL_EXTTYPE_WP_' . $info['type']) “{{ strip_tags($info['name']) }}”.
 
 @if ($oldVersion !== '' && $newVersion !== '')
-  The update from version {{{ $oldVersion }}} to version {{{ $newVersion }}} failed.
-  Version {{{ $oldVersion }}} is presumably still installed.
+  The update from version {{ $oldVersion }} to version {{ $newVersion }} failed.
+  Version {{ $oldVersion }} is presumably still installed.
 @elseif ($newVersion !== '')
-  The update to version {{{ $newVersion }}} failed.
+  The update to version {{ $newVersion }} failed.
 @endif
 
 @if ($info['status'] === 'exception')

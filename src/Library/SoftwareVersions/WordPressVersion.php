@@ -10,7 +10,6 @@ namespace Akeeba\Panopticon\Library\SoftwareVersions;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Factory;
-use Akeeba\Panopticon\Library\Cache\CallbackController;
 use Akeeba\Panopticon\Library\Version\Version;
 use DateInterval;
 use DateTime;
@@ -21,6 +20,8 @@ defined('AKEEBA') || die;
 
 class WordPressVersion
 {
+	use EolDataTrait;
+
 	private const API_ENDPOINT = 'https://endoflife.date/api/wordpress.json';
 
 	private DateTime $expiration;
@@ -29,11 +30,12 @@ class WordPressVersion
 	{
 		$this->container ??= Factory::getContainer();
 
+		$today            = $this->container->dateFactory();
+		$this->expiration = (clone $today)->add(new DateInterval('P1W'));
+
 		if (empty($this->httpClient))
 		{
-			$today            = $this->container->dateFactory();
-			$this->expiration = (clone $today)->add(new DateInterval('P1W'));
-			$interval         = $today->diff($this->expiration);
+			$interval = $today->diff($this->expiration);
 
 			$this->httpClient = $this->container->httpFactory->makeClient(
 				cacheTTL: $interval->days * 86400
@@ -52,38 +54,20 @@ class WordPressVersion
 	 */
 	public function getWordPressEolInformation(): array
 	{
-		$cacheController = new CallbackController(
-			container: $this->container,
-			pool: $this->container->cacheFactory->pool('system'),
-		);
-
-		return $cacheController->get(
-			function () {
-				$options = $this->container->httpFactory->getDefaultRequestOptions();
-				$json    = $this->httpClient->get(self::API_ENDPOINT, $options)?->getBody()?->getContents() ?: [];
-
-				try
-				{
-					$rawData = @json_decode($json);
-				}
-				catch (\Throwable)
-				{
-					$rawData = [];
-				}
-
-				$ret = [];
-
-				try
-				{
-					$timezone = new DateTimeZone('UTC');
-				}
-				catch (\Throwable)
-				{
-					$timezone = null;
-				}
+		return $this->getEolData(
+			self::API_ENDPOINT,
+			'wordpress_versions',
+			function (array $rawData): array {
+				$timezone = new DateTimeZone('UTC');
+				$ret      = [];
 
 				foreach ($rawData as $rawItem)
 				{
+					if (!is_object($rawItem) || !isset($rawItem->cycle, $rawItem->releaseDate) || !property_exists($rawItem, 'eol'))
+					{
+						throw new \UnexpectedValueException('Malformed WordPress release entry');
+					}
+
 					$ret[$rawItem->cycle] = (object) [
 						'cycle'        => $rawItem->cycle,
 						'firstRelease' => $rawItem->releaseDate,
@@ -92,9 +76,7 @@ class WordPressVersion
 				}
 
 				return $ret;
-			},
-			id: 'wordpress_versions',
-			expiration: $this->expiration
+			}
 		);
 	}
 

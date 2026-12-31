@@ -11,6 +11,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Library\Permissions\SiteRole;
 use Akeeba\Panopticon\Library\User\User;
+use Akeeba\Panopticon\Model\Trait\SafeUserStateTrait;
 use Awf\Container\Container;
 use Awf\Mvc\DataModel;
 use Awf\Utils\ArrayHelper;
@@ -29,6 +30,8 @@ use Awf\Utils\ArrayHelper;
  */
 class Groups extends DataModel
 {
+	use SafeUserStateTrait;
+
 	public function __construct(?Container $container = null)
 	{
 		$this->tableName   = '#__groups';

@@ -9,6 +9,7 @@ namespace Akeeba\Panopticon\Model\Trait;
 
 defined('AKEEBA') || die;
 
+use Akeeba\Panopticon\Exception\SiteConnection\APIAccessRefused;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationHasPHPMessages;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBlocked;
 use Akeeba\Panopticon\Exception\SiteConnection\APIApplicationIsBroken;
@@ -92,6 +93,8 @@ trait SiteTestConnectionWPTrait
 			$options[RequestOptions::HTTP_ERRORS]     = false;
 			$options[RequestOptions::CONNECT_TIMEOUT] = $connectTimeout;
 			$options[RequestOptions::TIMEOUT]         = $totalTimeout;
+			// The authenticated request would not be redirected elsewhere: say so before diagnosing another server.
+			$options[\Akeeba\Panopticon\Library\Http\HttpFactory::OPTION_SAME_ADDRESS] = true;
 
 			$session->set('testconnection.step', 'Unauthenticated access (can I even access the API at all?)');
 
@@ -156,6 +159,21 @@ trait SiteTestConnectionWPTrait
 				'The WordPress JSON API (/wp-json) is blocked (HTTP 404)'
 			);
 		}
+		elseif (
+			$response->getStatusCode() === 401
+			&& preg_match('/^\s*(Basic|Digest|Negotiate|NTLM)\b/i', $response->getHeaderLine('WWW-Authenticate')) === 1
+		)
+		{
+			throw new FrontendPasswordProtection(
+				'The web server asks for a password before the API can be reached (HTTP 401).'
+			);
+		}
+		elseif ($response->getStatusCode() === 401 && !is_array(json_decode((string) $bodyContent, true)))
+		{
+			throw new APIAccessRefused(
+				'The server refused the request (HTTP 401) without saying why.'
+			);
+		}
 		elseif ($response->getStatusCode() !== 200)
 		{
 			$this->container->segment->setFlash('site_connection_http_code', $response->getStatusCode());
@@ -174,7 +192,7 @@ trait SiteTestConnectionWPTrait
 
 			if (!$canWorkAround)
 			{
-				throw new APIApplicationHasPHPMessages();
+				throw new APIApplicationHasPHPMessages('The API application prints PHP messages in front of its response');
 			}
 		}
 
@@ -257,7 +275,16 @@ trait SiteTestConnectionWPTrait
 				);
 			}
 
-			throw new FrontendPasswordProtection();
+			if (preg_match('/^\s*(Basic|Digest|Negotiate|NTLM)\b/i', $response->getHeaderLine('WWW-Authenticate')) === 1)
+			{
+				throw new FrontendPasswordProtection(
+					'The web server asks for a password before the API can be reached (HTTP 401).'
+				);
+			}
+
+			throw new APIAccessRefused(
+				'The server refused the request (HTTP 401) without saying whether the token or an access restriction is the reason.'
+			);
 		}
 		elseif ($response->getStatusCode() !== 200)
 		{
@@ -289,21 +316,23 @@ trait SiteTestConnectionWPTrait
 		return $results;
 	}
 
+	/**
+	 * The connector is recognised by its technical identifiers, never by its display name.
+	 */
 	private function ensurePanopticonConnectorInstalled(array $results): void
 	{
-		$allEnabled = array_reduce(
-			array_filter(
-				$results,
-				fn(object $data) => str_contains($data->name ?? '', 'Panopticon')
-			),
-			fn(bool $carry, object $data) => $carry && ($data->status ?? null) == 'active',
-			true
-		);
-
-		if (!$allEnabled)
+		foreach ($results as $plugin)
 		{
-			throw new PanopticonConnectorNotEnabled('The Panopticon Connector plugin is not enabled');
+			$isConnector = ($plugin->plugin ?? null) === 'panopticon/panopticon'
+				|| ($plugin->textdomain ?? null) === 'panopticon';
+
+			if ($isConnector && ($plugin->status ?? null) === 'active')
+			{
+				return;
+			}
 		}
+
+		throw new PanopticonConnectorNotEnabled('The Panopticon Connector plugin is not installed or not enabled');
 	}
 
 	private function isAkeebaBackupProfessionalDetected(array $results): bool

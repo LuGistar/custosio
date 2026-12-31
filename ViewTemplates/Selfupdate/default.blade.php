@@ -14,10 +14,17 @@ defined('AKEEBA') || die;
     @include('Selfupdate/default_paused')
 @endif
 
-@if ($this->updateInformation->stuck)
-    @include('Selfupdate/default_stuck')
-@elseif (!$this->updateInformation->loadedUpdate)
-    @include('Selfupdate/default_not_loaded')
+{{-- The error view already explains it when it is the reported error --}}
+@if ($this->sodiumMissing && $this->updateInformation->error?->value !== 'sodium_missing')
+    <div class="alert alert-warning" id="selfupdate-sodium">
+        @lang('PANOPTICON_SELFUPDATE_ERR_NO_SODIUM')
+    </div>
+@endif
+
+@if ($this->updateInformation->notConfigured)
+    @include('Selfupdate/default_not_configured')
+@elseif ($this->updateInformation->error !== null)
+    @include('Selfupdate/default_error')
 @elseif (!$this->hasUpdate)
     @include('Selfupdate/default_noupdate')
 @elseif(defined('APATH_IN_DOCKER') && APATH_IN_DOCKER)
@@ -25,3 +32,7 @@ defined('AKEEBA') || die;
 @else
     @include('Selfupdate/default_update')
 @endif
+
+<p class="text-center text-body-secondary mt-3" id="selfupdate-channel">
+    @sprintf('PANOPTICON_SELFUPDATE_LBL_CHANNEL', $this->escape($this->getLanguage()->text('PANOPTICON_SELFUPDATE_CHANNEL_' . strtoupper($this->effectiveChannel))))
+</p>

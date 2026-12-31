@@ -7,6 +7,7 @@
 
 namespace Akeeba\Panopticon\View\Main;
 
+use Akeeba\Panopticon\Model\Users;
 use Akeeba\Panopticon\Library\Permissions\LegacyPermissionsMigration;
 use Akeeba\Panopticon\Library\SelfUpdate\UpdateInformation;
 use Akeeba\Panopticon\Library\SelfUpdate\VersionInformation;
@@ -15,7 +16,6 @@ use Akeeba\Panopticon\Library\User\User;
 use Akeeba\Panopticon\Model\Groups;
 use Akeeba\Panopticon\Model\Selfupdate;
 use Akeeba\Panopticon\Model\Site;
-use Akeeba\Panopticon\Model\Usagestats;
 use Akeeba\Panopticon\View\Trait\AkeebaBackupTooOldTrait;
 use Akeeba\Panopticon\View\Trait\ExtensionUpdateCountsTrait;
 use Awf\Pagination\Pagination;
@@ -140,6 +140,30 @@ class Html extends \Awf\Mvc\DataView\Html
 	 * @since __DEPLOY_VERSION__
 	 */
 	public array $permissionsNoticeExistingUsers = [];
+
+	/**
+	 * Are account emails switched on which can not be sent without a configured site URL? For Superusers only.
+	 *
+	 * @var   bool
+	 * @since __DEPLOY_VERSION__
+	 */
+	public bool $showSiteUrlWarning = false;
+
+	public function prepareSiteUrlWarning(): void
+	{
+		$container = $this->getContainer();
+		$appConfig = $container->appConfig;
+
+		/** @var Users $users */
+		$users = $container->mvcFactory->makeTempModel('Users');
+
+		$this->showSiteUrlWarning = $container->userManager->getUser()->isSuperUser()
+		                            && !$users->hasUsableSiteUrl()
+		                            && ($appConfig->get('pwreset', true)
+		                                || in_array(
+			                                $appConfig->get('user_registration', 'disabled'), ['admin', 'self'], true
+		                                ));
+	}
 
 	/**
 	 * Loads the 2.6.0 permissions upgrade notice. Only Superusers get it.
@@ -267,6 +291,7 @@ class Html extends \Awf\Mvc\DataView\Html
 
 		// The 2.6.0 permissions upgrade notice (Superusers only)
 		$this->preparePermissionsNotice();
+		$this->prepareSiteUrlWarning();
 
 		// Assign other information to the view
 		$this->user           = $this->getContainer()->userManager->getUser();
@@ -284,8 +309,8 @@ class Html extends \Awf\Mvc\DataView\Html
 		/** @var Selfupdate $selfUpdateModel */
 		$selfUpdateModel               = $this->getModel('selfupdate');
 		$this->selfUpdateInformation   = $selfUpdateModel->getUpdateInformation();
-		$this->hasSelfUpdate           = $selfUpdateModel->hasUpdate();
-		$this->latestPanopticonVersion = $selfUpdateModel->getLatestVersion();
+		$this->hasSelfUpdate           = $this->selfUpdateInformation->hasUpdate;
+		$this->latestPanopticonVersion = $this->selfUpdateInformation->latest;
 
 		// Back button in the CRON instructions page
 		if ($this->layout === 'cron')
@@ -304,19 +329,10 @@ class Html extends \Awf\Mvc\DataView\Html
 		}
 
 		// JavaScript
-		/** @var Usagestats $usageStatsModel */
-		$usageStatsModel = $this->getModel('usagestats');
-
 		$doc->addScriptOptions(
 			'panopticon.heartbeat', [
 				'url'       => $router->route('index.php?view=main&task=heartbeat&format=json'),
 				'warningId' => 'heartbeatWarning',
-			]
-		);
-		$doc->addScriptOptions(
-			'panopticon.usagestats', [
-				'url'     => $router->route('index.php?view=usagestats&task=ajax&format=raw'),
-				'enabled' => $usageStatsModel->isStatsCollectionEnabled(),
 			]
 		);
 

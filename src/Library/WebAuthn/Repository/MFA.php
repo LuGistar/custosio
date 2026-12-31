@@ -75,15 +75,12 @@ class MFA implements ContainerAwareInterface
 
 		$results = $this->getContainer()->mvcFactory->makeTempModel('Mfa')
 			->where('user_id', values: $userId)
+			// Only these are keys the user can see and delete. Older versions left copies with the method "webauthn".
+			->where('method', values: 'passkeys')
 			->get(true)
 			->filter(fn(MfaModel $mfa) => !empty($mfa->options));
 
-		$numBackupCodes = $results
-			->filter(fn(MfaModel $mfa) => $mfa->method === 'backupcodes')
-			->count();
-
-		// Having only backup codes is as good as having no methods.
-		if ($results->count() < 1 || $numBackupCodes === $results->count())
+		if ($results->count() < 1)
 		{
 			return [];
 		}
@@ -138,7 +135,7 @@ class MFA implements ContainerAwareInterface
 			throw new \RuntimeException('Cannot create or update WebAuthn credentials for a different user.', 403);
 		}
 
-		// Do I have an existing record for this credential?
+		// Which record holds this credential?
 		$recordId                      = null;
 		$publicKeyCredentialUserEntity = new PublicKeyCredentialUserEntity('', $this->userId, '', '');
 		$credentials                   = $this->findAllForUserEntity($publicKeyCredentialUserEntity);
@@ -155,44 +152,29 @@ class MFA implements ContainerAwareInterface
 			break;
 		}
 
-		$serializer = $this->getCredentialSerializer();
+		// Never create a record here: it would be a key the user does not know about.
+		if (!$recordId)
+		{
+			throw new \RuntimeException('There is no stored credential to update.', 403);
+		}
 
 		/** @var \Akeeba\Panopticon\Model\Mfa $mfaModel */
 		$mfaModel = $this->getContainer()->mvcFactory->makeTempModel('Mfa');
+		$mfaModel->findOrFail($recordId);
 
-		if ($recordId)
+		$options = $mfaModel->getOptions();
+
+		if (isset($options['attested']))
 		{
-			$mfaModel->findOrFail($recordId);
-
-			$options = $mfaModel->getOptions();
-
-			if (isset($options['attested']))
-			{
-				unset($options['attested']);
-			}
-
-			$options['pubkeysource'] = $serializer->serialize($publicKeyCredentialSource, 'json');
-			$mfaModel->save(
-				[
-					'options' => json_encode($options),
-				]
-			);
+			unset($options['attested']);
 		}
-		else
-		{
-			$mfaModel->reset();
-			$mfaModel->save(
-				[
-					'user_id' => $this->userId,
-					'title'   => 'WebAuthn auto-save',
-					'method'  => 'webauthn',
-					'default' => 0,
-					'options' => json_encode(
-						['pubkeysource' => $serializer->serialize($publicKeyCredentialSource, 'json')]
-					),
-				]
-			);
-		}
+
+		$options['pubkeysource'] = $this->getCredentialSerializer()->serialize($publicKeyCredentialSource, 'json');
+		$mfaModel->save(
+			[
+				'options' => json_encode($options),
+			]
+		);
 	}
 
 	/**
