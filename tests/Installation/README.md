@@ -40,15 +40,14 @@ the web CRON key was generated and saved there.
 - The sibling `../buildfiles` checkout (next to this repository) with `npm install` done. The test uses its shared
   Playwright toolchain (`playwright/run.mjs`) and cached Chromium; `run.sh` installs the browser if it's missing. This
   project has no Playwright setup of its own.
-- PHP and `curl` on the host (to read `composer.json` and talk to the lab), and `phing` if there is no ZIP yet.
+- PHP and `curl` on the host (to read `composer.json` and talk to the lab), and Docker plus the fork package build (`scripts/fork/build/package.sh`) if there is no ZIP yet.
 
 ## Quick start
 
 ```bash
-# Build the release ZIP first (recompiles the language files), then test it:
-phing git-app -Dversion=git
-composer dump-autoload --dev       # building the ZIP rewrote vendor/ without dev dependencies
-composer test:install
+# Build the release ZIP first (isolated container build, vendor/ of the working tree stays untouched), then test it:
+scripts/fork/build/package.sh --test-build --version=3.0.0-alpha.N     # needs PANOPTICON_FORKBUILD_IMAGE, see docs/fork/15_FORK_BUILD.md
+composer test:install -- --zip=release/panopticon-3.0.0-alpha.N.zip
 ```
 
 The full matrix runs 27 tests and takes roughly 15 to 30 minutes. MySQL 5.7 has no arm64 image, so on Apple Silicon it
@@ -57,16 +56,16 @@ runs emulated and is the slowest part.
 `composer test:install` is `tests/Installation/run.sh`. Pass options after `--`:
 `composer test:install -- --php=8.3 --lang=de-DE`.
 
-**Building a ZIP rewrites `vendor/` without the dev dependencies.** This applies to `phing git-app` and to `run.sh`'s
-own fallback when there is no ZIP. Run `composer dump-autoload --dev` (or `composer install`) before `composer test`
-afterwards.
+The ZIP is built in an isolated container from a committed tree (`package.sh`), so it does not touch `vendor/`. Without
+`--zip`, `run.sh` uses the newest `release/panopticon-*.zip` or calls `package.sh` itself when `PANOPTICON_FORKBUILD_IMAGE`
+and `INSTALLTEST_FORK_VERSION` (e.g. 3.0.0-alpha.1) are set; otherwise it stops with an error.
 
 ### Options
 
 | Option                                | Meaning                                                                                     |
 |---------------------------------------|---------------------------------------------------------------------------------------------|
 | *(none)*                              | The full matrix below                                                                       |
-| `--zip=<path>`                        | Test this ZIP. Default: the newest `release/panopticon-*.zip`, or build one with `phing git-app` |
+| `--zip=<path>`                        | Test this ZIP. Default: the newest `release/panopticon-*.zip`, or build one with `package.sh` (see above) |
 | `--php=X.Y`                           | Run only with this PHP version (must be inside `composer.json`'s `require.php`)             |
 | `--db=mysql:X.Y` or `--db=mariadb:X.Y`| Run only with this database server and version                                              |
 | `--lang=de-DE,el-GR`                  | Run only these languages. The others are reported loudly as not tested                      |
@@ -192,15 +191,13 @@ failed. Open a trace with `node ../buildfiles/playwright/run.mjs show-trace <tra
 
 ## Release checklist
 
-This is step 2 of three in the `panopticon-release` skill (`.claude/skills/panopticon-release/SKILL.md`):
+This is the installation gate of the fork release path (`.claude/skills/panopticon-release/SKILL.md`, `docs/fork/29_RELEASE_HOWTO.md`):
 
-1. `phing git-app -Dversion=X.Y.Z`: rebuilds the `.pot`, recompiles every `.ini` from its `.po`, and builds the ZIP.
-   Commit any `.ini`/`.pot` changes it produces.
-2. `composer test:install`: tests that ZIP. **Stop the release if it fails.**
-3. `phing all release update -Dversion=X.Y.Z`.
-
-Plain `phing git` skips the language compilation and ships whatever `.ini` files are committed, so a broken `.po`
-could pass this test and still ship. That is why step 1 is `git-app`.
+1. `scripts/fork/build/package.sh --test-build --version=3.0.0-alpha.N` builds the ZIP from a commit; the build checks that the committed
+   `.ini` files equal what the `.po` files generate (it fails if they are stale).
+2. `scripts/fork/build/verify-zip.sh` verifies the ZIP (`docs/fork/15_FORK_BUILD.md`).
+3. `composer test:install -- --zip=<that ZIP>`. **Stop the release if it fails.**
+4. Tagging and publishing only after owner approval (`docs/fork/29_RELEASE_HOWTO.md`). There is no automated publish path.
 
 ## Not covered
 

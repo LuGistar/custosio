@@ -24,6 +24,16 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class ForbiddenIpRangesTest extends AbstractUnitTestCase
 {
+	public function testRcUnspecifiedAddressesRespectLoopbackPolicy(): void
+	{
+		$ranges = new ForbiddenIpRanges(['127.0.0.0/8', '::1']);
+
+		foreach (['0.0.0.0', '::', '0:0:0:0:0:0:0:0', '::ffff:0.0.0.0'] as $address)
+		{
+			$this->assertTrue($ranges->isForbiddenIp($address), $address);
+		}
+	}
+
 	public function testEmptyByDefault(): void
 	{
 		$ranges = new ForbiddenIpRanges();
@@ -230,5 +240,290 @@ class ForbiddenIpRangesTest extends AbstractUnitTestCase
 		$ranges = new ForbiddenIpRanges(['10.0.0.0/8']);
 
 		$this->assertFalse($ranges->isForbiddenHost('this-host-does-not-exist.invalid'));
+	}
+
+	/**
+	 * Spellings which the HTTP library connects to the link-local address must be recognised as that address.
+	 */
+	public static function linkLocalSpellingProvider(): array
+	{
+		return [
+			'mapped, dotted'   => ['::ffff:169.254.169.254'],
+			'mapped, hex'      => ['[::ffff:a9fe:a9fe]'],
+			'single number'    => ['2852039166'],
+			'hexadecimal'      => ['0xa9fea9fe'],
+			'octal'            => ['0251.0376.0251.0376'],
+			'three parts'      => ['169.254.43518'],
+			'percent-encoded'  => ['169%2e254.169.254'],
+			'IPv6 zone'        => ['[fe80::1%25eth0]'],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('linkLocalSpellingProvider')]
+	public function testAlternativeSpellingsOfAForbiddenAddress(string $host): void
+	{
+		$ranges = new ForbiddenIpRanges(['169.254.0.0/16', 'fe80::/10']);
+
+		$this->assertTrue($ranges->isForbiddenHost($host));
+	}
+
+	public function testMappedRangesDeclaredByTheOperatorStillMatch(): void
+	{
+		$ranges = new ForbiddenIpRanges(['::ffff:0:0/96']);
+
+		$this->assertTrue($ranges->isForbiddenIp('::ffff:10.0.0.1'));
+	}
+
+	private function countingRanges(array $answer): ForbiddenIpRanges
+	{
+		return new class(['192.0.2.0/24'], $answer) extends ForbiddenIpRanges {
+			public int $lookups = 0;
+
+			public int $time = 1000000;
+
+			public function __construct(array $ranges, private array $answer)
+			{
+				parent::__construct($ranges);
+			}
+
+			protected function lookupHost(string $host): array
+			{
+				$this->lookups++;
+
+				return $this->answer;
+			}
+
+			protected function lookupConnectionHost(string $host): array
+			{
+				return $this->lookupHost($host);
+			}
+
+			protected function now(): int
+			{
+				return $this->time;
+			}
+		};
+	}
+
+	public function testResolvedAddressesAreRememberedButNotTheVerdict(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$first  = $this->countingRanges(['192.0.2.1']);
+		$second = $this->countingRanges(['198.51.100.1']);
+
+		$this->assertTrue($first->isForbiddenHost('cached.example.test'));
+		$this->assertTrue($first->isForbiddenHost('cached.example.test'));
+		$this->assertSame(1, $first->lookups);
+		// Another instance reuses the addresses and applies its own ranges to them.
+		$this->assertTrue($second->isForbiddenHost('cached.example.test'));
+		$this->assertSame(0, $second->lookups);
+
+		ForbiddenIpRanges::clearResolverCache();
+		$this->assertFalse($second->isForbiddenHost('cached.example.test'));
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testDirectConnectionsForgetAFailedLookupSooner(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = $this->countingRanges([]);
+
+		// A fresh failure is asked about twice before it is believed.
+		$ranges->resolveForConnection('gone.example.test');
+		$ranges->time += 9;
+		$ranges->resolveForConnection('gone.example.test');
+		$this->assertSame(2, $ranges->lookups);
+		$ranges->time += 1;
+		$ranges->resolveForConnection('gone.example.test');
+		$this->assertSame(4, $ranges->lookups);
+
+		// Saving and proxied requests believe a failure for longer.
+		$ranges->resolveHost('gone.example.test');
+		$ranges->time += 299;
+		$ranges->resolveHost('gone.example.test');
+		$this->assertSame(5, $ranges->lookups);
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testInternationalisedNamesAreLookedUpInTheirAsciiForm(): void
+	{
+		$this->assertSame('xn--bcher-kva.example', ForbiddenIpRanges::canonicalHost('Bücher.example'));
+		$this->assertSame('xn--bcher-kva.example', ForbiddenIpRanges::canonicalHost('b%C3%BCcher.example'));
+		$this->assertSame('under_score.example', ForbiddenIpRanges::canonicalHost('under_score.example'));
+		$this->assertSame('127.0.0.1', ForbiddenIpRanges::canonicalHost('2130706433'));
+	}
+
+	/**
+	 * The sources of addresses, each replaced. NULL means that the sockets extension is not available.
+	 */
+	private function sourcedRanges(?array $system, array $ipv4 = [], array $ipv6 = [], string $hosts = ''): ForbiddenIpRanges
+	{
+		$file = tempnam(sys_get_temp_dir(), 'hosts');
+		file_put_contents($file, $hosts);
+
+		return new class(['192.0.2.0/24'], $system, $ipv4, $ipv6, $file) extends ForbiddenIpRanges {
+			public function __construct(
+				array $ranges, private ?array $system, private array $ipv4, private array $ipv6, private string $file
+			)
+			{
+				parent::__construct($ranges);
+			}
+
+			protected function systemAddresses(string $host): ?array
+			{
+				return $this->system;
+			}
+
+			protected function ipv4Addresses(string $host): array
+			{
+				return $this->ipv4;
+			}
+
+			protected function ipv6Addresses(string $host): array
+			{
+				return $this->ipv6;
+			}
+
+			protected function hostsFile(): string
+			{
+				return $this->file;
+			}
+		};
+	}
+
+	public static function addressSourceProvider(): array
+	{
+		$hosts = "# comment 10.9.9.9 split.lab\n10.0.0.1\tother.lab Split.Lab # trailing\n::1 localhost six.lab\nfd00::7 v6.lab\n";
+
+		return [
+			'system resolution only'          => [['10.0.0.1'], ['10.0.0.2'], ['2001:db8::1'], '', 'a.lab', ['10.0.0.1']],
+			'system resolution finds nothing' => [[], ['10.0.0.2'], ['2001:db8::1'], '', 'a.lab', []],
+			'hosts entry, not mixed with DNS' => [null, ['10.0.0.1'], ['2001:db8::1'], $hosts, 'split.lab', ['10.0.0.1']],
+			'IPv6 loopback in hosts'          => [null, ['127.0.0.1'], [], $hosts, 'six.lab', ['::1']],
+			'IPv6 only in hosts'              => [null, [], [], $hosts, 'v6.lab', ['fd00::7']],
+			'IPv4 wins over DNS AAAA'         => [null, ['10.0.0.2'], ['2001:db8::1'], $hosts, 'a.lab', ['10.0.0.2']],
+			'AAAA when there is no IPv4'      => [null, [], ['2001:db8::1'], $hosts, 'a.lab', ['2001:db8::1']],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('addressSourceProvider')]
+	public function testAddressSources(
+		?array $system, array $ipv4, array $ipv6, string $hosts, string $name, array $expected
+	): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+
+		$this->assertSame($expected, $this->sourcedRanges($system, $ipv4, $ipv6, $hosts)->resolveForConnection($name));
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testCheckingAHostStillSeesEverySource(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = $this->sourcedRanges(null, ['198.51.100.1'], ['192.0.2.6']);
+
+		$this->assertSame(['198.51.100.1'], $ranges->resolveForConnection('both.lab'));
+		$this->assertTrue($ranges->isForbiddenHost('both.lab'));
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testLocalhostNamesAreLoopback(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = $this->sourcedRanges(['192.0.2.1']);
+
+		foreach (['localhost', 'foo.localhost', 'a.b.localhost.'] as $name)
+		{
+			$this->assertSame(['127.0.0.1', '::1'], $ranges->resolveForConnection($name), $name);
+		}
+
+		$this->assertSame(['192.0.2.1'], $ranges->resolveForConnection('notlocalhost'));
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testAFailedLookupIsRepeatedOnceBeforeAConnectionIsRefused(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = new class(['192.0.2.0/24']) extends ForbiddenIpRanges {
+			public int $lookups = 0;
+
+			protected function lookupConnectionHost(string $host): array
+			{
+				return ++$this->lookups === 1 ? [] : ['198.51.100.1'];
+			}
+		};
+
+		$this->assertSame(['198.51.100.1'], $ranges->resolveForConnection('flaky.example.test'));
+		$this->assertSame(2, $ranges->lookups);
+
+		ForbiddenIpRanges::clearResolverCache();
+		$gone = new class(['192.0.2.0/24']) extends ForbiddenIpRanges {
+			public int $lookups = 0;
+
+			protected function lookupConnectionHost(string $host): array
+			{
+				$this->lookups++;
+
+				return [];
+			}
+		};
+		$this->assertSame([], $gone->resolveForConnection('gone.example.test'));
+		$this->assertSame([], $gone->resolveForConnection('gone.example.test'));
+		// The second call believes the failure just found.
+		$this->assertSame(2, $gone->lookups);
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testResolvedAddressesExpire(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = $this->countingRanges(['198.51.100.1']);
+
+		$ranges->resolveHost('expiring.example.test');
+		$ranges->time += 29;
+		$ranges->resolveHost('expiring.example.test');
+		$this->assertSame(1, $ranges->lookups);
+
+		$ranges->time += 1;
+		$ranges->resolveHost('expiring.example.test');
+		$this->assertSame(2, $ranges->lookups);
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	public function testAFailedLookupIsNotRepeatedForSomeMinutesForTheSameHostOnly(): void
+	{
+		ForbiddenIpRanges::clearResolverCache();
+		$ranges = $this->countingRanges([]);
+
+		$this->assertSame([], $ranges->resolveHost('missing.example.test'));
+		$ranges->time += 299;
+		$this->assertSame([], $ranges->resolveHost('missing.example.test'));
+		$this->assertSame(1, $ranges->lookups);
+
+		$ranges->resolveHost('other.example.test');
+		$this->assertSame(2, $ranges->lookups);
+
+		$ranges->time += 1;
+		$ranges->resolveHost('missing.example.test');
+		$this->assertSame(3, $ranges->lookups);
+		ForbiddenIpRanges::clearResolverCache();
+	}
+
+	/** An IPv6 address which carries an IPv4 address is judged by the IPv4 address. */
+	public function testEmbeddedIpv4AddressesFollowTheIpv4Ranges(): void
+	{
+		$ranges = new \Akeeba\Panopticon\Library\Security\ForbiddenIpRanges(['127.0.0.0/8', '10.0.0.0/8']);
+
+		foreach ([
+			'::127.0.0.1', '::7f00:1', '[::a00:1]', '64:ff9b::7f00:1', '64:ff9b::10.1.2.3', '::ffff:10.1.2.3',
+		] as $forbidden)
+		{
+			$this->assertTrue($ranges->isForbiddenHost($forbidden), $forbidden);
+		}
+
+		foreach (['::8.8.8.8', '64:ff9b::808:808', '64:ff9b::198.51.100.2', '2001:db8::7f00:1', '::1'] as $allowed)
+		{
+			$this->assertFalse($ranges->isForbiddenHost($allowed), $allowed);
+		}
 	}
 }

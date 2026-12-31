@@ -274,6 +274,86 @@ class SendMailTest extends AbstractIntegrationTestCase
 	 *
 	 * @param   array<array{0: string, 1: int|null}>  $items  [ [itemDataJson, siteId], ... ]
 	 */
+	public function testAMissingTemplateIsReportedAsAnError(): void
+	{
+		$log    = new ArrayObject();
+		$logger = new class($log) extends \Psr\Log\AbstractLogger {
+			public function __construct(private ArrayObject $log) {}
+
+			public function log($level, string|\Stringable $message, array $context = []): void
+			{
+				$this->log[] = [(string) $level, (string) $message . var_export($context, true)];
+			}
+		};
+
+		unset($this->container['mailer']);
+		$this->container['mailer'] = new class {
+			public string $Body = '';
+
+			public function initialiseWithTemplate(string $type, string $language = 'en-GB', array $vars = []): void {}
+		};
+
+		$originalLoggerFactory = $this->container->loggerFactory;
+		unset($this->container['loggerFactory']);
+		$this->container['loggerFactory'] = fn() => new class($logger) {
+			public function __construct(private readonly object $logger) {}
+
+			public function get(string $name): object
+			{
+				return $this->logger;
+			}
+		};
+
+		try
+		{
+			$method = new \ReflectionMethod(SendMail::class, 'sendLanguageBatches');
+			$method->invoke(
+				new SendMail($this->container), ['en-GB' => [['a@example.test', 'A']]], 'no_such_template', 'en-GB',
+				['TOKEN' => 'do-not-log-me'], [], null, null
+			);
+		}
+		finally
+		{
+			unset($this->container['loggerFactory']);
+			$this->container['loggerFactory'] = $originalLoggerFactory;
+		}
+
+		$errors = array_values(array_filter($log->getArrayCopy(), fn(array $x) => $x[0] === 'error'));
+		$this->assertCount(1, $errors);
+		$this->assertStringContainsString('no_such_template', $errors[0][1]);
+		$this->assertStringNotContainsString('do-not-log-me', var_export($log->getArrayCopy(), true));
+	}
+
+	public function testATemplateWithoutContentIsNotSent(): void
+	{
+		$db = $this->container->db;
+		$db->setQuery(
+			'INSERT INTO `#__mailtemplates` (`type`, `language`, `subject`, `html`, `plaintext`) '
+			. "VALUES ('template_without_content', '*', 'Subject', '  ', '')"
+		)->execute();
+
+		$liveSite = $this->container->appConfig->get('live_site', '');
+		$this->container->appConfig->set('live_site', 'https://panel.example.test');
+		\Awf\Uri\Uri::reset();
+
+		try
+		{
+			// The real mailer, which wraps whatever a template holds in an HTML document.
+			unset($this->container['mailer']);
+			$this->container['mailer'] = $this->originalMailer;
+
+			$mailer = clone $this->container->mailer;
+			$mailer->initialiseWithTemplate('template_without_content', 'en-GB');
+
+			$this->assertSame('', $mailer->Body);
+		}
+		finally
+		{
+			$this->container->appConfig->set('live_site', $liveSite);
+			\Awf\Uri\Uri::reset();
+		}
+	}
+
 	private function seedMailQueue(array $items): void
 	{
 		$queue = $this->makeInMemoryQueue();

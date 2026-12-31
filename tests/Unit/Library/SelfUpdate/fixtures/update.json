@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "product": "panopticon-community-central",
+  "issued": "2027-01-10T12:00:00Z",
+  "expires": "2027-04-10T12:00:00Z",
+  "releases": [
+    {
+      "channel": "beta",
+      "version": "3.0.0-beta.2",
+      "download": "https://updates.example.invalid/panopticon-3.0.0-beta.2.zip",
+      "sha256": "804f688afe562ad8e598a187ead134b6b85371994b745100cf28db36b7bae0c6",
+      "size": 12345678,
+      "php_min": "8.3.0",
+      "info_url": "https://updates.example.invalid/3.0.0-beta.2.html",
+      "notes": "Test fixture, not a release"
+    }
+  ]
+}

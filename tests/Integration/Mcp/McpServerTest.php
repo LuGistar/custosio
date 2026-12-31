@@ -57,7 +57,7 @@ class McpServerTest extends AbstractApiIntegrationTestCase
 
 		$this->assertSame(200, $response['status']);
 		$this->assertSame('2.0', $response['body']['jsonrpc']);
-		$this->assertSame('Akeeba Panopticon', $response['body']['result']['serverInfo']['name']);
+		$this->assertSame('Custosio', $response['body']['result']['serverInfo']['name']);
 		$this->assertArrayHasKey('tools', $response['body']['result']['capabilities']);
 	}
 

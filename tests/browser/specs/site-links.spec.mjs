@@ -2,7 +2,7 @@
  * What must still load a page, or open a new tab, on the site page (GitHub #1106): editing the site, editing its notes,
  * and the frontend and backend links. Also: a user who may only view a site.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {fixtures, login, sitePath, viewer, watchPage} from "../fixtures.mjs";
 
 test.describe("site page links", () => {

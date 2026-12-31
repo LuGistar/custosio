@@ -46,6 +46,15 @@ class RemovedPrivilegeNamesTest extends TestCase
 		'src/Application/UserPrivileges.php'                     => 'AWF privilege list, not the column',
 	];
 
+	/**
+	 * Single lines which may match the column pattern (path => the whole line, trimmed). Unlike COLUMN_ALLOWED this
+	 * keeps the rest of the file under the scan.
+	 */
+	private const COLUMN_ALLOWED_LINES = [
+		// The protected AWF list of privilege plugin objects, which has no accessor; not the database column.
+		'src/Library/User/User.php' => 'foreach ($this->privileges as $name => $plugin)',
+	];
+
 	private const NAME_PATTERN = '/panopticon\.(admin|view|run|addown|editown)\b|->authorise\(|canReadSite\(|getGroupPrivileges\(|setPrivileges\(|getPrivileges\(/';
 
 	private const COLUMN_PATTERN = "/quoteName\\('privileges'\\)|->privileges\\b|['\"]privileges['\"]/";
@@ -100,7 +109,7 @@ class RemovedPrivilegeNamesTest extends TestCase
 	/**
 	 * @return  string[]  "path:line: text" for every hit
 	 */
-	private static function scan(array $files, string $pattern, array $allowed): array
+	private static function scan(array $files, string $pattern, array $allowed, array $allowedLines = []): array
 	{
 		$hits = [];
 
@@ -113,7 +122,7 @@ class RemovedPrivilegeNamesTest extends TestCase
 
 			foreach (file($absolute, FILE_IGNORE_NEW_LINES) ?: [] as $i => $line)
 			{
-				if (preg_match($pattern, $line))
+				if (preg_match($pattern, $line) && trim($line) !== ($allowedLines[$relative] ?? null))
 				{
 					$hits[] = sprintf('%s:%d: %s', $relative, $i + 1, trim($line));
 				}
@@ -139,7 +148,9 @@ class RemovedPrivilegeNamesTest extends TestCase
 
 		$this->assertGreaterThan(300, count($files), 'The scan saw too few files');
 
-		$this->assertSame([], self::scan($files, self::COLUMN_PATTERN, self::COLUMN_ALLOWED));
+		$this->assertSame(
+			[], self::scan($files, self::COLUMN_PATTERN, self::COLUMN_ALLOWED, self::COLUMN_ALLOWED_LINES)
+		);
 	}
 
 	public function testTheAllowListIsNotStale(): void
@@ -147,6 +158,58 @@ class RemovedPrivilegeNamesTest extends TestCase
 		foreach (array_merge(array_keys(self::NAME_ALLOWED), array_keys(self::COLUMN_ALLOWED)) as $relative)
 		{
 			$this->assertFileExists(self::root() . '/' . $relative, 'Allowed file does not exist: ' . $relative);
+		}
+	}
+
+	public function testTheAllowedLinesAreNotStale(): void
+	{
+		foreach (self::COLUMN_ALLOWED_LINES as $relative => $allowedLine)
+		{
+			$this->assertFileExists(self::root() . '/' . $relative, 'Allowed file does not exist: ' . $relative);
+			$this->assertContains(
+				$allowedLine,
+				array_map('trim', file(self::root() . '/' . $relative, FILE_IGNORE_NEW_LINES)),
+				'Allowed line does not exist in ' . $relative
+			);
+		}
+	}
+
+	public function testAnAllowedLineDoesNotExemptAnythingElse(): void
+	{
+		$relative = 'src/Library/User/User.php';
+		$allowed  = self::COLUMN_ALLOWED_LINES[$relative];
+		$others   = [
+			'$flags = $this->privileges;',
+			'$flags = $row->privileges;',
+			"\$query->select(\$db->quoteName('privileges'));",
+			"\$flags = \$row['privileges'];",
+			'foreach ($this->privileges as $key => $value)',
+			$allowed . ' $flags = $row->privileges;',
+		];
+		$fixture  = tempnam(sys_get_temp_dir(), 'pnp');
+
+		try
+		{
+			file_put_contents($fixture, "\t\t" . $allowed . "\n" . implode("\n", $others) . "\n");
+
+			$hits = self::scan([$relative => $fixture], self::COLUMN_PATTERN, [], self::COLUMN_ALLOWED_LINES);
+
+			$this->assertCount(count($others), $hits);
+
+			foreach ($others as $i => $line)
+			{
+				$this->assertSame(sprintf('%s:%d: %s', $relative, $i + 2, $line), $hits[$i]);
+			}
+
+			// The same line in any other file is still reported.
+			$this->assertCount(
+				count($others) + 1,
+				self::scan(['src/Other.php' => $fixture], self::COLUMN_PATTERN, [], self::COLUMN_ALLOWED_LINES)
+			);
+		}
+		finally
+		{
+			unlink($fixture);
 		}
 	}
 

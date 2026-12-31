@@ -123,7 +123,7 @@ class McpControllerTest extends AbstractApiIntegrationTestCase
 		$response = $this->dispatchMcp('POST', $body);
 
 		$this->assertSame(200, $response['status']);
-		$this->assertSame('Akeeba Panopticon', $response['body']['result']['serverInfo']['name']);
+		$this->assertSame('Custosio', $response['body']['result']['serverInfo']['name']);
 	}
 
 	public function testEnabledServerAcceptsTokenViaQueryParameter(): void
@@ -142,7 +142,7 @@ class McpControllerTest extends AbstractApiIntegrationTestCase
 		$response = $this->dispatchMcp('POST', $body);
 
 		$this->assertSame(200, $response['status']);
-		$this->assertSame('Akeeba Panopticon', $response['body']['result']['serverInfo']['name']);
+		$this->assertSame('Custosio', $response['body']['result']['serverInfo']['name']);
 	}
 
 	public function testEnabledServerAcceptsQueryParameterWithPlusDecodedToSpace(): void
@@ -163,6 +163,6 @@ class McpControllerTest extends AbstractApiIntegrationTestCase
 		$response = $this->dispatchMcp('POST', $body);
 
 		$this->assertSame(200, $response['status']);
-		$this->assertSame('Akeeba Panopticon', $response['body']['result']['serverInfo']['name']);
+		$this->assertSame('Custosio', $response['body']['result']['serverInfo']['name']);
 	}
 }

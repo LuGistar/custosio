@@ -2,7 +2,7 @@
  * Provisions the stack (users, group, seeded sites) and logs in as the administrator, saving the session for the other
  * specs. Runs once, before them.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {admin, login, provision, sql} from "../fixtures.mjs";
 
 test("provision the stack and log in as the administrator", async ({page}) => {

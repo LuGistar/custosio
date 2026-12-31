@@ -257,10 +257,34 @@ class StatusTest extends AbstractApiIntegrationTestCase
 		$this->assertSame(4, $area['detail']['changed_count']);
 	}
 
+	protected function tearDown(): void
+	{
+		$this->container->appConfig->set('checksums_base_url', '');
+
+		parent::tearDown();
+	}
+
 	// ── core_checksums area ─────────────────────────────────────────────────
+
+	public function testCoreChecksumsIsUnknownWithoutASource(): void
+	{
+		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
+		$this->loginAs((int) $user->getId());
+		$this->container->appConfig->set('checksums_base_url', '');
+
+		$site     = $this->makeSite(['core' => ['coreChecksums' => ['lastCheck' => 100, 'lastStatus' => true]]]);
+		$response = $this->invokeHandler(Status::class, ['id' => (int) $site->getId()]);
+
+		$area = $response['body']['data']['areas']['core_checksums'];
+		$this->assertSame('unknown', $area['status']);
+		$this->assertSame('not_configured', $area['detail']['reason']);
+		$this->assertSame(100, $area['detail']['last_check']);
+	}
 
 	public function testCoreChecksumsIsUnknownWhenNeverRunOnWordPressSite(): void
 	{
+		$this->container->appConfig->set('checksums_base_url', 'https://sums.example.test');
+
 		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
 		$this->loginAs((int) $user->getId());
 
@@ -274,6 +298,8 @@ class StatusTest extends AbstractApiIntegrationTestCase
 
 	public function testCoreChecksumsIsUnknownWhenNeverRun(): void
 	{
+		$this->container->appConfig->set('checksums_base_url', 'https://sums.example.test');
+
 		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
 		$this->loginAs((int) $user->getId());
 
@@ -288,6 +314,8 @@ class StatusTest extends AbstractApiIntegrationTestCase
 
 	public function testCoreChecksumsIsOkWhenLastStatusTrue(): void
 	{
+		$this->container->appConfig->set('checksums_base_url', 'https://sums.example.test');
+
 		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
 		$this->loginAs((int) $user->getId());
 

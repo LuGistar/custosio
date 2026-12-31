@@ -16,8 +16,8 @@ use Akeeba\Panopticon\Tests\Integration\Controller\AbstractControllerIntegration
 use Awf\Input\Input;
 
 /**
- * When a user may not edit a site, Sites::onBeforeEdit() redirects them away. The target comes from the base64
- * encoded `returnurl` request parameter, which used to be followed even when it pointed to another host.
+ * When a user may not edit a site, Sites::onBeforeEdit() answers 403. It used to redirect to the target given in the
+ * base64 encoded `returnurl` request parameter; it now redirects nowhere, whatever that parameter says.
  */
 class EditReturnUrlTest extends AbstractControllerIntegrationTestCase
 {
@@ -63,7 +63,7 @@ class EditReturnUrlTest extends AbstractControllerIntegrationTestCase
 		$this->container['application'] = $stub;
 	}
 
-	private function redirectTargetFor(string $returnUrl): string
+	private function assertRefusedWithoutRedirect(string $returnUrl): void
 	{
 		$site = $this->createSite();
 		$this->loginAs((int) $this->createUser()->getId());
@@ -85,11 +85,11 @@ class EditReturnUrlTest extends AbstractControllerIntegrationTestCase
 			$method->setAccessible(true);
 			$method->invoke($controller);
 		}
-		catch (\RuntimeException $e)
+		catch (\Akeeba\Panopticon\Exception\AccessDenied $e)
 		{
-			$this->assertStringStartsWith('REDIRECT:', $e->getMessage());
+			$this->assertSame(403, $e->getCode());
 
-			return substr($e->getMessage(), strlen('REDIRECT:'));
+			return;
 		}
 		finally
 		{
@@ -97,44 +97,24 @@ class EditReturnUrlTest extends AbstractControllerIntegrationTestCase
 			$this->container['input'] = fn() => $originalInput;
 		}
 
-		$this->fail('Expected a redirect');
+		$this->fail('Expected a refusal');
 	}
 
-	public function testExternalReturnUrlIsNotFollowed(): void
+	public static function returnUrls(): array
 	{
-		$target = $this->redirectTargetFor('https://evil.example/phish');
-
-		$this->assertStringNotContainsString('evil.example', $target);
-		$this->assertStringContainsStringIgnoringCase('view=sites', $target);
+		return [
+			'external'     => ['https://evil.example/phish'],
+			'lookalike'    => ['//evil.example/phish'],
+			// AWF's Uri::isInternal() accepts this, browsers treat it as https://evil.example/phish
+			'triple slash' => ['https:///evil.example/phish'],
+			'tab'          => ["http\t://evil.example/phish"],
+			'internal'     => ['index.php?view=tasks'],
+		];
 	}
 
-	public function testExternalReturnUrlWithLookalikeHostIsNotFollowed(): void
+	#[\PHPUnit\Framework\Attributes\DataProvider('returnUrls')]
+	public function testRefusalIsAForbiddenAnswerAndNotARedirect(string $returnUrl): void
 	{
-		$target = $this->redirectTargetFor('//evil.example/phish');
-
-		$this->assertStringNotContainsString('evil.example', $target);
-	}
-
-	public function testTripleSlashReturnUrlIsNotFollowed(): void
-	{
-		// AWF's Uri::isInternal() accepts this, browsers treat it as https://evil.example/phish
-		$target = $this->redirectTargetFor('https:///evil.example/phish');
-
-		$this->assertStringNotContainsString('evil.example', $target);
-		$this->assertStringContainsStringIgnoringCase('view=sites', $target);
-	}
-
-	public function testTabInSchemeReturnUrlIsNotFollowed(): void
-	{
-		$target = $this->redirectTargetFor("http\t://evil.example/phish");
-
-		$this->assertStringNotContainsString('evil.example', $target);
-	}
-
-	public function testInternalReturnUrlIsStillFollowed(): void
-	{
-		$target = $this->redirectTargetFor('index.php?view=tasks');
-
-		$this->assertSame('index.php?view=tasks', $target);
+		$this->assertRefusedWithoutRedirect($returnUrl);
 	}
 }

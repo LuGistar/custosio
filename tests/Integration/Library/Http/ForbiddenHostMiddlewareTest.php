@@ -223,4 +223,71 @@ class ForbiddenHostMiddlewareTest extends AbstractIntegrationTestCase
 
 		$client->get('http://127.0.0.1/');
 	}
+
+	private function getThroughProxy(string $url, array|string $proxy): int
+	{
+		$this->setForbiddenRanges(['127.0.0.0/8', '169.254.0.0/16']);
+
+		return $this->makeMockedClient([new Response(200, [], 'OK')])->get($url, ['proxy' => $proxy])->getStatusCode();
+	}
+
+	public function testNamesAreCheckedEvenWithAProxy(): void
+	{
+		$this->expectException(ForbiddenHostException::class);
+
+		$this->getThroughProxy('http://localhost/', ['http' => 'http://proxy.test:3128']);
+	}
+
+	public function testAddressLiteralsAreCheckedEvenWithAProxy(): void
+	{
+		$this->expectException(ForbiddenHostException::class);
+
+		$this->getThroughProxy('http://2852039166/', ['http' => 'http://proxy.test:3128']);
+	}
+
+	public function testARedirectIsCheckedWithAProxyOption(): void
+	{
+		$this->setForbiddenRanges(['127.0.0.0/8']);
+		$client = $this->makeMockedClient(
+			[new Response(302, ['Location' => 'http://localhost/']), new Response(200, [], 'should never be reached')]
+		);
+
+		$this->expectException(ForbiddenHostException::class);
+
+		$client->get('http://192.0.2.1/', ['proxy' => ['http' => 'http://proxy.test:3128']]);
+	}
+
+	public function testARedirectIsCheckedWithAProxyFromTheEnvironment(): void
+	{
+		$original = [];
+
+		foreach (['http_proxy', 'HTTP_PROXY', 'no_proxy', 'NO_PROXY'] as $name)
+		{
+			$original[$name] = getenv($name, true);
+		}
+
+		putenv('no_proxy');
+		putenv('NO_PROXY');
+		putenv('http_proxy=http://proxy.test:3128');
+		putenv('HTTP_PROXY=http://proxy.test:3128');
+
+		try
+		{
+			$this->setForbiddenRanges(['127.0.0.0/8']);
+			$client = $this->makeMockedClient(
+				[new Response(302, ['Location' => 'http://localhost/']), new Response(200, [], 'should never be reached')]
+			);
+
+			$this->expectException(ForbiddenHostException::class);
+
+			$client->get('http://192.0.2.1/');
+		}
+		finally
+		{
+			foreach ($original as $name => $value)
+			{
+				putenv($value === false ? $name : $name . '=' . $value);
+			}
+		}
+	}
 }

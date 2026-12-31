@@ -199,11 +199,13 @@ class ViewAccessTest extends AbstractApiIntegrationTestCase
 		$site = $this->invokeHandler(Get::class, ['id' => $id])['raw'];
 		$list = $this->invokeHandler(ExtensionsList::class, ['id' => $id])['raw'];
 
-		foreach (self::secrets() as $secret)
+		foreach (array_diff(self::secrets(), ['SECRET-APIKEY']) as $secret)
 		{
 			$this->assertStringContainsString($secret, $site);
 		}
 
+		// The connector token is for Superusers only
+		$this->assertSame($viewer === 'super', str_contains($site, 'SECRET-APIKEY'));
 		$this->assertStringContainsString('SECRET-DLKEY', $list);
 	}
 }

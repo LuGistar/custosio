@@ -15,7 +15,7 @@
  * @license   https://www.gnu.org/licenses/agpl-3.0.txt GNU Affero General Public License, version 3 or later
  */
 import {writeFileSync} from "node:fs";
-import {test} from "../../../../../buildfiles/playwright/lib/index.mjs";
+import {test} from "../../../e2e-toolchain/lib/index.mjs";
 import {watchPage} from "../lib/checks.mjs";
 import {readRawServerLogs, resetLab} from "../lib/lab.mjs";
 import {

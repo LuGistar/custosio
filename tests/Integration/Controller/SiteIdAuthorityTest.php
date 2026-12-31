@@ -35,6 +35,10 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 
 	private $originalHttpFactory = null;
 
+	private array $requestedPaths = [];
+
+	private array $unexpectedPaths = [];
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -60,25 +64,61 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 		}
 
 		parent::tearDown();
+
+		// Saving a site commits the test's transaction
+		$this->purgeCommittedAccessFixtures();
+
+		$this->assertSame([], $this->unexpectedPaths, 'The remote site got a request the stub does not know');
 	}
 
 	/**
-	 * Saving a site whose URL or API token changed tests the connection to it. Answer as a healthy Joomla site would:
-	 * the unauthenticated probe gets a 401, the authenticated request gets the list of extensions.
+	 * Saving a site whose URL or API token changed tests the connection to it, and saving a new one refreshes its
+	 * information. Answer as a healthy Joomla site would: the unauthenticated probe gets a 401, the authenticated
+	 * requests get their data. Any other request fails the test.
 	 */
 	private function stubTheRemoteSite(): void
 	{
-		$handler = static function (\Psr\Http\Message\RequestInterface $request): \GuzzleHttp\Promise\PromiseInterface
+		$handler = function (\Psr\Http\Message\RequestInterface $request): \GuzzleHttp\Promise\PromiseInterface
 		{
-			static $calls = 0;
-			$calls++;
+			$path                   = $request->getUri()->getPath();
+			$this->requestedPaths[] = $path;
 
-			$response = ($calls % 2 === 1)
-				? new Response(401, [], '{"errors":[{"code":401}]}')
-				: new Response(
-					200, [],
-					json_encode(['data' => [['attributes' => ['name' => 'Panopticon Connector', 'status' => 1]]]])
+			if (str_ends_with($path, '/v1/extensions'))
+			{
+				$response = $request->hasHeader('X-Joomla-Token')
+					? new Response(
+						200, [],
+						json_encode(['data' => [['attributes' => ['name' => 'Panopticon Connector', 'status' => 1]]]])
+					)
+					: new Response(401, [], '{"errors":[{"code":401}]}');
+			}
+			elseif (str_ends_with($path, '/v1/panopticon/updatesites')
+			        || str_ends_with($path, '/v1/panopticon/extensions'))
+			{
+				$response = new Response(200, [], '{"data":[]}');
+			}
+			elseif (str_ends_with($path, '/v1/panopticon/core/update'))
+			{
+				$response = new Response(
+					200, [], '{"data":{"attributes":{"current":"6.2.0","currentStability":"stable",'
+					. '"phpVersion":"8.3.0"}}}'
 				);
+			}
+			elseif (str_ends_with($path, '/v1/panopticon/akeebabackup/info'))
+			{
+				// Akeeba Backup is not installed
+				$response = new Response(404, [], '{"errors":[{"code":404}]}');
+			}
+			elseif ($path === '')
+			{
+				// The front page, read to find the site's icon
+				$response = new Response(200, [], '<html></html>');
+			}
+			else
+			{
+				$this->unexpectedPaths[] = $path;
+				$response                = new Response(500);
+			}
 
 			return \GuzzleHttp\Promise\Create::promiseFor($response);
 		};
@@ -275,6 +315,7 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 
 		$this->assertNull($thrown);
 		$this->assertSame($name, $this->siteRow($this->mine)['name']);
+		$this->assertConnectorWasChecked();
 	}
 
 	/**
@@ -299,11 +340,20 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 		)->loadAssoc();
 
 		$this->assertSame((int) $selfServe->getId(), (int) $row['created_by']);
+		$this->assertConnectorWasChecked();
+	}
+
+	private function assertConnectorWasChecked(): void
+	{
+		$this->assertNotEmpty(
+			array_filter($this->requestedPaths, fn(string $path) => str_ends_with($path, '/v1/panopticon/updatesites')),
+			'Saving a changed connection must ask the connector'
+		);
 	}
 
 	/**
-	 * The fields of the site edit form. The core and extension information is present, so that saving never tries to
-	 * refresh it from a real site; see also {@see self::stubTheRemoteSite()}.
+	 * The fields of the site edit form. Whatever saving requests from the site is answered
+	 * by the stub; see {@see self::stubTheRemoteSite()}.
 	 */
 	private function siteFields(?int $siteId, string $name): array
 	{

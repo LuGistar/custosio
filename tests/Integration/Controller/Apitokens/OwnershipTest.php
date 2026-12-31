@@ -23,6 +23,25 @@ use Akeeba\Panopticon\Tests\Integration\Controller\AbstractControllerIntegration
  */
 class OwnershipTest extends AbstractControllerIntegrationTestCase
 {
+	public function testRcTokenEditRequiresOwnership(): void
+	{
+		['row' => $token] = $this->createApiToken((int) $this->createUser()->getId());
+		$this->loginAs((int) $this->createUser()->getId());
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionCode(403);
+		ob_start();
+
+		try
+		{
+			$this->dispatch(Apitokens::class, 'edit', ['id' => (int) $token->getId()]);
+		}
+		finally
+		{
+			ob_end_clean();
+		}
+	}
+
 	public function testRemoveOtherUsersTokenIsForbidden(): void
 	{
 		$attacker = $this->createUser();

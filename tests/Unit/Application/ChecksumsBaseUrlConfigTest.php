@@ -58,11 +58,13 @@ class ChecksumsBaseUrlConfigTest extends AbstractUnitTestCase
 		$this->assertSame('https://example.com/sums', $sut->validate('https://example.com/sums'));
 	}
 
-	public function testValidHttpUrlIsReturnedAsIs(): void
+	public function testPlainHttpUrlThrowsRuntimeException(): void
 	{
 		$sut = $this->makeSut();
 
-		$this->assertSame('http://example.com/sums', $sut->validate('http://example.com/sums'));
+		$this->expectException(RuntimeException::class);
+
+		$sut->validate('http://example.com/sums');
 	}
 
 	public function testTrailingSlashIsTrimmed(): void

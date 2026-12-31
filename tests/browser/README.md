@@ -5,13 +5,12 @@ builds it, plus an ephemeral MySQL / MariaDB). They cover what PHPUnit cannot: t
 page (GitHub #1106, tracked by #1107), and that every main view opens without a PHP error or a JavaScript error.
 
 ```bash
-composer test:browser                           # PHP 8.4, MySQL 8.0
+composer test:browser                           # PHP 8.4, MySQL 8.4
 composer test:browser -- --matrix               # floor / middle / ceiling pairs, one after the other
 composer test:browser -- --php=8.3 --db=mariadb:11.8 --grep=smoke
-phing test-browser
 ```
 
-Not part of `composer test` or `phing test`: it builds an image and takes minutes.
+Not part of `composer test`: it builds an image and takes minutes.
 
 ## Where it runs
 

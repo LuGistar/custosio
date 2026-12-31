@@ -4,7 +4,7 @@
  * pass on the current code, because main.js (dashboard only) uses getOrCreateInstance and the other views have one inline
  * initialiser each.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {admin, fixtures, resetSites, sql, q, watchPage} from "../fixtures.mjs";
 
 /** Hover a trigger, expect exactly one tooltip node, then leave it and expect none. */

@@ -4,7 +4,7 @@
  */
 import {existsSync, readdirSync} from "node:fs";
 import {fileURLToPath} from "node:url";
-import {test, expect, PHP_ERROR_PATTERN} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect, PHP_ERROR_PATTERN} from "../../e2e-toolchain/lib/index.mjs";
 import {fixtures, watchPage} from "../fixtures.mjs";
 
 const viewDir = fileURLToPath(new URL("../../../src/View", import.meta.url));
@@ -23,7 +23,7 @@ const overrides = {
 	login:    {skip: "Already logged in: the login view redirects to the dashboard."},
 	setup:    {skip: "The application is already set up: the setup view redirects."},
 	selfupdate: {skip: "Contacts the update server over the Internet."},
-	// These views are scoped to a site by design: without a site_id the controller answers AccessDenied (HTTP 500).
+	// These views are scoped to a site by design: without a site_id the controller answers AccessDenied (HTTP 403).
 	actionsummarytasks:  {path: (f) => `/index.php?view=actionsummarytasks&site_id=${f.joomla}`},
 	// The fixture sites are unreachable and have no Akeeba Backup information: these two must show an alert, not fail.
 	backuptasks:         {path: (f) => `/index.php?view=backuptasks&site_id=${f.joomla}`, visible: "#pnp-backuptasks-noinfo"},

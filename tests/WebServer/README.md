@@ -69,7 +69,7 @@ mod_php half of commit `9c7291d`.
   (`mod_proxy_fcgi`) with `AcceptPathInfo On` so `/index.php/mcp` resolves to `index.php` with
   `PATH_INFO=/mcp`.
 - `docker/Dockerfile.modphp` — Apache 2.4 + mod_php variant for the secondary SAPI.
-- `docker-compose.webserver.yml` — the app container + an ephemeral MySQL 8 (tmpfs, no
+- `docker-compose.webserver.yml` — the app container + an ephemeral MySQL 8.4 (tmpfs, no
   persistence). Env-var config mode (`PANOPTICON_USING_ENV=1`) with a **pinned**
   `PANOPTICON_SECRET`, so tokens are deterministic and validation never hits `no_secret`.
 - Token minting uses the `token:create` CLI command (`src/CliCommand/TokenCreate.php`), run

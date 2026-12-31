@@ -15,7 +15,7 @@
 import {execFileSync} from "node:child_process";
 import {mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import {resolve} from "node:path";
-import {collectPageProblems, expect, PHP_ERROR_PATTERN} from "../../../buildfiles/playwright/lib/index.mjs";
+import {collectPageProblems, expect, PHP_ERROR_PATTERN} from "../e2e-toolchain/lib/index.mjs";
 
 export const admin = {
 	username: process.env.BROWSERTEST_ADMIN_USER ?? "admin",

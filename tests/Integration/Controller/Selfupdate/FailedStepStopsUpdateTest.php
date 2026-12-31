@@ -54,8 +54,10 @@ class FailedStepStopsUpdateTest extends AbstractSelfupdateTestCase
 
 		$controller = $this->runSelfupdate('install', [], $model);
 
+		// The installation pauses the tasks before it starts, and they stay paused.
 		$this->assertStoppedWithError(
-			$this->pendingRedirect($controller), 'PANOPTICON_SELFUPDATE_ERR_EXTRACTFAILED', 'Extract boom'
+			$this->pendingRedirect($controller), 'PANOPTICON_SELFUPDATE_ERR_EXTRACTFAILED',
+			'Extract boom ' . $this->container->language->text('PANOPTICON_SELFUPDATE_ERR_TASKS_STAY_PAUSED')
 		);
 	}
 

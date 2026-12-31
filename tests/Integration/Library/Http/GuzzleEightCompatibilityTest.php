@@ -33,6 +33,53 @@ use RuntimeException;
  */
 class GuzzleEightCompatibilityTest extends AbstractControllerIntegrationTestCase
 {
+	public function testRcBaseUrlOmitsUserInfo(): void
+	{
+		$userinfo = 'reader' . ':' . 'marker';
+
+		$site      = $this->createSite();
+		$site->url = "https://{$userinfo}@example.test/api";
+
+		$this->assertSame('https://example.test', $site->getBaseUrl());
+		$this->assertSame("https://{$userinfo}@example.test/api", $site->url);
+		$this->assertSame("https://{$userinfo}@example.test", $site->getConnectionBaseUrl());
+
+		$wp      = $this->createSite(['config' => json_encode(['cmsType' => 'wordpress'])]);
+		$wp->url = "https://{$userinfo}@example.test/blog/wp-json";
+
+		$this->assertSame('https://example.test/blog', $wp->getBaseUrl());
+		$this->assertSame("https://{$userinfo}@example.test/blog", $wp->getConnectionBaseUrl());
+	}
+
+	public function testRcErrorMessageOmitsResponseBody(): void
+	{
+		$handler = new MockHandler([new Response(403, [], 'header-marker')]);
+		$client  = $this->container->httpFactory->makeClient(HandlerStack::create($handler), cache: false);
+
+		try
+		{
+			$client->get('https://203.0.113.42/');
+			$this->fail('Expected HTTP error');
+		}
+		catch (ClientException $e)
+		{
+			$this->assertSame(403, $e->getResponse()->getStatusCode());
+			$this->assertStringNotContainsString('header-marker', $e->getMessage());
+		}
+	}
+
+	public function testRcFaviconTimeouts(): void
+	{
+		$handler = new MockHandler([new Response(200, [], '<html><head><title>Site</title><link rel="icon" href="/favicon.ico" sizes="32x32"></head></html>'), new Response(404)]);
+		$this->mockHttp($handler);
+		new \Akeeba\Panopticon\Library\SiteInfo\Retriever($this->container, 'https://example.test', true);
+
+		$this->assertSame('/favicon.ico', $handler->getLastRequest()->getUri()->getPath());
+		$options = $handler->getLastOptions();
+		$this->assertGreaterThan(0, $options['connect_timeout'] ?? 0);
+		$this->assertGreaterThan(0, $options['timeout'] ?? 0);
+	}
+
 	private ?HttpFactory $originalHttpFactory = null;
 
 	protected function tearDown(): void

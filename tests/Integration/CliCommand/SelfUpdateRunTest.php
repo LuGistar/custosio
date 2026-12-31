@@ -12,6 +12,7 @@ namespace Akeeba\Panopticon\Tests\Integration\CliCommand;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\CliCommand\SelfUpdateRun;
+use Akeeba\Panopticon\Library\SelfUpdate\UpdateInformation;
 use Akeeba\Panopticon\Library\SelfUpdate\VersionInformation;
 use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Model\Selfupdate;
@@ -99,7 +100,10 @@ class SelfUpdateRunTest extends AbstractIntegrationTestCase
 		$version->version = '99.0.0';
 
 		$model = $this->createMock(Selfupdate::class);
-		$model->method('getLatestVersion')->willReturn($version);
+		$info            = new UpdateInformation();
+		$info->latest    = $version;
+		$info->hasUpdate = true;
+		$model->method('getUpdateInformation')->willReturn($info);
 		$model->method('download')->willReturn('/tmp/update.zip');
 
 		return $model;
@@ -108,6 +112,7 @@ class SelfUpdateRunTest extends AbstractIntegrationTestCase
 	public function testFailedPostUpdateLeavesTasksPausedAndSaysHowToResume(): void
 	{
 		$model = $this->model();
+		$model->method('extract')->willReturn(true);
 		$model->method('postUpdate')->willThrowException(new \RuntimeException('Post boom'));
 
 		[$exitCode, $display] = $this->runCommand($model);
@@ -132,9 +137,28 @@ class SelfUpdateRunTest extends AbstractIntegrationTestCase
 		$this->assertStringContainsString('task:unpause', $display);
 	}
 
+	public function testUnsuccessfulExtractionIsNotReportedAsAnUpdate(): void
+	{
+		$model = $this->model();
+		$model->method('extract')->willReturn(false);
+		$model->expects($this->never())->method('postUpdate');
+
+		[$exitCode, $display] = $this->runCommand($model);
+
+		$this->assertSame(Command::FAILURE, $exitCode);
+		$this->assertTrue($this->flag(), 'A failed update must leave the tasks paused');
+		$this->assertStringContainsString('could not be extracted', $display);
+		$this->assertStringContainsString('task:unpause', $display);
+		$this->assertStringNotContainsString('selfupdate:cleanup', $display);
+		$this->assertStringNotContainsString('upgraded to version', $display);
+	}
+
 	public function testCompletedUpdateLeavesResumingToSelfUpdateCleanup(): void
 	{
-		[$exitCode, $display] = $this->runCommand($this->model());
+		$model = $this->model();
+		$model->method('extract')->willReturn(true);
+
+		[$exitCode, $display] = $this->runCommand($model);
 
 		$this->assertSame(Command::SUCCESS, $exitCode);
 		$this->assertTrue($this->flag(), 'selfupdate:cleanup, which runs the new code, resumes the tasks');

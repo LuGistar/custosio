@@ -1,7 +1,7 @@
 /**
  * The extension filters and the collapsible state of the site page survive the re-render of a section.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {fixtures, resetSites, sitePath, watchPage} from "../fixtures.mjs";
 
 // The "reload extension information" button of the extensions card header (the alert of a failed refresh has another).

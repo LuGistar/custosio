@@ -59,6 +59,36 @@ class SSLTLSExpirationWarningWindowTest extends AbstractControllerIntegrationTes
 		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
 	}
 
+	public function testResetWarningPeriodUsesTheDefault(): void
+	{
+		$create = fn(int $days): int => (int) $this->createSite(
+			[
+				'config' => json_encode(
+					[
+						'ssl'    => [
+							'validTo'   => gmdate('Y-m-d H:i:s', time() + $days * 86400),
+							'serialHex' => '0A1B2C',
+						],
+						'config' => ['ssl' => ['warning' => null]],
+					]
+				),
+			]
+		)->getId();
+
+		$inside  = $create(5);
+		$outside = $create(10);
+
+		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
+	}
+
+	public function testEmptyWarningPeriodUsesTheDefault(): void
+	{
+		$inside  = $this->createSiteExpiringIn(5, '');
+		$outside = $this->createSiteExpiringIn(10, '');
+
+		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
+	}
+
 	private function getSiteIDs(array $ids, ?int $warnDays): array
 	{
 		$task   = new SSLTLSExpiration($this->container);

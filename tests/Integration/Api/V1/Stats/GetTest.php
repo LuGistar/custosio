@@ -166,8 +166,28 @@ class GetTest extends AbstractApiIntegrationTestCase
 		$this->assertSame($cmsUpdatesBefore + 1, $after['body']['data']['sites']['with_cms_update']);
 	}
 
+	public function testCoreChecksumsOkCountIsZeroWithoutASource(): void
+	{
+		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
+		$this->loginAs((int) $user->getId());
+
+		$site = $this->container->mvcFactory->makeTempModel('Site');
+		$site->save([
+			'name'    => 'Checksums old ' . bin2hex(random_bytes(3)),
+			'url'     => 'https://checksums-old.example/',
+			'enabled' => 1,
+			'config'  => json_encode(['core' => ['coreChecksums' => ['lastCheck' => time(), 'lastStatus' => true]]]),
+		]);
+
+		$response = $this->invokeHandler(Get::class);
+
+		$this->assertSame(0, $response['body']['data']['sites']['core_checksums_ok']);
+	}
+
 	public function testCoreChecksumsCountsReflectConfigFlags(): void
 	{
+		$this->container->appConfig->set('checksums_base_url', 'https://sums.example.test');
+
 		$user = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
 		$this->loginAs((int) $user->getId());
 
@@ -214,5 +234,7 @@ class GetTest extends AbstractApiIntegrationTestCase
 		$after = $this->invokeHandler(Get::class);
 		$this->assertSame($okBefore + 1, $after['body']['data']['sites']['core_checksums_ok']);
 		$this->assertSame($failBefore + 1, $after['body']['data']['sites']['core_checksums_fail']);
+
+		$this->container->appConfig->set('checksums_base_url', '');
 	}
 }

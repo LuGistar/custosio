@@ -15,6 +15,7 @@ use Akeeba\Panopticon\CliCommand\UserAdd;
 use Akeeba\Panopticon\CliCommand\UserCreate;
 use Akeeba\Panopticon\CliCommand\UserSet;
 use Akeeba\Panopticon\Library\Http\HttpFactory;
+use Akeeba\Panopticon\Library\User\AccountLock;
 use Akeeba\Panopticon\Library\User\User;
 use Akeeba\Panopticon\Tests\AbstractIntegrationTestCase;
 use GuzzleHttp\Client;
@@ -55,6 +56,8 @@ class UserLeakedPasswordTest extends AbstractIntegrationTestCase
 	 */
 	private array $requestedUrls = [];
 
+	private bool $unavailable = false;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -67,8 +70,19 @@ class UserLeakedPasswordTest extends AbstractIntegrationTestCase
 		$hash         = strtoupper(sha1(self::LEAKED_PASSWORD));
 		$body         = "0018A45C4D1DEF81644B54AB7F969B88D65:1\r\n" . substr($hash, 5) . ":42\r\n";
 		$requestedUrl = &$this->requestedUrls;
-		$handler      = function (RequestInterface $request) use ($body, &$requestedUrl) {
+		$handler      = function (RequestInterface $request, array $options) use ($body, &$requestedUrl) {
+			$this->assertSame(3, $options['connect_timeout']);
+			$this->assertSame(5, $options['timeout']);
+			$db = $this->container->db;
+			$lock = $db->q((new AccountLock($this->container))->getName());
+			$this->assertSame(1, (int) $db->setQuery('SELECT IS_FREE_LOCK(' . $lock . ')')->loadResult());
+
 			$requestedUrl[] = (string) $request->getUri();
+
+			if ($this->unavailable)
+			{
+				return Create::rejectionFor(new \RuntimeException('Request timed out'));
+			}
 
 			return Create::promiseFor(new Response(200, [], $body));
 		};
@@ -141,6 +155,21 @@ class UserLeakedPasswordTest extends AbstractIntegrationTestCase
 
 		$this->assertLeakedPasswordError($exitCode, $display);
 		$this->assertUserDoesNotExist($username);
+	}
+
+	public function testUserSetCanSaveAStrongPasswordWhileTheLeakCheckIsUnavailable(): void
+	{
+		$id = (int) $this->createUser()->getId();
+		$this->unavailable = true;
+
+		[$exitCode] = $this->runCommand(
+			new UserSet(),
+			['id' => (string) $id, '--password' => self::LEAKED_PASSWORD]
+		);
+
+		$this->assertCount(1, $this->requestedUrls);
+		$this->assertSame(Command::SUCCESS, $exitCode);
+		$this->assertTrue(password_verify(self::LEAKED_PASSWORD, $this->getPasswordHash($id)));
 	}
 
 	public function testUserSetReportsLeakedPasswordAsAnError(): void

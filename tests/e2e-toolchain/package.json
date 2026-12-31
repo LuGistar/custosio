@@ -1,0 +1,10 @@
+{
+	"name": "panopticon-e2e-toolchain",
+	"private": true,
+	"scripts": {
+		"test": "node --test"
+	},
+	"dependencies": {
+		"@playwright/test": "1.60.0"
+	}
+}

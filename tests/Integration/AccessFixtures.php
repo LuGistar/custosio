@@ -20,10 +20,14 @@ use Akeeba\Panopticon\Model\Site;
  * Fixtures for the 2.6.0 permissions: groups with a role, users of the three kinds, sites with an owner and groups.
  *
  * Use it in a class which extends AbstractIntegrationTestCase. Create the groups first, then the users (a user reads
- * their groups when they are loaded), then the sites. Nothing here commits, so the test's rollback cleans up.
+ * their groups when they are loaded), then the sites. Nothing here commits, so the test's rollback cleans up. Code under
+ * test which does commit (saving a site, the task queue) needs purgeCommittedAccessFixtures().
  */
 trait AccessFixtures
 {
+	/** @var int[] IDs of the users created by makeAccessUser() */
+	private array $accessUserIds = [];
+
 	/**
 	 * Create a group.
 	 *
@@ -74,7 +78,10 @@ trait AccessFixtures
 			$parameters['usergroups'] = array_values($groupIds);
 		}
 
-		return $this->createUser(['parameters' => $parameters]);
+		$user                  = $this->createUser(['parameters' => $parameters]);
+		$this->accessUserIds[] = (int) $user->getId();
+
+		return $user;
 	}
 
 	/**
@@ -177,13 +184,23 @@ trait AccessFixtures
 	}
 
 	/**
-	 * Delete what the fixtures leave behind when the code under test commits the test's transaction (the task queue
-	 * does), so that the rollback cannot undo it. Left alone, hundreds of leftover sites push the site a later test
-	 * looks for off the first page of a list. Call it from tearDown(), after the parent's.
+	 * Delete what the fixtures leave behind when the code under test commits the test's transaction (saving a site and
+	 * the task queue do), so that the rollback cannot undo it. Left alone, hundreds of leftover sites push the site a
+	 * later test looks for off the first page of a list. Call it from tearDown(), after the parent's.
+	 *
+	 * Deleting the users also deletes the sites they own (ON DELETE CASCADE), including renamed and added ones.
 	 */
 	protected function purgeCommittedAccessFixtures(): void
 	{
 		$db = $this->container->db;
+
+		if ($this->accessUserIds !== [])
+		{
+			$db->setQuery(
+				'DELETE FROM ' . $db->quoteName('#__users') . ' WHERE id IN (' . implode(',', $this->accessUserIds) . ')'
+			)->execute();
+			$this->accessUserIds = [];
+		}
 
 		foreach (
 			[

@@ -1,14 +1,14 @@
 ################################################################################
 ## Akeeba Panopticon -- browser test stack
 ##
-## The web-server test image of tests/WebServer (Apache 2.4 + PHP-FPM, built from the WORKING COPY) plus an
+## The web-server test image of tests/WebServer (Apache 2.4 + PHP-FPM, loaded from a fork ZIP) plus an
 ## ephemeral MySQL/MariaDB and the PHP notice collector. Driven by tests/browser/run.sh; everything is disposable.
 ##
 ## Environment variables (run.sh sets them):
 ##   BROWSERTEST_PHP         PHP version (e.g. 8.3)
-##   BROWSERTEST_DB_IMAGE    Database image (e.g. mysql:8.0, mariadb:11.8)
+##   BROWSERTEST_DB_IMAGE    Database image (e.g. mysql:8.4, mariadb:11.8)
 ##   BROWSERTEST_DB_PLATFORM linux/amd64 for mysql:5.7 only; empty otherwise
-##   HTTP_PORT               Host port mapped to Apache :80
+##   BROWSERTEST_ZIP         Explicitly selected fork package
 ################################################################################
 
 name: panopticon_browsertest
@@ -16,17 +16,16 @@ name: panopticon_browsertest
 services:
   php:
     build:
-      context: ../../..
-      dockerfile: tests/browser/docker/Dockerfile.php
+      context: .
+      dockerfile: Dockerfile.php
       additional_contexts:
+        assets: ../../../assets
         webserver: ../../WebServer/docker
       args:
         PHP_VERSION: ${BROWSERTEST_PHP:-8.4}
     depends_on:
       db:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:${HTTP_PORT:-4292}:80"
     environment:
       PANOPTICON_USING_ENV: "1"
       PANOPTICON_SECRET: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
@@ -43,7 +42,9 @@ services:
       ADMIN_NAME: "Administrator"
       ADMIN_EMAIL: "admin@example.com"
       PANOPTICON_CRON_JOBS: "0"
+      # The lab has no internet: no usage statistics request may hang in the background and be aborted by a navigation.
     volumes:
+      - ${BROWSERTEST_ZIP:?Set BROWSERTEST_ZIP}:/lab/panopticon.zip:ro
       - ./e2e.ini:/usr/local/etc/php/conf.d/zz-e2e.ini:ro
       - ./e2e-prepend.php:/e2e/e2e-prepend.php:ro
       - ./notices-report.php:/e2e/notices-report.php:ro
@@ -57,7 +58,7 @@ services:
       retries: 100
 
   db:
-    image: ${BROWSERTEST_DB_IMAGE:-mysql:8.0}
+    image: ${BROWSERTEST_DB_IMAGE:-mysql:8.4}
     platform: ${BROWSERTEST_DB_PLATFORM:-}
     environment:
       MYSQL_ROOT_PASSWORD: browsertest
@@ -72,3 +73,7 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+networks:
+  default:
+    internal: true

@@ -60,6 +60,26 @@ class DomainExpirationWarningWindowTest extends AbstractControllerIntegrationTes
 		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
 	}
 
+	public function testResetWarningPeriodUsesTheDefault(): void
+	{
+		$inside  = $this->createSiteWithConfig(
+			['whois' => ['expiration' => time() + 170 * 86400], 'config' => ['domain' => ['warning' => null]]]
+		);
+		$outside = $this->createSiteWithConfig(
+			['whois' => ['expiration' => time() + 190 * 86400], 'config' => ['domain' => ['warning' => null]]]
+		);
+
+		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
+	}
+
+	public function testEmptyWarningPeriodUsesTheDefault(): void
+	{
+		$inside  = $this->createSiteExpiringIn(170, '');
+		$outside = $this->createSiteExpiringIn(190, '');
+
+		$this->assertSame([$inside], $this->getSiteIDs([$inside, $outside], null));
+	}
+
 	public function testSitesWithUnknownExpirationAreNotSelected(): void
 	{
 		$inside       = $this->createSiteExpiringIn(5);

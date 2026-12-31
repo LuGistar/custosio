@@ -24,9 +24,9 @@ use Awf\Registry\Registry;
  */
 class CoreChecksumsStateTest extends AbstractUnitTestCase
 {
-	private function make(array $data, CMSType $cms = CMSType::JOOMLA): ?array
+	private function make(array $data, CMSType $cms = CMSType::JOOMLA, bool $source = true): ?array
 	{
-		return CoreChecksumsState::fromConfig(new Registry(['core' => ['coreChecksums' => $data]]), $cms);
+		return CoreChecksumsState::fromConfig(new Registry(['core' => ['coreChecksums' => $data]]), $cms, $source);
 	}
 
 	public function testNotApplicableToUnknownCms(): void
@@ -55,7 +55,7 @@ class CoreChecksumsStateTest extends AbstractUnitTestCase
 
 	public function testNeverRunWithEmptyConfig(): void
 	{
-		$r = CoreChecksumsState::fromConfig(new Registry(), CMSType::JOOMLA);
+		$r = CoreChecksumsState::fromConfig(new Registry(), CMSType::JOOMLA, true);
 
 		$this->assertSame(IntegrityState::NeverRun, $r['state']);
 	}
@@ -137,5 +137,24 @@ class CoreChecksumsStateTest extends AbstractUnitTestCase
 		$this->assertSame(1234, $r['lastCheck']);
 		$this->assertSame(7, $r['modifiedCount']);
 		$this->assertSame(1000, $r['lastFailure']);
+	}
+
+	public function testWithoutASourceNoResultReadsAsUpToDate(): void
+	{
+		foreach ([[], ['lastCheck' => 5, 'lastStatus' => true], ['lastFailure' => 5]] as $data)
+		{
+			$r = $this->make($data, source: false);
+
+			$this->assertSame(IntegrityState::NotConfigured, $r['state']);
+			$this->assertSame($data['lastCheck'] ?? null, $r['lastCheck']);
+		}
+	}
+
+	public function testWithoutASourceKnownModifiedFilesStayReported(): void
+	{
+		$r = $this->make(['lastCheck' => 5, 'lastStatus' => false, 'modifiedCount' => 2], source: false);
+
+		$this->assertSame(IntegrityState::Problems, $r['state']);
+		$this->assertSame(2, $r['modifiedCount']);
 	}
 }

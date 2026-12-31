@@ -4,7 +4,7 @@
  *
  * The migration record is written straight into #__akeeba_common, as the upgrade would have done.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {fixtures, login, q, sql, viewer, watchPage} from "../fixtures.mjs";
 
 const NOTICE      = "#permissionsUpgradeNotice";

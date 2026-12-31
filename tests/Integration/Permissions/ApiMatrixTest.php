@@ -57,7 +57,8 @@ class ApiMatrixTest extends AbstractApiIntegrationTestCase
 				->where($db->quoteName('id') . ' = ' . $siteId)
 		)->loadResult(), true) ?: [];
 
-		$config['config']['apiKey'] = 'SECRET-APIKEY';
+		$config['config']['apiKey']                    = 'SECRET-APIKEY';
+		$config['config']['diaxeiristis_sunthimatiko'] = 'SECRET-ADMINPASS';
 
 		$db->setQuery(
 			$db->getQuery(true)
@@ -93,7 +94,10 @@ class ApiMatrixTest extends AbstractApiIntegrationTestCase
 		if ($expected['view'])
 		{
 			$this->assertSame(
-				$expected['manage'], str_contains($response['raw'], 'SECRET-APIKEY'), "$row secrets shown to managers only"
+				$expected['manage'], str_contains($response['raw'], 'SECRET-ADMINPASS'), "$row secrets shown to managers only"
+			);
+			$this->assertSame(
+				$kind === 'super', str_contains($response['raw'], 'SECRET-APIKEY'), "$row token shown to Superusers only"
 			);
 		}
 

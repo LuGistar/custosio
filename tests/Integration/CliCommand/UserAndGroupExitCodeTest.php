@@ -149,6 +149,132 @@ class UserAndGroupExitCodeTest extends AbstractIntegrationTestCase
 		$this->assertStringContainsString('already exists', $tester->getDisplay());
 	}
 
+	/**
+	 * @dataProvider weakPasswordProvider
+	 */
+	public function testUserCommandsRejectWeakPasswords(string $password): void
+	{
+		foreach (['user:create' => new UserCreate(), 'user:add' => new UserAdd()] as $name => $command)
+		{
+			$username = $this->randomUsername();
+			$tester   = $this->makeTester($command, $name);
+			$input    = ['--password' => $password] + $this->userOptions($username);
+
+			$this->assertSame(Command::FAILURE, $tester->execute($input, ['interactive' => false]), $name);
+			$this->assertStringContainsString('password', strtolower($tester->getDisplay()));
+			$this->assertEmpty($this->container->userManager->getUserByUsername($username), $name);
+
+			if ($password !== '')
+			{
+				$this->assertStringNotContainsString($password, $tester->getDisplay(), $name);
+			}
+		}
+	}
+
+	public static function weakPasswordProvider(): array
+	{
+		return [
+			'empty'            => [''],
+			'former default'   => ['admin'],
+			'too short'        => ['Ab1!Ab1!'],
+			'known bad'        => ['password1234'],
+			'repetitive'       => ['Ab1!Ab1!Ab1!Ab1!'],
+			'too long'         => [str_repeat('Qw8!zk4#Vn2@pL7$rTx9', 13)],
+		];
+	}
+
+	public function testOverwriteRejectsWeakPasswordAndKeepsTheOldOne(): void
+	{
+		foreach (['user:create' => new UserCreate(), 'user:add' => new UserAdd()] as $name => $command)
+		{
+			$username = $this->randomUsername();
+			$tester   = $this->makeTester($command, $name);
+			$input    = $this->userOptions($username);
+
+			$this->assertSame(Command::SUCCESS, $tester->execute($input, ['interactive' => false]), $name);
+
+			$weak = ['--password' => 'admin', '--overwrite' => true] + $input;
+
+			$this->assertSame(Command::FAILURE, $tester->execute($weak, ['interactive' => false]), $name);
+			$this->assertTrue(
+				$this->container->userManager->getUserByUsername($username)
+					->verifyPassword($input['--password']),
+				$name
+			);
+		}
+	}
+
+	public function testInteractivePasswordPromptAppliesTheSharedRules(): void
+	{
+		foreach (['user:create' => new UserCreate(), 'user:add' => new UserAdd()] as $name => $command)
+		{
+			$username = $this->randomUsername();
+			$tester   = $this->makeTester($command, $name);
+			$input    = $this->userOptions($username);
+			$strong   = $input['--password'];
+			unset($input['--password']);
+
+			// Refused first, then accepted and repeated
+			$tester->setInputs(['Ab1!Ab1!Ab1!Ab1!', $strong, $strong]);
+
+			$this->assertSame(Command::SUCCESS, $tester->execute($input), $tester->getDisplay());
+			$this->assertStringContainsString('repeats the same characters', $tester->getDisplay(), $name);
+			$this->assertTrue($this->container->userManager->getUserByUsername($username)->verifyPassword($strong), $name);
+		}
+	}
+
+	public function testUserCreateIfNoSuperUserSkipsWhenOneExists(): void
+	{
+		$tester = $this->makeTester(new UserCreate(), 'user:create');
+		$this->assertSame(Command::SUCCESS, $tester->execute($this->userOptions($this->randomUsername()), ['interactive' => false]));
+
+		$username = $this->randomUsername();
+		$input    = ['--password' => '', '--if-no-superuser' => true] + $this->userOptions($username);
+
+		$this->assertSame(Command::SUCCESS, $tester->execute($input, ['interactive' => false]), $tester->getDisplay());
+		$this->assertEmpty($this->container->userManager->getUserByUsername($username));
+	}
+
+	public function testUserCreateIfNoSuperUserRecognisesTheFlagStoredAsString(): void
+	{
+		$db = $this->container->db;
+		$db->setQuery($db->getQuery(true)->delete($db->quoteName('#__users')))->execute();
+
+		$existing = $this->makeTester(new UserCreate(), 'user:create');
+		$this->assertSame(Command::SUCCESS, $existing->execute($this->userOptions($this->randomUsername()), ['interactive' => false]));
+
+		// user:config:set writes strings
+		$db->setQuery(
+			$db->getQuery(true)
+				->update($db->quoteName('#__users'))
+				->set($db->quoteName('parameters') . ' = ' . $db->quote('{"acl":{"panopticon":{"super":"1"}}}'))
+		)->execute();
+
+		$username = $this->randomUsername();
+		$input    = ['--if-no-superuser' => true] + $this->userOptions($username);
+
+		$this->assertSame(Command::SUCCESS, $this->makeTester(new UserCreate(), 'user:create')->execute($input, ['interactive' => false]));
+		$this->assertEmpty($this->container->userManager->getUserByUsername($username));
+	}
+
+	public function testUserCreateIfNoSuperUserCreatesTheFirstOne(): void
+	{
+		// The test transaction is rolled back, so removing every user is safe.
+		$db = $this->container->db;
+		$db->setQuery($db->getQuery(true)->delete($db->quoteName('#__users')))->execute();
+
+		$tester   = $this->makeTester(new UserCreate(), 'user:create');
+		$username = $this->randomUsername();
+		$input    = ['--if-no-superuser' => true] + $this->userOptions($username);
+
+		$weak = ['--password' => 'admin'] + $input;
+		$this->assertSame(Command::FAILURE, $tester->execute($weak, ['interactive' => false]));
+		$this->assertEmpty($this->container->userManager->getUserByUsername($username));
+
+		$this->assertSame(Command::SUCCESS, $tester->execute($input, ['interactive' => false]), $tester->getDisplay());
+		$this->assertTrue($this->container->userManager->getUserByUsername($username)->isSuperUser());
+	}
+
 	public function testGroupAddSucceeds(): void
 	{
 		$title  = 'Test group ' . bin2hex(random_bytes(4));

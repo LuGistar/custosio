@@ -109,6 +109,38 @@ class NoDirectGuzzleClientTest extends AbstractUnitTestCase
 	}
 
 	/**
+	 * The Akeeba Backup library's Guzzle client creates an unguarded client of its own.
+	 */
+	public function testTheBackupLibraryClientIsNotUsedDirectly(): void
+	{
+		$root = realpath(__DIR__ . '/../../..');
+
+		foreach (self::sourceFiles() as $file)
+		{
+			$this->assertDoesNotMatchRegularExpression(
+				'/new\s+HttpClientGuzzle\b/', file_get_contents($root . '/' . $file), $file
+			);
+		}
+	}
+
+	/**
+	 * The WHOIS library's loaders connect without the destination policy.
+	 */
+	public function testTheWhoisLibraryLoadersAreNotUsedDirectly(): void
+	{
+		$root = realpath(__DIR__ . '/../../..');
+
+		foreach (self::sourceFiles() as $file)
+		{
+			$code = file_get_contents($root . '/' . $file);
+
+			$this->assertDoesNotMatchRegularExpression('/new\s+[\\\\\w]*\b(CurlLoader|SocketLoader)\b/', $code, $file);
+			// The library's factory creates a raw loader unless it is given one.
+			$this->assertDoesNotMatchRegularExpression('/->createWhois\(\s*\)/', $code, $file);
+		}
+	}
+
+	/**
 	 * Guard against the scan silently becoming a no-op — a wrong path or a broken iterator would otherwise make this
 	 * whole test file pass by examining nothing at all.
 	 */

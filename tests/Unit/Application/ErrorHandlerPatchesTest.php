@@ -20,7 +20,7 @@ use Akeeba\Panopticon\Tests\AbstractUnitTestCase;
  * They are pinned to a specific symfony/error-handler release (see the hashes below). When Composer pulls a newer
  * release whose source differs, this test fails so the copies get re-synced instead of silently drifting out of date.
  *
- * To re-sync when this test fails, run: phing fix-error-handling (see patches/README.md for details).
+ * To re-sync when this test fails, run: bash build/fix-error-handling.sh (see patches/README.md for details).
  *
  * @since  2.2.1
  */
@@ -89,7 +89,7 @@ class ErrorHandlerPatchesTest extends AbstractUnitTestCase
 			hash_file('sha256', $path),
 			sprintf(
 				"Upstream %s has changed. Our locally modified copy in patches/symfony-error-handler/ may now be "
-				. "out of date.\nRun: phing fix-error-handling\nThat re-syncs the copy and updates the expected "
+				. "out of date.\nRun: bash build/fix-error-handling.sh\nThat re-syncs the copy and updates the expected "
 				. "hash in %s for you. See patches/README.md for what it does under the hood.",
 				$relativePath,
 				basename(__FILE__)

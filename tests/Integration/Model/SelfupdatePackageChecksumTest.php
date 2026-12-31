@@ -13,6 +13,7 @@ defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Container;
 use Akeeba\Panopticon\Library\Http\HttpFactory;
+use Akeeba\Panopticon\Library\SelfUpdate\UpdateInformation;
 use Akeeba\Panopticon\Library\SelfUpdate\VersionInformation;
 use Akeeba\Panopticon\Model\Selfupdate;
 use Akeeba\Panopticon\Tests\AbstractIntegrationTestCase;
@@ -95,17 +96,21 @@ class SelfupdatePackageChecksumTest extends AbstractIntegrationTestCase
 		$version->version     = '99.0.0';
 		$version->downloadUrl = 'https://example.invalid/panopticon.zip';
 		$version->sha256      = $sha256;
+		$version->size        = strlen(self::GOOD);
+
+		$info            = new UpdateInformation();
+		$info->latest    = $version;
+		$info->hasUpdate = true;
 
 		$model = $this->getMockBuilder(Selfupdate::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['hasUpdate', 'getLatestVersion'])
+			->onlyMethods(['getUpdateInformation'])
 			->getMock();
 
 		// The constructor derives the model name from the class name, which a mock does not have.
 		$property = new \ReflectionProperty(\Awf\Mvc\Model::class, 'container');
 		$property->setValue($model, $this->container);
-		$model->method('hasUpdate')->willReturn(true);
-		$model->method('getLatestVersion')->willReturn($version);
+		$model->method('getUpdateInformation')->willReturn($info);
 
 		return $model;
 	}
@@ -140,14 +145,26 @@ class SelfupdatePackageChecksumTest extends AbstractIntegrationTestCase
 		$this->assertCount(0, $this->mock, 'The download response was consumed');
 	}
 
-	public function testDownloadsAgainWhenNoChecksumIsKnown(): void
+	/**
+	 * Changed: without a checksum nothing can be verified, so nothing is downloaded and a leftover is removed.
+	 */
+	public function testRefusesAndRemovesLeftoverWhenNoChecksumIsKnown(): void
 	{
 		file_put_contents($this->target, self::GOOD);
 		$this->queueDownload('fresh bytes');
 
-		$path = $this->model(null)->download();
+		try
+		{
+			$this->model(null)->download();
+			$this->fail('A release without a checksum must be refused');
+		}
+		catch (\RuntimeException $e)
+		{
+			$this->assertStringContainsString('checksum', $e->getMessage());
+		}
 
-		$this->assertSame('fresh bytes', file_get_contents($path), 'Without a checksum, nothing is reused');
+		$this->assertCount(1, $this->mock, 'Nothing was requested');
+		$this->assertFileDoesNotExist($this->target);
 	}
 
 	public function testMismatchingDownloadThrowsAndIsDeleted(): void
@@ -174,12 +191,15 @@ class SelfupdatePackageChecksumTest extends AbstractIntegrationTestCase
 		$this->assertSame($this->target, $this->model(hash('sha256', self::GOOD))->download());
 	}
 
-	public function testDownloadWithoutChecksumIsNotVerified(): void
+	/**
+	 * Changed: a download without a published checksum used to be accepted unverified.
+	 */
+	public function testDownloadWithoutChecksumIsRefused(): void
 	{
 		$this->queueDownload('whatever');
+		$this->expectException(\RuntimeException::class);
 
-		$this->assertSame($this->target, $this->model(null)->download());
-		$this->assertSame('whatever', file_get_contents($this->target));
+		$this->model(null)->download();
 	}
 
 	public function testPackageMatchesLatest(): void

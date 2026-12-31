@@ -3,17 +3,16 @@
 # Orchestrator of the new-installation release gate.
 #
 # Unzips a Panopticon release ZIP into a BARE Apache + PHP-FPM container, then walks the setup wizard in a real
-# browser (Playwright, from ../buildfiles), once per combination of PHP version, database server and interface
-# language. See docs/plans/2026-10-22-installation-test-design.md.
+# browser (fork Playwright toolchain), once per combination of PHP version, database server and interface
+# language.
 #
 # It is NOT part of `composer test`: it is the slow release gate. Run it with `composer test:install`.
-# Building the ZIP (`phing git-app`, only when there is none) rewrites vendor/ WITHOUT the dev dependencies and
-# recompiles the language files. Run `composer dump-autoload --dev` (or `composer install`) before `composer test`
-# afterwards.
+# Without --zip it uses the newest release/panopticon-*.zip, or builds one with scripts/fork/build/package.sh (isolated
+# container build, the working tree and vendor/ stay untouched; needs PANOPTICON_FORKBUILD_IMAGE and INSTALLTEST_FORK_VERSION).
 #
 # Usage:
 #   tests/Installation/run.sh [options]       (composer test:install -- [options])
-#     --zip=<path>              Test this ZIP. Default: the newest release/panopticon-*.zip, or build one
+#     --zip=<path>              Test this ZIP. Default: the newest release/panopticon-*.zip, or build one with package.sh
 #     --php=X.Y                 Run only with this PHP version
 #     --db=mysql:X.Y|mariadb:X.Y  Run only with this database server and version
 #     --lang=de-DE,el-GR        Run only these languages (the others are reported, loudly)
@@ -21,7 +20,8 @@
 #     --saveconfig              Run only the manual config.php path (en-GB unless --lang is given)
 #     --keep                    Leave the stack up after the last combination, for debugging
 #     --down                    Tear down any leftover stack and exit
-#     --headed                  Show the browser
+#     --headed                  Run Chromium on a virtual display
+#     --project=NAME            Name of a disposable panopticon_installtest_* stack
 #     --help                    This text
 #
 # With --php, --db, --lang, --cron or --saveconfig the matrix is replaced by exactly ONE combination. What is not
@@ -32,20 +32,19 @@ set -euo pipefail
 # --- Resolve paths ----------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+if command -v cygpath >/dev/null 2>&1; then
+	SCRIPT_DIR="$(cygpath -m "$SCRIPT_DIR")"
+	ROOT_DIR="$(cygpath -m "$ROOT_DIR")"
+fi
 COMPOSE_FILE="$SCRIPT_DIR/docker/compose.yml"
 BROWSER_DIR="$SCRIPT_DIR/browser"
-RESULTS_DIR="$SCRIPT_DIR/results"
-LAUNCHER="$ROOT_DIR/../buildfiles/playwright/run.mjs"
-PROJECT="panopticon_installtest"
-HTTP_PORT="${INSTALLTEST_PORT:-4291}"
-BASE_URL="http://localhost:${HTTP_PORT}"
+TOOLCHAIN="$ROOT_DIR/tests/e2e-toolchain/run.sh"
+PROJECT=""
+BASE_URL="http://php"
+export COMPOSE_DISABLE_ENV_FILE=1 MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 
 # --- The matrix bounds ------------------------------------------------------------------------
 # PHP: the lowest version composer.json's require.php allows (">=8.3 <8.7" -> 8.3).
-PHP_OLDEST="$(php -r '
-	$c = json_decode(file_get_contents($argv[1]), true);
-	echo preg_match("/>=\s*(\d+\.\d+)/", $c["require"]["php"] ?? "", $m) ? $m[1] : "";
-' "$ROOT_DIR/composer.json" 2>/dev/null || true)"
 # Newest stable PHP allowed by require.php; 8.6 is not released yet.
 PHP_NEWEST="8.5"
 # Documented minimums, see the wiki's Install-Panopticon page.
@@ -81,6 +80,7 @@ for arg in "$@"; do
 		--keep)       KEEP=1 ;;
 		--down)       DOWN_ONLY=1 ;;
 		--headed)     HEADED=1 ;;
+		--project=*)  PROJECT="${arg#*=}" ;;
 		--help|-h)    usage; exit 0 ;;
 		*)
 			echo "Unknown option: $arg (see --help)" >&2
@@ -119,15 +119,28 @@ fi
 
 # --- Compose helpers --------------------------------------------------------------------------
 # Compose parses the lab's variables on every call, even `down`, so they always have to be set.
-export INSTALLTEST_PORT="$HTTP_PORT"
+if [[ "$DOWN_ONLY" == 1 && -z "$PROJECT" ]]; then
+	echo "Use --down with the --project name printed by the run." >&2
+	exit 2
+fi
+PROJECT="${PROJECT:-panopticon_installtest_$(date +%s)_$$}"
+if [[ ! "$PROJECT" =~ ^panopticon_installtest_[a-z0-9_]+$ ]]; then
+	echo "Invalid installation test project name." >&2
+	exit 2
+fi
+RESULTS_DIR="$SCRIPT_DIR/results/$PROJECT"
 export INSTALLTEST_PHP="${PHP_NEWEST}"
 export INSTALLTEST_DB_IMAGE="mysql:${MYSQL_NEWEST}"
 export INSTALLTEST_DB_PLATFORM=""
 export INSTALLTEST_ZIP="${ZIP:-/dev/null}"
 
+# shellcheck source=../e2e-toolchain/run.sh
+source "$TOOLCHAIN"
+e2e_local_engine
+
 compose() { docker compose -f "$COMPOSE_FILE" -p "$PROJECT" "$@"; }
 
-scrub() { compose down -v --remove-orphans >/dev/null 2>&1 || true; }
+scrub() { compose down -v --remove-orphans; }
 
 if ! docker compose version >/dev/null 2>&1; then
 	echo "Docker with the Compose v2 plugin is required ('docker compose version' failed)." >&2
@@ -141,25 +154,9 @@ if [[ "$DOWN_ONLY" -eq 1 ]]; then
 	exit 0
 fi
 
-# --- Prerequisites ----------------------------------------------------------------------------
-if ! command -v node >/dev/null 2>&1; then
-	echo "'node' is not on PATH. Install Node.js (the Playwright runner needs it)." >&2
-	exit 2
-fi
-
-if ! command -v curl >/dev/null 2>&1; then
-	echo "'curl' is not on PATH." >&2
-	exit 2
-fi
-
-if [[ ! -f "$LAUNCHER" ]]; then
-	echo "The shared Playwright launcher is missing: $LAUNCHER" >&2
-	echo "Check out akeeba/buildfiles next to this repository (../buildfiles) and run 'npm install' in it." >&2
-	exit 2
-fi
-
+PHP_OLDEST="$(node -p 'require(process.argv[1]).require.php.match(/>=\s*(\d+\.\d+)/)?.[1] ?? ""' "$ROOT_DIR/composer.json")"
 if [[ -z "$PHP_OLDEST" ]]; then
-	echo "Could not read the oldest PHP version from composer.json's require.php (is 'php' on PATH?)." >&2
+	echo "Could not read the supported PHP version from composer.json." >&2
 	exit 2
 fi
 
@@ -175,33 +172,39 @@ if [[ -z "$ZIP" ]]; then
 	ZIP="$(newest_zip)"
 
 	if [[ -z "$ZIP" ]]; then
-		if ! command -v phing >/dev/null 2>&1; then
-			echo "There is no release/panopticon-*.zip and 'phing' is not on PATH to build one." >&2
-			echo "Pass --zip=<path>, or install Phing and run 'phing git-app'." >&2
+		# No ZIP yet: build one with the fork package build (scripts/fork/build/package.sh, docs/fork/15_FORK_BUILD.md).
+		# It needs Docker, the reviewed local image ID and a fork version; there is no silent fallback to another build.
+		if [[ -z "${PANOPTICON_FORKBUILD_IMAGE:-}" || -z "${INSTALLTEST_FORK_VERSION:-}" ]]; then
+			echo "There is no release/panopticon-*.zip to test." >&2
+			echo "Pass --zip=<path>, or build one: set PANOPTICON_FORKBUILD_IMAGE (reviewed image ID) and INSTALLTEST_FORK_VERSION" >&2
+			echo "(e.g. 3.0.0-alpha.1) to let this script call scripts/fork/build/package.sh --test-build, or run package.sh yourself (docs/fork/15_FORK_BUILD.md)." >&2
 			exit 2
 		fi
-		# This rewrites vendor/ without the dev dependencies: run `composer dump-autoload --dev` before `composer test`.
-		echo "==> No release ZIP found. Building one with 'phing git-app' ..."
-		( cd "$ROOT_DIR" && phing git-app )
-		ZIP="$(newest_zip)"
+		echo "==> No release ZIP found. Building one with scripts/fork/build/package.sh (commit HEAD) ..."
+		bash "$ROOT_DIR/scripts/fork/build/package.sh" --test-build --version="$INSTALLTEST_FORK_VERSION" --out="$ROOT_DIR/release"
+		ZIP="$ROOT_DIR/release/panopticon-$INSTALLTEST_FORK_VERSION.zip"
 
-		if [[ -z "$ZIP" ]]; then
-			echo "'phing git-app' did not produce a release/panopticon-*.zip." >&2
+		if [[ ! -f "$ZIP" ]]; then
+			echo "package.sh did not produce $ZIP." >&2
 			exit 2
 		fi
 	fi
 	export INSTALLTEST_ZIP="$ZIP"
 fi
-
+bash "$ROOT_DIR/scripts/fork/build/verify-zip.sh" "$ZIP"
+if command -v cygpath >/dev/null 2>&1; then INSTALLTEST_ZIP="$(cygpath -m "$ZIP")"; fi
 ZIP_VERSION="$(basename "$ZIP" .zip)"
 ZIP_VERSION="${ZIP_VERSION#panopticon-}"
 echo "==> Testing ZIP: $ZIP"
 echo "==> ZIP version: $ZIP_VERSION"
-echo "==> PHP $PHP_OLDEST to $PHP_NEWEST; MySQL $MYSQL_OLDEST to $MYSQL_NEWEST; MariaDB $MARIADB_OLDEST to $MARIADB_NEWEST"
+echo "==> Local installation test project: $PROJECT"
 
-# --- Browser, once ----------------------------------------------------------------------------
-echo "==> Making sure the Playwright browser is installed ..."
-node "$LAUNCHER" install
+active="$(compose ps -aq)"
+if [[ -n "$active" ]]; then
+	echo "Project already has containers. Choose a fresh name or use --down explicitly." >&2
+	exit 2
+fi
+e2e_prepare_images "$PROJECT" "$ROOT_DIR"
 
 # --- The combinations -------------------------------------------------------------------------
 # Each entry: PHP|database image|languages|paths. Languages: "all", "all-but-en-GB" or a comma-separated list.
@@ -234,20 +237,22 @@ fi
 
 # --- Cleanup ----------------------------------------------------------------------------------
 cleanup() {
+	local status=$?
 	if [[ "$KEEP" -eq 1 ]]; then
-		echo "==> Leaving the stack as it is (--keep). Tear it down with: tests/Installation/run.sh --down"
+		echo "==> Leaving the stack as it is (--keep). Tear it down with: tests/Installation/run.sh --down --project=$PROJECT"
 		return
 	fi
 	echo "==> Tearing down the stack ..."
-	scrub
+	# A failed teardown must be loud, and must never turn a failed run into a successful one (or hide the real status).
+	if ! scrub; then
+		echo "!! Teardown of $PROJECT failed. Remove it with: tests/Installation/run.sh --down --project=$PROJECT" >&2
+		[[ "$status" -ne 0 ]] || status=1
+	fi
+	exit "$status"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
-# Never trust what an earlier, possibly crashed, run left behind.
-echo "==> Scrubbing any leftover stack ..."
-scrub
-rm -rf "$RESULTS_DIR"
 mkdir -p "$RESULTS_DIR"
 
 # --- Run --------------------------------------------------------------------------------------
@@ -259,7 +264,7 @@ PARTIAL_WARNINGS=()
 
 # The languages the installer offers, read from the welcome page of the fresh install.
 discover_languages() {
-	curl -fsSL "$BASE_URL/" \
+	compose exec -T php curl -fsSL "http://localhost/" \
 		| tr '\n\r\t' '   ' \
 		| sed -n 's/.*<select[^>]*id="language"\(.*\)/\1/p' \
 		| sed 's/<\/select>.*//' \
@@ -371,7 +376,7 @@ for entry in "${COMBOS[@]}"; do
 		fi
 	fi
 
-	pw_args=(test)
+	pw_args=()
 	[[ "$HEADED" -eq 1 ]] && pw_args+=(--headed)
 
 	set +e
@@ -384,7 +389,7 @@ for entry in "${COMBOS[@]}"; do
 		INSTALLTEST_RESULTS_DIR="$out_dir" \
 		INSTALLTEST_COMPOSE_FILE="$COMPOSE_FILE" \
 		INSTALLTEST_PROJECT="$PROJECT" \
-			node "$LAUNCHER" "${pw_args[@]}"
+			e2e_playwright "$PROJECT" "$COMPOSE_FILE" "$ROOT_DIR" tests/Installation/browser "$out_dir" php -- "${pw_args[@]}"
 	)
 	pw_status=$?
 	set -e
@@ -420,9 +425,9 @@ fi
 reports=()
 for item in "${ATTEMPTED[@]+"${ATTEMPTED[@]}"}"; do
 	IFS='|' read -r a_slug a_planned a_status a_label <<< "$item"
-	report="$RESULTS_DIR/$a_slug/report.json"
+	report="$RESULTS_DIR/$a_slug/playwright/report.json"
 
-	if [[ ! -f "$report" ]]; then
+	if [[ ! -f "$report" || -L "$report" ]]; then
 		STATUS=1
 		echo "MISSING REPORT: $a_label produced no report.json (Playwright exit status $a_status)."
 		continue

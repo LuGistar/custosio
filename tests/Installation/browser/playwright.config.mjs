@@ -7,7 +7,7 @@
  * @license   https://www.gnu.org/licenses/agpl-3.0.txt GNU Affero General Public License, version 3 or later
  */
 import {resolve} from "node:path";
-import {defineAkeebaConfig} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {defineAkeebaConfig} from "../../e2e-toolchain/lib/index.mjs";
 
 // run.sh gives every combination its own directory, so nothing overwrites the evidence of the previous one.
 const resultsDir = resolve(process.env.INSTALLTEST_RESULTS_DIR || "results");

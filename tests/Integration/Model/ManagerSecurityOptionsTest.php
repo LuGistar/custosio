@@ -24,6 +24,8 @@ use Akeeba\Panopticon\Tests\Integration\AccessFixtures;
  */
 class ManagerSecurityOptionsTest extends AbstractIntegrationTestCase
 {
+	use \Akeeba\Panopticon\Tests\Integration\PasskeySupportTrait;
+
 	use AccessFixtures;
 
 	private const OPTIONS = ['mfa_admin', 'passkey_login_force_admin', 'pwreset_admin', 'pwreset', 'mfa_superuser'];
@@ -45,6 +47,7 @@ class ManagerSecurityOptionsTest extends AbstractIntegrationTestCase
 
 	protected function tearDown(): void
 	{
+		$this->restorePasskeySupport();
 		foreach ($this->original as $key => $value)
 		{
 			$this->container->appConfig->set($key, $value);
@@ -100,6 +103,8 @@ class ManagerSecurityOptionsTest extends AbstractIntegrationTestCase
 	{
 		$users = $this->users();
 
+		$this->assumePasskeySupport();
+		$this->container->appConfig->set('passkey_login', true);
 		$this->container->appConfig->set('passkey_login_force_admin', false);
 
 		foreach ($users as $name => $user)

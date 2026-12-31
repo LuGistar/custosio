@@ -291,4 +291,26 @@ class VersionTest extends AbstractUnitTestCase
 
 		$this->assertStringContainsString('beta', $v->fullVersion());
 	}
+
+	public static function dottedPreReleases(): array
+	{
+		return [
+			['3.0.0-alpha.1', 'alpha', 1],
+			['3.0.0-beta.2', 'beta', 2],
+			['3.0.0-beta.10', 'beta', 10],
+			['3.0.0-rc.3', 'rc', 3],
+		];
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('dottedPreReleases')]
+	public function testTheNumberAfterADotIsRead(string $version, string $type, int $number): void
+	{
+		$v = Version::create($version);
+
+		$this->assertSame($type, $v->tagType());
+		$this->assertSame($number, $v->tagNumber());
+		$this->assertSame(3, $v->major());
+		$this->assertFalse($v->isStable());
+		$this->assertFalse($v->hasBranch());
+	}
 }

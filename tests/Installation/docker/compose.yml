@@ -10,7 +10,6 @@
 ##   INSTALLTEST_DB_IMAGE     Database image (e.g. mysql:5.7, mariadb:10.3)
 ##   INSTALLTEST_DB_PLATFORM  Set to linux/amd64 for mysql:5.7 only (no arm64 image); empty otherwise
 ##   INSTALLTEST_ZIP          Absolute host path of the release ZIP
-##   INSTALLTEST_PORT         Host port mapped to Apache :80 (default 4291)
 ################################################################################
 
 name: panopticon_installtest
@@ -33,8 +32,6 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
-    ports:
-      - "127.0.0.1:${INSTALLTEST_PORT:-4291}:80"
     volumes:
       - ${INSTALLTEST_ZIP:?Set INSTALLTEST_ZIP}:/lab/panopticon.zip:ro
 
@@ -55,3 +52,7 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+networks:
+  default:
+    internal: true

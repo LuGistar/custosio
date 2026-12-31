@@ -25,8 +25,8 @@ use GuzzleHttp\Psr7\Response;
  * Runs the uptime monitor's check of one site against a mocked HTTP response.
  *
  * The check runs in a private method, called through reflection. Saving the site's uptime state commits the
- * transaction and leaves autocommit off, and queueing an email commits too. tearDown() therefore rolls back whatever is
- * still uncommitted, then deletes the queued items, sites and users the commits made permanent.
+ * transaction, and queueing an email commits too. tearDown() therefore rolls back whatever may still be uncommitted,
+ * then deletes the queued items, sites and users the commits made permanent.
  */
 abstract class AbstractUptimeMonitorTestCase extends AbstractControllerIntegrationTestCase
 {

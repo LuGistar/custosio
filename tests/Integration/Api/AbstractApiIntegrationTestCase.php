@@ -29,6 +29,9 @@ use Awf\Input\Input;
  */
 abstract class AbstractApiIntegrationTestCase extends AbstractIntegrationTestCase
 {
+	/** The container's `application` definition which setUp() replaces with a stub */
+	private mixed $originalApplication = null;
+
 	protected function setUp(): void
 	{
 		parent::setUp();
@@ -36,6 +39,9 @@ abstract class AbstractApiIntegrationTestCase extends AbstractIntegrationTestCas
 		// Replace the container's `application` service with a non-exiting stub.
 		// We hold a reference so the closure can resolve it lazily.
 		$container = $this->container;
+
+		// Keep the original definition, so that tests running later do not get the stub.
+		$this->originalApplication = isset($container['application']) ? $container->raw('application') : null;
 
 		// Pimple disallows overwriting an already-resolved value, so we use offsetUnset()
 		// then re-set. The application service might already be resolved by other tests
@@ -63,6 +69,13 @@ abstract class AbstractApiIntegrationTestCase extends AbstractIntegrationTestCas
 
 		// Restore the `php://` stream wrapper in case a test used PhpInputMock and forgot to.
 		PhpInputMock::restore();
+
+		unset($this->container['application']);
+
+		if ($this->originalApplication !== null)
+		{
+			$this->container['application'] = $this->originalApplication;
+		}
 
 		parent::tearDown();
 	}

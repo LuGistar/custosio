@@ -288,4 +288,17 @@ class ResponseLoggerTraitTest extends AbstractUnitTestCase
 
 		$this->assertSame(['[REDACTED]'], $log['headers']['Authorization']);
 	}
+
+	public function testCredentialsInAResponseBodyAreNotLogged(): void
+	{
+		$sut      = $this->makeSut();
+		$response = new \GuzzleHttp\Psr7\Response(
+			500, ['Content-Type' => 'text/plain', 'X-Echo' => 'Basic dXNlcjpwYXNz'], 'Authorization: Bearer c2VjcmV0MTIz'
+		);
+
+		$log = $sut->formatResponseLogPublic($response);
+
+		$this->assertSame('Authorization: Bearer ***', $log['response_body']);
+		$this->assertSame(['Basic ***'], $log['headers']['X-Echo']);
+	}
 }

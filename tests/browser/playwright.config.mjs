@@ -6,7 +6,7 @@
  * @license   https://www.gnu.org/licenses/agpl-3.0.txt GNU Affero General Public License, version 3 or later
  */
 import {resolve} from "node:path";
-import {defineAkeebaConfig, devices} from "../../../buildfiles/playwright/lib/index.mjs";
+import {defineAkeebaConfig, devices} from "../e2e-toolchain/lib/index.mjs";
 
 const resultsDir = resolve(process.env.BROWSERTEST_RESULTS_DIR || "results");
 const authFile   = resolve(".auth", "admin.json");

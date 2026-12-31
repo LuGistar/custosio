@@ -5,7 +5,7 @@
  * The seeded sites point at an unreachable host, so an action which contacts the remote site fails server-side,
  * which is exactly the error path these specs want.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {fixtures, resetSites, sitePath, watchPage} from "../fixtures.mjs";
 
 const TOAST   = "#pnpToastContainer .toast";
@@ -83,9 +83,9 @@ test.describe("site page actions", () => {
 		});
 
 		// Since 2.6.0 the access policy refuses a site which does not exist, even to a Superuser, before the controller
-		// looks it up: the answer is HTTP 500 (AccessDenied) with the error message the toast shows.
-		watch.expect(/HTTP 500: .*task=akeebaBackupRelink/);
-		watch.expect(/console\.error: Failed to load resource: the server responded with a status of 500/);
+		// looks it up: the answer is HTTP 403 (AccessDenied) with the error message the toast shows.
+		watch.expect(/HTTP 403: .*task=akeebaBackupRelink/);
+		watch.expect(/console\.error: Failed to load resource: the server responded with a status of 403/);
 
 		await page.locator("#e2eFailingAction").click();
 

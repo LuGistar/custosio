@@ -12,6 +12,7 @@ namespace Akeeba\Panopticon\Tests\Integration\Controller\Selfupdate;
 defined('AKEEBA') || die;
 
 use Akeeba\Panopticon\Controller\Selfupdate;
+use Akeeba\Panopticon\Library\Task\TasksPausedTrait;
 use Akeeba\Panopticon\Model\Selfupdate as SelfupdateModel;
 use Akeeba\Panopticon\Tests\Integration\Controller\AbstractControllerIntegrationTestCase;
 use Awf\Input\Input;
@@ -34,6 +35,41 @@ abstract class AbstractSelfupdateTestCase extends AbstractControllerIntegrationT
 
 		$admin = $this->createUser(['parameters' => ['acl.panopticon.super' => 1]]);
 		$this->loginAs((int) $admin->getId());
+	}
+
+	/**
+	 * Pausing the tasks locks a table, which commits the test's transaction: remove what would otherwise remain.
+	 */
+	protected function tearDown(): void
+	{
+		(new class {
+			use TasksPausedTrait;
+
+			public function reset(): void
+			{
+				$this->setTasksPausedFlag(false);
+			}
+		})->reset();
+
+		parent::tearDown();
+
+		$db = $this->container->db;
+		$db->setQuery(
+			'DELETE FROM ' . $db->quoteName('#__users') . ' WHERE ' . $db->quoteName('username') . ' LIKE '
+			. $db->quote('testuser\\_%')
+		)->execute();
+	}
+
+	protected function isPaused(): bool
+	{
+		return (new class {
+			use TasksPausedTrait;
+
+			public function get(): bool
+			{
+				return $this->getTasksPausedFlag();
+			}
+		})->get();
 	}
 
 	/**

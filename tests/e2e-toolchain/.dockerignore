@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!exec-proxy.mjs
+!lib/
+!lib/exec-policy.mjs
+!lib/index.mjs
+!lib/page-problems.mjs

@@ -3,7 +3,7 @@
  * not make Bootstrap throw "Cannot convert undefined or null to object" (_isWithActiveTrigger) when its hide callback runs
  * on the disposed instance.
  */
-import {test, expect} from "../../../../buildfiles/playwright/lib/index.mjs";
+import {test, expect} from "../../e2e-toolchain/lib/index.mjs";
 import {watchPage} from "../fixtures.mjs";
 
 test.describe("the sites table refresh and tooltips", () => {

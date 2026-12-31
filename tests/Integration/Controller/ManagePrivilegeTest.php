@@ -309,6 +309,10 @@ class ManagePrivilegeTest extends AbstractControllerIntegrationTestCase
 			'akeebaBackupTakeButton',
 		];
 
+		// The core checksums run button is only offered when a checksum source is configured
+		$previousSource = $this->container->appConfig->get('checksums_base_url', '');
+		$this->container->appConfig->set('checksums_base_url', 'https://sums.example.test');
+
 		$this->loginAs($this->runner);
 		$html = $this->renderSiteSections($siteId);
 
@@ -324,6 +328,8 @@ class ManagePrivilegeTest extends AbstractControllerIntegrationTestCase
 		{
 			$this->assertStringNotContainsString($marker, $html, 'Viewer only');
 		}
+
+		$this->container->appConfig->set('checksums_base_url', $previousSource);
 	}
 
 	/**
