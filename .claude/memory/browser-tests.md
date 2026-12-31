@@ -1,6 +1,6 @@
 # Browser tests (Playwright)
 
-`tests/browser/`, run with `composer test:browser` (`phing test-browser`). Not part of `composer test`. Details of the
+`tests/browser/`, run with `composer test:browser`. Not part of `composer test`. Details of the
 harness: `tests/browser/README.md`. Status: **provisional** wherever marked below; proven only on the remote test host.
 
 ## Rules

@@ -1,0 +1,10 @@
+# Legacy exceptions of static-check.sh (repository scan only). Format: file:exact trimmed line:reason:task:count
+#   task T6        known old location that is removed or replaced in task T6
+#   task permanent reviewed false positive that stays (the reason must say why it is harmless)
+#   count          exact number of occurrences of that line in that file; any other number fails the check
+# An entry only covers exactly this line in exactly this file. New findings, changed lines, wrong counts and stale
+# entries fail the check. A pattern is the logical line: backslash continuations are joined without separator and
+# whitespace runs are collapsed to one space (the pipeline of tests/Installation/run.sh is one logical line). Reasons must not contain colons. In T6 only the permanent entries may remain.
+
+tests/Installation/run.sh:compose exec -T php curl -fsSL "http://localhost/" | tr '\n\r\t' ' ' | sed -n 's/.*<select[^>]*id="language"\(.*\)/\1/p' | sed 's/<\/select>.*//' | grep -o '<option[^>]*value="[^"]*"' | sed 's/.*value="\([^"]*\)"/\1/' | grep -v '^$' || true:reviewed false positive - curl runs INSIDE the isolated lab container (compose exec) and only reads its own web server at localhost:permanent:1
+.github/workflows/php.yml:extensions: curl, dom, json, mbstring, openssl, simplexml, zip, pdo_mysql, mysqli:reviewed false positive - PHP extension name for setup-php, not a network tool call:permanent:1

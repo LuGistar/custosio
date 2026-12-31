@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "artifact_types": [
+    "zip",
+    "container-manifest",
+    "sbom"
+  ],
+  "required_gates": [
+    "G01",
+    "G02",
+    "G03",
+    "G04",
+    "G05",
+    "G06",
+    "G07",
+    "G08",
+    "G09"
+  ],
+  "required_reviews": [
+    "qa",
+    "security"
+  ],
+  "scope_flags": [
+    "arm64",
+    "wordpress",
+    "legacy",
+    "backup_pro",
+    "admin_tools_pro"
+  ],
+  "required_tests": [
+    "BAS-01",
+    "BAS-02",
+    "BLD-01",
+    "BLD-02",
+    "DB-01",
+    "TST-01",
+    "INS-01",
+    "INS-02",
+    "INS-03",
+    "WEB-01a",
+    "WEB-01b",
+    "UI-01",
+    "SITE-01",
+    "SITE-02",
+    "UPD-01",
+    "UPD-02",
+    "UPD-03",
+    "UPD-04",
+    "BKP-01",
+    "BKP-02",
+    "MON-01",
+    "MON-02",
+    "TASK-01",
+    "TASK-02",
+    "SEC-01",
+    "SEC-02",
+    "SEC-03",
+    "SEC-04",
+    "SEC-05",
+    "SEC-06",
+    "SEC-07",
+    "SEC-08",
+    "SEC-09",
+    "CI-01",
+    "J-01",
+    "J-02",
+    "J-03",
+    "WP-01",
+    "ENV01",
+    "ENV02",
+    "ENV03",
+    "ENV04",
+    "ENV05",
+    "PERF-01",
+    "REL-01",
+    "REL-02",
+    "REL-03",
+    "REL-04"
+  ],
+  "conditional_tests": {
+    "arm64": [
+      "ENV06"
+    ],
+    "wordpress": [
+      "ENV07"
+    ],
+    "legacy": [
+      "ENV08"
+    ],
+    "backup_pro": [
+      "BKP-03"
+    ],
+    "admin_tools_pro": [
+      "EXT-01"
+    ]
+  }
+}

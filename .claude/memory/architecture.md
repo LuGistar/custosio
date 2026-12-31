@@ -23,7 +23,7 @@ Central to the application. Tasks run via CRON (`php cli/panopticon.php task:run
 - Node dependencies are copied to `media/` subdirectories by the Composer build script (`src/Composer/InstallationScript.php`), not served from `node_modules/`
 
 ## Database
-MySQL 5.7+ or MariaDB 10.3+. Schema defined in `src/schema/mysql.xml` (Phing format). Table prefix: `pnptc_`.
+MySQL 5.7+ or MariaDB 10.3+. Schema defined in `src/schema/mysql.xml` (XML schema format). Table prefix: `pnptc_`.
 
 ### JSON columns: wrap `JSON_EXTRACT()` in `JSON_UNQUOTE()` when comparing or casting
 
@@ -50,7 +50,7 @@ Never use a bare `JSON_SEARCH()`, or any other JSON function which returns a str
 - `user_code/.env` — user override environment
 
 ## Translation
-`languages/en-GB.ini` is the English source of truth (`panopticon.pot` is generated from it). All other languages are `.po` sources compiled to `.ini` by `phing language` — never hand-edit a non-English `.ini`. English (GB) is the only officially maintained language.
+`languages/en-GB.ini` is the English source of truth (`panopticon.pot` is generated from it). All other languages are `.po` sources compiled to `.ini` by `php assets/po_to_ini.php --all` — never hand-edit a non-English `.ini`. English (GB) is the only officially maintained language.
 
 ## Extension update security levels (Joomla only)
 

@@ -1,0 +1,80 @@
+# P01-03a: isolated orchestration of the upstream web-server test tier (tests/WebServer).
+# Everything runs in ONE internal network (no egress, no published ports). The runner has no Docker socket;
+# the upstream `docker exec` .htaccess toggling is served by an allow-listed shim on a shared docroot volume.
+# All credentials are throw-away values valid only inside this stack (same as tests/WebServer/docker-compose.webserver.yml).
+# Variables are set by scripts/fork/env/run-webserver-tests.sh.
+name: ${P0103A_PROJECT:-p0103a-web}
+
+services:
+  mysql:
+    image: mysql:8.4@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    command: ["--mysql-native-password=ON"]
+    environment:
+      MYSQL_DATABASE: panopticon
+      MYSQL_USER: panopticon
+      MYSQL_PASSWORD: panopticon
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    tmpfs: [/var/lib/mysql]
+    networks: [webnet]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-upanopticon", "-ppanopticon", "--silent"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  app:
+    image: ${P0103A_APP_IMAGE}
+    depends_on:
+      mysql: {condition: service_healthy}
+    volumes:
+      - docroot:/var/www/html
+    networks: [webnet]
+    environment:
+      PANOPTICON_USING_ENV: "1"
+      PANOPTICON_SECRET: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      PANOPTICON_MCP_ENABLED: "true"
+      PANOPTICON_FINISHED_SETUP: "1"
+      PANOPTICON_LOGIN_FAILURE_ENABLE: "0"
+      PANOPTICON_DB_HOST: mysql
+      PANOPTICON_DB_PREFIX: pnptc_
+      MYSQL_DATABASE: panopticon
+      MYSQL_USER: panopticon
+      MYSQL_PASSWORD: panopticon
+      TZ: UTC
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: "Adm1n-P@ssw0rd!"
+      ADMIN_NAME: Administrator
+      ADMIN_EMAIL: admin@example.com
+      PANOPTICON_CRON_JOBS: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}' http://127.0.0.1/index.php/mcp | grep -q '^401$'"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  runner:
+    image: panopticon-fork-dev:local
+    command: ["sleep", "infinity"]
+    depends_on:
+      app: {condition: service_healthy}   # the app creates the docroot volume content first
+    working_dir: /work
+    volumes:
+      - work:/work
+      - docroot:/var/www/html
+      - ./webserver/docker-shim.sh:/usr/local/bin/docker:ro
+    networks: [webnet]
+    environment:
+      PANOPTICON_TEST_BASE_URL: http://app
+      PANOPTICON_TEST_CONTAINER: webtest-app
+      PANOPTICON_TEST_SAPI: ${P0103A_SAPI:-fpm}
+
+networks:
+  webnet:
+    internal: true
+
+volumes:
+  docroot:
+    name: ${P0103A_DOCROOT_VOLUME}
+  work:
+    name: ${P0103A_WORK_VOLUME}
+    external: true   # created by composer-install.sh; survives down -v

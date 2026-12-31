@@ -4,7 +4,7 @@ labels: ["support"]
 body:
   - type: markdown
     attributes:
-      value: "ℹ️ Help keep Issues free from distractions so that Panopticon developers can work more efficiently. Instead of submitting an issue, [open a new Q&A Discussion](https://github.com/getpanopticon/panopticon/discussions/new?category=q-a-community-support) instead."
+      value: "ℹ️ This is the issue tracker of an independent fork of Akeeba Panopticon. Akeeba Ltd does not handle these requests. Do not report security problems here; see the security policy."
   - type: markdown
     attributes:
       value: "## The Basics"
@@ -45,7 +45,7 @@ body:
   - type: input
     id: panopticon_version
     attributes:
-      label: Panopticon version
+      label: Custosio version
       placeholder: e.g. 1.2.3
     validations:
       required: true

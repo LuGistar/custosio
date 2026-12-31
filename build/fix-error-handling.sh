@@ -17,7 +17,7 @@
 # Usage:
 #   build/fix-error-handling.sh [--agent claude|codex|qwen]
 #
-# Invoked as: phing fix-error-handling
+# Invoked as: bash build/fix-error-handling.sh
 #
 set -uo pipefail
 

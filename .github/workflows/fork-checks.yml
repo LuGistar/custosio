@@ -1,0 +1,143 @@
+# Read-only repository checks of the community fork.
+# - permissions: contents read, nothing else. No secrets, no publishing, no uploads, no deployment.
+# - Triggers are limited to pull_request (never pull_request_target), push to main, manual start and a weekly audit.
+# - Third-party actions are pinned to full commit SHAs (tag in the comment, read on 21.12.2026).
+# - Every check is a plain command that can also be run locally.
+# - The composer audit job is BLOCKING (no release with open high findings). It fails on every
+#   published advisory against composer.lock, also new ones found by the weekly run; fix by updating the lockfile.
+name: Fork checks (read-only)
+
+on:
+  pull_request:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  NPM_CONFIG_IGNORE_SCRIPTS: "true"
+
+jobs:
+  scripts:
+    name: Scripts, build static check, toolchain unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Bash syntax of all tracked shell scripts
+        run: git ls-files -z '*.sh' | xargs -0 -n1 bash -n
+
+      - name: Static check of the fork build
+        run: bash scripts/fork/build/static-check.sh
+
+      - name: Static check self-test
+        run: bash scripts/fork/build/static-check.sh --self-test
+
+      - name: Removed build tool references
+        run: bash scripts/fork/build/static-check.sh --phing-references
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22.x
+
+      - name: E2E toolchain unit tests (no Docker, no Playwright)
+        working-directory: tests/e2e-toolchain
+        run: node --test
+
+  evidence:
+    name: Evidence validator and CSV structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Validator tests
+        working-directory: scripts/fork
+        run: python3 -I -m unittest discover -s . -p "test_*.py"
+
+      - name: Workflow policy check tests
+        working-directory: scripts/fork/ci
+        run: python3 -I -m unittest discover -s . -p "test_*.py"
+
+      - name: Workflow policy (pinned actions, read-only permissions)
+        run: python3 -I scripts/fork/ci/check-workflows.py
+
+      - name: TASKS.csv and TEST_MATRIX.csv structure
+        run: python3 -I scripts/fork/check_fork_csv.py
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: composer validate
+        run: composer validate --strict
+
+  secrets:
+    name: Secret scan (local fallback rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Secret scan self-test
+        run: bash scripts/fork/ci/secret-scan.sh --self-test
+
+      - name: Secret scan of tracked files
+        run: bash scripts/fork/ci/secret-scan.sh
+
+  audit:
+    name: Dependency audit (blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22.x
+
+      - name: Licenses declared in composer.lock (report, no legal review)
+        run: python3 -I scripts/fork/ci/license-report.py
+
+      - name: "npm audit (root, all packages, they are shipped as frontend assets)"
+        run: npm audit
+
+      - name: npm audit (e2e toolchain, production dependencies)
+        working-directory: tests/e2e-toolchain
+        run: npm audit --omit=dev
+
+      - name: composer audit (locked, includes dev packages)
+        run: composer audit --locked --no-interaction

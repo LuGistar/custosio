@@ -1,12 +1,10 @@
 name: Feature Request
 description: Suggest an idea for this project
 labels: ["request"]
-assignees:
-  - nikosdion
 body:
   - type: markdown
     attributes:
-      value: "ℹ️ Help keep Issues free from distractions so that Panopticon developers can work more efficiently. Instead of submitting an issue, open [a new Ideas discussion thread](https://github.com/getpanopticon/panopticon/discussions/new?category=ideas) instead."
+      value: "ℹ️ This is the issue tracker of an independent fork of Akeeba Panopticon. Akeeba Ltd does not handle these requests."
   - type: textarea
     id: usecase
     attributes:
@@ -23,7 +21,7 @@ body:
       label: The solution you'd like to see
       description: "A clear and concise description of what you would think we could implement to help you succeed in your use case."
       placeholder: |
-        I think that Panopticon should allow me to…
+        I think that Custosio should allow me to…
         Perhaps you could let me…
     validations:
       required: true

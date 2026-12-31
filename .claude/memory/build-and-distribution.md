@@ -5,7 +5,7 @@
 The `assets/` directory is excluded from release archives by two mechanisms:
 
 1. `.gitattributes`: `/assets export-ignore` (affects `git archive`)
-2. `build.xml`: `<exclude name="assets/**" />` (affects Phing release builds)
+2. `scripts/fork/build/package-rules.txt`: `exclude assets/**` (affects the fork package build)
 
 **Why:** `assets/` is intended for developer tooling, documentation, local-dev helpers, Docker entry points, and design files — none of which belong in a production release package.
 

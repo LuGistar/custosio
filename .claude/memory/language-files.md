@@ -3,11 +3,11 @@
 ## The translation process in this repository
 
 1. **English strings** (add, change, remove): edit `languages/en-GB.ini`, the only hand-edited INI file. Then run
-   `phing create-pot`, which regenerates `languages/panopticon.pot`, the template the `.po` files translate against.
+   `php assets/ini_to_po.php --pot`, which regenerates `languages/panopticon.pot`, the template the `.po` files translate against.
 2. **Translations**: edit `languages/LANG.po` (every language, in the same change as the en-GB edit). For a new key,
    add an entry copied from the POT and fill in `msgstr`. For a changed English text, copy the POT's new `msgid` over
    the old one and update `msgstr` if the meaning changed. For a removed key, delete the entry. Then run
-   `phing language`, which compiles every `.po` into its `LANG.ini`.
+   `php assets/po_to_ini.php --all`, which compiles every `.po` into its `LANG.ini`.
 
 ## One glossary per language, in `languages/`
 
@@ -29,7 +29,7 @@ into `LANG.po`, and compile the INI again. The translation source is the `.po`, 
 
 **How to apply:** run the language tests on the result, and tell the translator what was not taken and why.
 
-**Why:** the `.ini` translations are build output; a hand edit is overwritten by the next `phing language`. Updating
+**Why:** the `.ini` translations are build output; a hand edit is overwritten by the next `php assets/po_to_ini.php --all`. Updating
 only `msgstr` and never the `msgid` let 8–28 keys per language drift from en-GB, and about 1,300 duplicate entries
 pile up, before a clean-up in December 2026.
 
@@ -52,7 +52,7 @@ tools leave there.
 Swedish messages missing their closing quotation mark.
 
 **How to apply:** keep exactly one entry per key, separated by a blank line, with `"` escaped as `\"` inside every
-`msgid`/`msgstr` string. After `phing language`, check that no key disappeared from a compiled `.ini` you didn't mean
+`msgid`/`msgstr` string. After `php assets/po_to_ini.php --all`, check that no key disappeared from a compiled `.ini` you didn't mean
 to remove.
 
 ## Write each escape exactly once
@@ -92,13 +92,13 @@ language change. `LanguageFilesTest` loads each INI file through AWF and checks 
 
 ## Never create `.ini` translations by hand; `.po` entry format
 
-Translations are ALWAYS `.po` files (GNU gettext format) compiled to `.ini` files using `phing language`. Never create `.ini` translation files directly by hand.
+Translations are ALWAYS `.po` files (GNU gettext format) compiled to `.ini` files using `php assets/po_to_ini.php --all`. Never create `.ini` translation files directly by hand.
 
-**Why:** The `.ini` files are generated output, not source. Manually created `.ini` files bypass the build process and will be overwritten or conflict with `phing language`. The `.po` file is the authoritative source.
+**Why:** The `.ini` files are generated output, not source. Manually created `.ini` files bypass the build process and will be overwritten or conflict with `php assets/po_to_ini.php --all`. The `.po` file is the authoritative source.
 
 **How to apply:** When creating or updating translations:
 1. Write the `.po` file (e.g., `languages/de-DE.po`)
-2. Run `phing language` to compile it to the `.ini` file
+2. Run `php assets/po_to_ini.php --all` to compile it to the `.ini` file
 3. The compiled `.ini` has no section headers — just flat `KEY="value"` pairs in `.po` order
 
 **Format of `.po` files** (see `languages/fr-FR.po` as reference):

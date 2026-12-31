@@ -1,12 +1,14 @@
+This is an independent fork of Akeeba Panopticon. Report problems with this fork in its own repository, https://github.com/LuGistar/custosio, not to Akeeba Ltd. Please do not report security problems in public; see the security policy of the repository.
+
 ## Bug Reports
 
 First, please check the Issues and Pull Requests tabs for similar reports. Keep in mind that the issue or pull request (PR) might be _closed_; the GitHub search defaults to open issues / PRs only.
 
 If you believe you have found a new issue, please collect the information pertaining to the bug:
 
-* Version of Panopticon
+* Version of Custosio
 * Version of your CMS
-* Version of PHP for both the Panopticon and CMS server
+* Version of PHP for both the Custosio and CMS server
 * Reproduction instructions (which you have verified on a different site than where you came across the issue)
 
 Then, create a new Issue. Do not label it as a Bug. Labels are only applied by maintainers after initial triage.
@@ -35,6 +37,4 @@ Pull Requests without a corresponding issue may take longer to process and have 
 
 ## Translations
 
-Between the two of us at Akeeba Ltd, we are only proficient in English, Greek, and Italian. Please do not ask us for language files in a language we do not speak.
-
-If, however, you do speak a language and would like to contribute a translation you're more than welcome! Please let us know of your intention in a Discussions or Issues thread. If there is enough interest we might consider using a translation environment in the future to lower the barrier for translations contribution.
+If you speak a language and would like to contribute a translation you're more than welcome! Please let us know of your intention in a Discussions or Issues thread. If there is enough interest we might consider using a translation environment in the future to lower the barrier for translations contribution.

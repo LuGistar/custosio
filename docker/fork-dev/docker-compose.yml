@@ -1,0 +1,75 @@
+# Throw-away stack for the Panopticon fork test environment (P01-01, extended in P01-02b).
+# All credentials below are throw-away values valid only inside this stack.
+# The internal network has no route to the outside world.
+name: panopticon-forkdev
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: throwaway-root-pw
+      MARIADB_DATABASE: panopticon_test
+      MARIADB_USER: panopticon_test
+      MARIADB_PASSWORD: throwaway-test-pw
+    networks: [isolated]
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # Static stand-in for https://endoflife.date (see stubs/README.md). Reachable only inside the network.
+  endoflife-stub:
+    image: panopticon-fork-dev:local
+    command: ["node", "/stubs/server.js"]
+    volumes:
+      - ./stubs:/stubs:ro
+      - stubcerts:/certs:ro
+    networks:
+      isolated:
+        aliases: [endoflife.date]
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('https').get({host:'127.0.0.1',servername:'endoflife.date',port:443,path:'/healthz',rejectUnauthorized:false},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  dev:
+    image: panopticon-fork-dev:local
+    profiles: [tools]
+    depends_on:
+      db: {condition: service_healthy}
+      endoflife-stub: {condition: service_healthy}
+    volumes:
+      - work:/work
+      - stubcerts:/certs:ro
+    environment:
+      PANOPTICON_ENVIRONMENT: test
+      # The volume content is root-owned; allow git to read it (GuardLineTest runs "git ls-files").
+      GIT_CONFIG_COUNT: "1"
+      GIT_CONFIG_KEY_0: safe.directory
+      GIT_CONFIG_VALUE_0: /work
+    networks: [isolated]
+
+networks:
+  isolated:
+    internal: true
+    # 192.0.2.0/24 is TEST-NET-1 (RFC 5737), the "unroutable" address used by
+    # SiteCertificateForbiddenIpRangesTest (192.0.2.1). Making it the on-link subnet of the internal
+    # network, with the gateway and all containers on other addresses, turns 192.0.2.1 into an address
+    # nobody answers for (ARP never resolves), so a connection attempt hangs instead of failing at once
+    # with "network unreachable". Nothing is routed outside: the network is internal.
+    ipam:
+      config:
+        - subnet: 192.0.2.0/24
+          ip_range: 192.0.2.128/25
+          gateway: 192.0.2.254
+
+volumes:
+  work:
+    name: ${PANOPTICON_FORKDEV_WORK_VOLUME:-panopticon-forkdev-work}
+    external: true   # created by composer-install.sh; survives compose down -v
+  stubcerts:
+    name: panopticon-forkdev-stubcerts
+    external: true   # created by stub-certs.sh

@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "candidate_commit": "REPLACE_WITH_40_CHAR_GIT_SHA",
+  "implementers": [
+    "REPLACE_WITH_ACTUAL_IMPLEMENTER_ID"
+  ],
+  "scope": {
+    "arm64": false,
+    "wordpress": false,
+    "legacy": false,
+    "backup_pro": false,
+    "admin_tools_pro": false
+  },
+  "gates": {
+    "G01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G04": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G05": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G06": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G07": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G08": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "G09": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    }
+  },
+  "tests": {
+    "BAS-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BAS-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BLD-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BLD-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "DB-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "TST-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "INS-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "INS-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "INS-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "WEB-01a": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "WEB-01b": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "UI-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SITE-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SITE-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "UPD-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "UPD-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "UPD-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "UPD-04": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BKP-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BKP-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "MON-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "MON-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "TASK-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "TASK-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-04": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-05": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-06": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-07": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-08": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "SEC-09": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "CI-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "J-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "J-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "J-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "WP-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV04": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV05": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV06": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV07": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "ENV08": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "PERF-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "REL-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "REL-02": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "REL-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "REL-04": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "BKP-03": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    },
+    "EXT-01": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "command": "",
+      "exit_code": null,
+      "log": "",
+      "sha256": ""
+    }
+  },
+  "reviews": {
+    "qa": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "reviewer": "",
+      "log": "",
+      "sha256": ""
+    },
+    "security": {
+      "status": "NOT_RUN",
+      "commit": "",
+      "reviewer": "",
+      "log": "",
+      "sha256": ""
+    }
+  },
+  "artifacts": [
+    {
+      "type": "zip",
+      "path": "",
+      "sha256": "",
+      "commit": ""
+    },
+    {
+      "type": "container-manifest",
+      "path": "",
+      "sha256": "",
+      "commit": ""
+    },
+    {
+      "type": "sbom",
+      "path": "",
+      "sha256": "",
+      "commit": ""
+    }
+  ]
+}
