@@ -9,7 +9,7 @@ Self-hosted monitoring and management for Joomla sites. A Joomla site is connect
 > `panopticon` in paths, commands and API routes, are kept so that existing installations can upgrade.
 >
 > The original project's WordPress support is still part of the program; this fork has not tested it. The same applies to the
-> optional integration with Akeeba Backup Professional.
+> optional integrations with Akeeba Backup Professional and Admin Tools Professional.
 >
 > Report security problems privately, see the [security policy](.github/SECURITY.md). Outgoing connections and the
 > absence of telemetry are described in [PRIVACY.md](PRIVACY.md).

@@ -89,7 +89,7 @@ Alle Punkte müssen erfüllt sein, sonst nichts hochladen.
 - [ ] `INSTALL.md` und `UPGRADE.md` sind mit den Release-Dateien durchgespielt.
 - [ ] Private Schwachstellenmeldung ist in beiden Repositories aktiviert.
 - [ ] `security@luluksa.de` ist eingerichtet und mit einer Testnachricht geprüft.
-- [ ] Im Connector-Repository liegt die Sicherheitsrichtlinie auch unter `.github/SECURITY.md`.
+- [ ] Im Connector-Repository liegt die Sicherheitsrichtlinie als `SECURITY.md` im Wurzelverzeichnis.
 
 ## 3. ZIP signieren und hochladen
 

@@ -290,8 +290,8 @@ Use the final address of the site, without redirect to another scheme, host or p
 
 ## Before you add real sites
 
-The optional integration with Akeeba Backup Professional is **untested**: it has not been tried against a licensed installation.
-Do not rely on it to protect your sites before updates.
+The optional integrations with Akeeba Backup Professional and Admin Tools Professional are **untested**: they have not been
+tried against licensed installations. Do not rely on them to protect your sites, in particular before updates.
 
 New sites without their own setting follow the global update setting, which installs patch releases automatically.
 Check it first.

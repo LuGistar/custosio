@@ -237,7 +237,7 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 	}
 
 	/**
-	 * Exploit A: allowed to edit site "cid", but the site written is the one named in "id".
+	 * Case A: allowed to edit site "cid", but the site written is the one named in "id".
 	 *
 	 * @dataProvider saveTaskProvider
 	 */
@@ -254,7 +254,7 @@ class SiteIdAuthorityTest extends AbstractControllerIntegrationTestCase
 	}
 
 	/**
-	 * Exploit B: allowed to add sites ("cid" 0), but the site written is the one named in "id".
+	 * Case B: allowed to add sites ("cid" 0), but the site written is the one named in "id".
 	 *
 	 * @dataProvider saveTaskProvider
 	 */

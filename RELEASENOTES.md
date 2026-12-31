@@ -3,7 +3,7 @@
 Please read this before upgrading.
 
 * **Docker: database.** The Compose files use MySQL 8.4 instead of 8.0 and no longer need the `wait-for-db` container. The database is converted at the first start and cannot go back to 8.0: back up first and follow [the upgrade guide](docs/fork/release/UPGRADE.md).
-* **Akeeba Backup Professional.** The optional integration is untested: it has not been tried against a licensed installation.
+* **Akeeba Backup Professional and Admin Tools Professional.** The optional integrations are untested: they have not been tried against licensed installations.
 * **Automatic core updates.** A site with no stored core update setting at all now follows the global setting, which defaults to installing patch releases. Such sites were skipped before and may be updated right after the upgrade. Review the global setting first, or set the preference on each site.
 * **Redirecting site URLs.** Authenticated requests now follow redirects only within the same address (scheme, host and port). If a stored site URL redirects, e.g. from `http` to `https`, or to add or remove `www`, enter the final URL in the site's settings; the error message names the address it redirects to.
 * **Uptime monitoring on MySQL 8.** Sites configured through the web form are now checked. Expect checks, and possibly notifications, for sites which were silent before.
